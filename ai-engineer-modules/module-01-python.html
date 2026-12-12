@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1 · Python basics to advanced</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 1 of the AI Engineer course: Python basics, operators, built-in
+functions, if/else, loops, functions, strings, lists, tuples, sets,
+dictionaries, OOP, file handling and exceptions, with practice questions
+and two hands-on projects.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 1 · Python</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-a.-getting-started"
+id="toc-part-a.-getting-started">Part A. Getting started</a>
+<ul>
+<li><a href="#problem-solving-comes-first"
+id="toc-problem-solving-comes-first">Problem solving comes
+first</a></li>
+<li><a href="#why-python" id="toc-why-python">Why Python?</a></li>
+<li><a href="#what-is-an-ide" id="toc-what-is-an-ide">What is an
+IDE?</a></li>
+<li><a href="#install-python-with-anaconda"
+id="toc-install-python-with-anaconda">Install Python with
+Anaconda</a></li>
+<li><a href="#your-first-program" id="toc-your-first-program">Your first
+program</a></li>
+</ul></li>
+<li><a href="#part-b.-variables-and-operators"
+id="toc-part-b.-variables-and-operators">Part B. Variables and
+operators</a>
+<ul>
+<li><a href="#variables" id="toc-variables">Variables</a></li>
+<li><a href="#arithmetic-operators"
+id="toc-arithmetic-operators">Arithmetic operators</a></li>
+<li><a href="#assignment-operators"
+id="toc-assignment-operators">Assignment operators</a></li>
+<li><a href="#comparison-operators"
+id="toc-comparison-operators">Comparison operators</a></li>
+<li><a href="#boolean-and-logical-operators"
+id="toc-boolean-and-logical-operators">Boolean and logical
+operators</a></li>
+<li><a href="#bitwise-operators" id="toc-bitwise-operators">Bitwise
+operators</a></li>
+</ul></li>
+<li><a href="#part-c.-built-in-functions"
+id="toc-part-c.-built-in-functions">Part C. Built-in functions</a></li>
+<li><a href="#part-d.-making-decisions-with-if"
+id="toc-part-d.-making-decisions-with-if">Part D. Making decisions with
+if</a></li>
+<li><a href="#part-e.-loops" id="toc-part-e.-loops">Part E. Loops</a>
+<ul>
+<li><a href="#while-loop" id="toc-while-loop">while loop</a></li>
+<li><a href="#for-loop-and-range" id="toc-for-loop-and-range">for loop
+and range</a></li>
+<li><a href="#break-and-continue" id="toc-break-and-continue">break and
+continue</a></li>
+<li><a href="#nested-loops" id="toc-nested-loops">Nested loops</a></li>
+</ul></li>
+<li><a href="#part-f.-functions" id="toc-part-f.-functions">Part F.
+Functions</a>
+<ul>
+<li><a href="#args-and-kwargs" id="toc-args-and-kwargs">*args and
+**kwargs</a></li>
+<li><a href="#lambda-functions" id="toc-lambda-functions">Lambda
+functions</a></li>
+</ul></li>
+<li><a href="#part-g.-strings" id="toc-part-g.-strings">Part G.
+Strings</a>
+<ul>
+<li><a href="#indexing-and-slicing"
+id="toc-indexing-and-slicing">Indexing and slicing</a></li>
+<li><a href="#common-string-methods"
+id="toc-common-string-methods">Common string methods</a></li>
+</ul></li>
+<li><a href="#part-h.-collections-list-tuple-set-dictionary"
+id="toc-part-h.-collections-list-tuple-set-dictionary">Part H.
+Collections: list, tuple, set, dictionary</a>
+<ul>
+<li><a href="#lists" id="toc-lists">Lists</a></li>
+<li><a href="#tuples" id="toc-tuples">Tuples</a></li>
+<li><a href="#sets" id="toc-sets">Sets</a></li>
+<li><a href="#dictionaries" id="toc-dictionaries">Dictionaries</a></li>
+</ul></li>
+<li><a href="#part-i.-object-oriented-programming-oop"
+id="toc-part-i.-object-oriented-programming-oop">Part I. Object-oriented
+programming (OOP)</a>
+<ul>
+<li><a href="#the-four-pillars" id="toc-the-four-pillars">The four
+pillars</a></li>
+<li><a href="#class-methods-and-static-methods"
+id="toc-class-methods-and-static-methods">Class methods and static
+methods</a></li>
+</ul></li>
+<li><a href="#part-j.-files-logging-and-exceptions"
+id="toc-part-j.-files-logging-and-exceptions">Part J. Files, logging and
+exceptions</a>
+<ul>
+<li><a href="#reading-and-writing-files"
+id="toc-reading-and-writing-files">Reading and writing files</a></li>
+<li><a href="#logging-and-debugging"
+id="toc-logging-and-debugging">Logging and debugging</a></li>
+<li><a href="#exceptions" id="toc-exceptions">Exceptions</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-1-smart-price-comparison-tool"
+id="toc-project-1-smart-price-comparison-tool">Project 1: Smart Price
+Comparison Tool</a>
+<ul>
+<li><a href="#step-1.-create-the-sample-data"
+id="toc-step-1.-create-the-sample-data">Step 1. Create the sample
+data</a></li>
+<li><a href="#step-2.-plan-before-you-code"
+id="toc-step-2.-plan-before-you-code">Step 2. Plan before you
+code</a></li>
+<li><a href="#step-3.-write-the-code"
+id="toc-step-3.-write-the-code">Step 3. Write the code</a></li>
+<li><a href="#step-4.-make-it-yours-extensions"
+id="toc-step-4.-make-it-yours-extensions">Step 4. Make it yours
+(extensions)</a></li>
+</ul></li>
+<li><a href="#project-2-image-scraper-web-app-with-flask"
+id="toc-project-2-image-scraper-web-app-with-flask">Project 2: Image
+scraper web app with Flask</a>
+<ul>
+<li><a href="#how-it-fits-together" id="toc-how-it-fits-together">How it
+fits together</a></li>
+<li><a href="#code" id="toc-code">Code</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 1: Python, from basics to advanced</h1>
+<p class="subtitle">Learn to think like a programmer and write clean
+Python, then build a real price comparison tool and an image
+scraper.</p>
+<div class="meta"><span>Level 1 · Programming
+fundamentals</span><span>Study time: about 3 weeks</span><span>Projects:
+Smart Price Comparison Tool, Image Scraper with Flask</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Python is the language you will use for the rest of this course.
+Every later module (data analysis, SQL scripts, machine learning, deep
+learning, AI agents) assumes you can read and write Python without
+fighting the syntax. So this module is about building that comfort.</p>
+<p>Work through it like this:</p>
+<ol type="1">
+<li>Read one section.</li>
+<li>Type every code example yourself. Do not copy and paste. Your
+fingers learn the syntax faster than your eyes.</li>
+<li>Change the example a little and predict what will happen before you
+run it.</li>
+<li>Do the practice questions at the end of the section group before
+moving on.</li>
+</ol>
+<p>By the end you will build two projects: a Smart Price Comparison Tool
+(pure Python, using everything in this module) and a small Flask web app
+that collects image links from a search page.</p>
+<div class="remember">
+<p>What you need: a laptop, Anaconda (free), and about 1 to 2 hours a
+day. No earlier coding experience is assumed.</p>
+</div>
+<h2 id="part-a.-getting-started">Part A. Getting started</h2>
+<h3 id="problem-solving-comes-first">Problem solving comes first</h3>
+<p>A program is a list of exact steps that a computer follows. Before
+writing any code, a programmer writes those steps in plain language.
+This is called an algorithm.</p>
+<p>Say you want to find the cheapest of three phone prices. In plain
+steps:</p>
+<ol type="1">
+<li>Look at the first price and remember it as “cheapest so far”.</li>
+<li>Look at the next price. If it is lower than “cheapest so far”,
+remember this one instead.</li>
+<li>Repeat step 2 for every remaining price.</li>
+<li>Say the price you are remembering.</li>
+</ol>
+<p>That is the whole skill. Code is just writing these steps in a
+language the computer understands. When you get stuck later, close the
+editor and write the steps on paper first.</p>
+<figure>
+<svg viewBox="0 0 760 210" role="img" aria-label="Problem solving flow" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="10" y="60" width="160" height="80" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="90" y="95" font-weight="700">1.
+Understand</text><text x="90" y="117" font-size="13">What goes in and
+out?</text>
+<rect x="200" y="60" width="160" height="80" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="280" y="95" font-weight="700">2.
+Plan</text><text x="280" y="117" font-size="13">Steps in plain
+words</text>
+<rect x="390" y="60" width="160" height="80" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="470" y="95" font-weight="700">3.
+Code</text><text x="470" y="117" font-size="13">Turn steps into
+Python</text>
+<rect x="580" y="60" width="160" height="80" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="660" y="95" font-weight="700">4.
+Test</text><text x="660" y="117" font-size="13">Normal and odd
+inputs</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a1)"><path d="M170 100H196"/><path d="M360 100H386"/><path d="M550 100H576"/><path d="M660 140 C660 195, 280 195, 280 144"/></g>
+<text x="470" y="200" font-size="13" text-anchor="middle" fill="#475569">If
+a test fails, go back and fix the plan, not just the code</text>
+</svg>
+<figcaption>
+Every program, small or large, follows these four steps.
+</figcaption>
+</figure>
+<h3 id="why-python">Why Python?</h3>
+<p>Python reads almost like English, so beginners can focus on the logic
+instead of punctuation. It also has the largest set of libraries for
+data and AI: NumPy, Pandas, scikit-learn, TensorFlow, PyTorch, LangChain
+and the official SDKs for OpenAI, Anthropic and Google. If you work in
+AI, you will work in Python.</p>
+<h3 id="what-is-an-ide">What is an IDE?</h3>
+<p>An IDE (Integrated Development Environment) is an app for writing
+code. It gives you a text editor, a way to run code, and help such as
+colour highlighting and error hints. In this course you will mostly
+use:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>What it is good for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Jupyter Notebook</td>
+<td>Learning and data work. You run code in small cells and see the
+result right below.</td>
+</tr>
+<tr class="even">
+<td>VS Code</td>
+<td>Bigger projects with many files, like the Flask app at the end of
+this module.</td>
+</tr>
+<tr class="odd">
+<td>Google Colab</td>
+<td>Jupyter in the browser with a free GPU. Useful later for deep
+learning.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="install-python-with-anaconda">Install Python with Anaconda</h3>
+<p>Anaconda installs Python plus the common data libraries in one
+go.</p>
+<ol type="1">
+<li>Go to anaconda.com, download the installer for your operating system
+and run it with default settings.</li>
+<li>Open “Anaconda Navigator” and click “Launch” under Jupyter Notebook.
+A browser tab opens.</li>
+<li>Click New, then Python 3. You now have an empty notebook.</li>
+</ol>
+<h3 id="your-first-program">Your first program</h3>
+<p>Type this in a cell and press Shift + Enter:</p>
+<pre class="python"><code>print(&quot;Hello, AI Engineer!&quot;)</code></pre>
+<p><code>print()</code> shows text on the screen. Text inside quotes is
+called a string. Congratulations, you have written a program.</p>
+<h2 id="part-b.-variables-and-operators">Part B. Variables and
+operators</h2>
+<h3 id="variables">Variables</h3>
+<p>A variable is a named box that holds a value. You create one with
+<code>=</code>.</p>
+<pre class="python"><code>name = &quot;Asha&quot;        # a string (text)
+age = 21             # an int (whole number)
+height = 1.62        # a float (decimal number)
+is_student = True    # a bool (True or False)
+
+print(name, &quot;is&quot;, age, &quot;years old&quot;)
+print(type(height))  # &lt;class &#39;float&#39;&gt;</code></pre>
+<p>Rules for names: start with a letter or underscore, no spaces, and
+case matters (<code>Age</code> and <code>age</code> are different). Use
+clear names like <code>total_price</code>, not <code>tp</code>.</p>
+<h3 id="arithmetic-operators">Arithmetic operators</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Operator</th>
+<th>Meaning</th>
+<th>Example</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>+</code></td>
+<td>add</td>
+<td><code>7 + 2</code></td>
+<td><code>9</code></td>
+</tr>
+<tr class="even">
+<td><code>-</code></td>
+<td>subtract</td>
+<td><code>7 - 2</code></td>
+<td><code>5</code></td>
+</tr>
+<tr class="odd">
+<td><code>*</code></td>
+<td>multiply</td>
+<td><code>7 * 2</code></td>
+<td><code>14</code></td>
+</tr>
+<tr class="even">
+<td><code>/</code></td>
+<td>divide (always gives a float)</td>
+<td><code>7 / 2</code></td>
+<td><code>3.5</code></td>
+</tr>
+<tr class="odd">
+<td><code>//</code></td>
+<td>floor divide (drops the decimal part)</td>
+<td><code>7 // 2</code></td>
+<td><code>3</code></td>
+</tr>
+<tr class="even">
+<td><code>%</code></td>
+<td>remainder (modulus)</td>
+<td><code>7 % 2</code></td>
+<td><code>1</code></td>
+</tr>
+<tr class="odd">
+<td><code>**</code></td>
+<td>power</td>
+<td><code>7 ** 2</code></td>
+<td><code>49</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>%</code> is more useful than it looks. <code>n % 2 == 0</code>
+tells you if a number is even.</p>
+<h3 id="assignment-operators">Assignment operators</h3>
+<p>These are shortcuts for updating a variable.</p>
+<pre class="python"><code>score = 10
+score += 5   # same as score = score + 5  -&gt; 15
+score -= 3   # 12
+score *= 2   # 24
+score //= 5  # 4</code></pre>
+<h3 id="comparison-operators">Comparison operators</h3>
+<p>They compare two values and give back <code>True</code> or
+<code>False</code>: <code>==</code> (equal), <code>!=</code> (not
+equal), <code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>,
+<code>&lt;=</code>.</p>
+<pre class="python"><code>print(5 == 5.0)   # True
+print(&quot;a&quot; &lt; &quot;b&quot;)  # True, strings compare alphabetically</code></pre>
+<div class="warn">
+<p>A single <code>=</code> stores a value. A double <code>==</code> asks
+a question. Mixing them up is the most common beginner bug.</p>
+</div>
+<h3 id="boolean-and-logical-operators">Boolean and logical
+operators</h3>
+<p><code>and</code>, <code>or</code> and <code>not</code> combine
+True/False values.</p>
+<pre class="python"><code>age = 20
+has_id = True
+print(age &gt;= 18 and has_id)  # True: both must be True
+print(age &lt; 18 or has_id)    # True: at least one is True
+print(not has_id)            # False: flips the value</code></pre>
+<h3 id="bitwise-operators">Bitwise operators</h3>
+<p>These work on the binary (0 and 1) form of numbers. You will rarely
+need them in AI work, but you should recognise them.</p>
+<pre class="python"><code>a, b = 6, 3        # 6 = 110, 3 = 011 in binary
+print(a &amp; b)   # 2  (AND: 010)
+print(a | b)   # 7  (OR:  111)
+print(a ^ b)   # 5  (XOR: 101)
+print(a &lt;&lt; 1)  # 12 (shift left = multiply by 2)
+print(a &gt;&gt; 1)  # 3  (shift right = divide by 2)</code></pre>
+<h2 id="part-c.-built-in-functions">Part C. Built-in functions</h2>
+<p>Python ships with ready-made functions. You call them by name with
+brackets.</p>
+<pre class="python"><code>print(round(3.14159, 2))      # 3.14
+print(divmod(17, 5))          # (3, 2) -&gt; quotient and remainder together
+print(pow(2, 10))             # 1024
+print(isinstance(5, int))     # True, checks the type
+print(len(&quot;python&quot;))          # 6
+print(min(4, 9, 1), max(4, 9, 1))  # 1 9
+print(sorted([5, 2, 8]))      # [2, 5, 8]
+help(sorted)                  # shows the documentation</code></pre>
+<p><code>input()</code> reads text typed by the user. It always returns
+a string, so convert it when you need a number:</p>
+<pre class="python"><code>age = int(input(&quot;Your age: &quot;))      # &quot;21&quot; -&gt; 21
+price = float(input(&quot;Price: &quot;))     # &quot;99.5&quot; -&gt; 99.5</code></pre>
+<h2 id="part-d.-making-decisions-with-if">Part D. Making decisions with
+if</h2>
+<p>Programs need to choose. <code>if</code> runs a block only when a
+condition is True. Python uses indentation (4 spaces) to mark which
+lines belong to the block.</p>
+<pre class="python"><code>marks = 72
+
+if marks &gt;= 90:
+    grade = &quot;A&quot;
+elif marks &gt;= 75:
+    grade = &quot;B&quot;
+elif marks &gt;= 50:
+    grade = &quot;C&quot;
+else:
+    grade = &quot;Fail&quot;
+
+print(grade)  # C</code></pre>
+<p>Python checks the conditions from top to bottom and stops at the
+first True one. That is why the order matters.</p>
+<p>A nested <code>if</code> is an <code>if</code> inside another
+<code>if</code>:</p>
+<pre class="python"><code>if marks &gt;= 50:
+    if marks == 100:
+        print(&quot;Perfect score!&quot;)
+    else:
+        print(&quot;Passed&quot;)</code></pre>
+<p>Keep nesting shallow. If you go deeper than two levels, the logic
+usually needs <code>and</code>/<code>or</code> or a function
+instead.</p>
+<h2 id="part-e.-loops">Part E. Loops</h2>
+<p>Loops repeat work so you do not have to.</p>
+<h3 id="while-loop">while loop</h3>
+<p>Repeats while a condition stays True.</p>
+<pre class="python"><code>count = 1
+while count &lt;= 5:
+    print(count)
+    count += 1      # without this line the loop never ends</code></pre>
+<h3 id="for-loop-and-range">for loop and range</h3>
+<p><code>for</code> walks through each item in a collection.
+<code>range(start, stop, step)</code> produces numbers;
+<code>stop</code> is not included.</p>
+<pre class="python"><code>for i in range(1, 6):        # 1, 2, 3, 4, 5
+    print(i * i)
+
+for fruit in [&quot;apple&quot;, &quot;mango&quot;, &quot;kiwi&quot;]:
+    print(fruit.upper())</code></pre>
+<h3 id="break-and-continue">break and continue</h3>
+<p><code>break</code> leaves the loop completely. <code>continue</code>
+skips to the next round.</p>
+<pre class="python"><code>for n in range(1, 20):
+    if n % 2 == 0:
+        continue      # skip even numbers
+    if n &gt; 9:
+        break         # stop after 9
+    print(n)          # 1 3 5 7 9</code></pre>
+<h3 id="nested-loops">Nested loops</h3>
+<p>A loop inside a loop. The inner loop finishes all its rounds for
+every single round of the outer loop.</p>
+<pre class="python"><code>for row in range(1, 4):
+    for col in range(1, 4):
+        print(row * col, end=&quot;\t&quot;)
+    print()   # new line after each row</code></pre>
+<figure>
+<svg viewBox="0 0 760 230" role="img" aria-label="How a for loop runs" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="20" y="85" width="150" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="95" y="112" font-weight="700">Start
+loop</text><text x="95" y="131" font-size="12">for item in items</text>
+<polygon points="300,60 390,115 300,170 210,115" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="300" y="111" font-weight="700">Items
+left?</text><text x="300" y="129" font-size="12">yes / no</text>
+<rect x="450" y="20" width="170" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="535" y="47" font-weight="700">Run
+the body</text><text x="535" y="66" font-size="12">with the next
+item</text>
+<rect x="450" y="150" width="170" height="60" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="535" y="177" font-weight="700">Leave
+the loop</text><text x="535" y="196" font-size="12">continue the
+program</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a2)"><path d="M170 115H206"/><path d="M360 95 L446 55"/><path d="M360 135 L446 175"/><path d="M620 50 C700 50, 700 8, 600 8 L300 8 L300 56"/></g>
+<g font-size="13" fill="#475569"><text x="395" y="62">yes</text><text x="395" y="178">no</text><text x="640" y="28">back
+to the check</text></g>
+</svg>
+<figcaption>
+A loop keeps checking “is there another item?” and runs the body each
+time the answer is yes.
+</figcaption>
+</figure>
+<h2 id="part-f.-functions">Part F. Functions</h2>
+<p>A function is a named, reusable block of code. You give it inputs
+(arguments), it does work, and it can give back an output with
+<code>return</code>.</p>
+<pre class="python"><code>def add_tax(price, rate=0.18):
+    &quot;&quot;&quot;Return the price including tax. rate defaults to 18%.&quot;&quot;&quot;
+    return round(price * (1 + rate), 2)
+
+print(add_tax(100))          # 118.0, uses the default rate
+print(add_tax(100, 0.05))    # 105.0, positional arguments
+print(add_tax(rate=0.12, price=100))  # 112.0, keyword arguments in any order</code></pre>
+<p>The text in triple quotes under <code>def</code> is a docstring. It
+explains what the function does, and <code>help(add_tax)</code> will
+show it.</p>
+<p>Order rule: positional arguments first, then keyword arguments.
+Arguments with defaults must come after those without.</p>
+<h3 id="args-and-kwargs">*args and **kwargs</h3>
+<p>Sometimes you do not know how many inputs will come.</p>
+<pre class="python"><code>def total(*args):              # args is a tuple of all positional inputs
+    return sum(args)
+
+def profile(**kwargs):         # kwargs is a dict of all keyword inputs
+    for key, value in kwargs.items():
+        print(f&quot;{key}: {value}&quot;)
+
+print(total(10, 20, 30))       # 60
+profile(name=&quot;Ravi&quot;, city=&quot;Pune&quot;)</code></pre>
+<h3 id="lambda-functions">Lambda functions</h3>
+<p>A lambda is a tiny one-line function without a name. It is handy when
+another function needs a small rule, such as a sort key.</p>
+<pre class="python"><code>square = lambda x: x * x
+print(square(6))  # 36
+
+phones = [(&quot;Pixel&quot;, 599), (&quot;iPhone&quot;, 799), (&quot;Galaxy&quot;, 699)]
+print(sorted(phones, key=lambda p: p[1]))   # sort by price</code></pre>
+<p>The <code>f"..."</code> syntax above is an f-string. Anything inside
+<code>{}</code> is replaced by its value. You will use f-strings
+constantly.</p>
+<h2 id="part-g.-strings">Part G. Strings</h2>
+<p>A string is text. You can use single, double or triple quotes. Triple
+quotes allow multiple lines.</p>
+<h3 id="indexing-and-slicing">Indexing and slicing</h3>
+<p>Each character has a position (index) starting at 0. Negative indexes
+count from the end.</p>
+<pre class="python"><code>word = &quot;PYTHON&quot;
+print(word[0])     # P
+print(word[-1])    # N
+print(word[1:4])   # YTH  (start included, stop excluded)
+print(word[::-1])  # NOHTYP (step -1 reverses)</code></pre>
+<figure>
+<svg viewBox="0 0 760 170" role="img" aria-label="String indexes" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<g font-size="14" fill="#2563eb" font-weight="700"><text x="155" y="35">0</text><text x="245" y="35">1</text><text x="335" y="35">2</text><text x="425" y="35">3</text><text x="515" y="35">4</text><text x="605" y="35">5</text></g>
+<g fill="#f8fafc" stroke="#334155" stroke-width="2"><rect x="110" y="48" width="90" height="70"/><rect x="200" y="48" width="90" height="70"/><rect x="290" y="48" width="90" height="70"/><rect x="380" y="48" width="90" height="70"/><rect x="470" y="48" width="90" height="70"/><rect x="560" y="48" width="90" height="70"/></g>
+<g font-size="32" font-weight="700" fill="#0f172a"><text x="155" y="95">P</text><text x="245" y="95">Y</text><text x="335" y="95">T</text><text x="425" y="95">H</text><text x="515" y="95">O</text><text x="605" y="95">N</text></g>
+<g font-size="14" fill="#db2777" font-weight="700"><text x="155" y="142">-6</text><text x="245" y="142">-5</text><text x="335" y="142">-4</text><text x="425" y="142">-3</text><text x="515" y="142">-2</text><text x="605" y="142">-1</text></g>
+</g>
+<text x="20" y="35" font-size="13" fill="#2563eb">forward</text><text x="20" y="142" font-size="13" fill="#db2777">backward</text>
+<rect x="200" y="44" width="270" height="78" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="6 4"/><text x="335" y="165" text-anchor="middle" font-size="13" fill="#16a34a">word[1:4]
+= “YTH”</text>
+</svg>
+<figcaption>
+Index from the front with 0, 1, 2… or from the back with −1, −2…
+</figcaption>
+</figure>
+<h3 id="common-string-methods">Common string methods</h3>
+<p>Strings cannot be changed in place (they are immutable), so every
+method returns a new string.</p>
+<pre class="python"><code>s = &quot;  Hello World  &quot;
+s.strip()          # &quot;Hello World&quot;   removes spaces at both ends
+s.lower()          # &quot;  hello world  &quot;
+s.upper()          # &quot;  HELLO WORLD  &quot;
+s.replace(&quot;World&quot;, &quot;AI&quot;)   # &quot;  Hello AI  &quot;
+&quot;a,b,c&quot;.split(&quot;,&quot;)         # [&#39;a&#39;, &#39;b&#39;, &#39;c&#39;]
+&quot;python&quot;.capitalize()      # &quot;Python&quot;
+&quot;hello world&quot;.title()      # &quot;Hello World&quot;
+&quot;PyThOn&quot;.swapcase()        # &quot;pYtHoN&quot;
+&quot;banana&quot;.find(&quot;an&quot;)        # 1   (returns -1 if not found)
+&quot;banana&quot;.index(&quot;an&quot;)       # 1   (raises an error if not found)
+&quot;abc123&quot;.isalnum()         # True
+&quot;abc&quot;.isalpha()            # True
+&quot;123&quot;.isdigit()            # True
+&quot;report.pdf&quot;.endswith(&quot;.pdf&quot;)   # True
+&quot;AI&quot; in &quot;AI Engineer&quot;      # True, substring check</code></pre>
+<p>Convert between types with <code>int("42")</code>,
+<code>float("3.5")</code>, <code>str(99)</code>,
+<code>list("abc")</code>.</p>
+<p>Loop over a string one character at a time:</p>
+<pre class="python"><code>vowels = 0
+for ch in &quot;Machine Learning&quot;:
+    if ch.lower() in &quot;aeiou&quot;:
+        vowels += 1
+print(vowels)  # 6</code></pre>
+<h2 id="part-h.-collections-list-tuple-set-dictionary">Part H.
+Collections: list, tuple, set, dictionary</h2>
+<p>Python has four built-in ways to store many values. Choosing the
+right one makes code simpler and faster.</p>
+<figure>
+<svg viewBox="0 0 760 260" role="img" aria-label="Four Python collections" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="14">
+<rect x="10" y="10" width="175" height="240" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="97" y="40" text-anchor="middle" font-size="18" font-weight="700">List
+[ ]</text>
+<text x="97" y="66" text-anchor="middle" font-family="monospace">[3, 1,
+3, 7]</text> <text x="25" y="105">✓ ordered</text><text x="25" y="130">✓
+can change</text><text x="25" y="155">✓ duplicates
+OK</text><text x="25" y="195" font-size="13">Use for: a
+shopping</text><text x="25" y="214" font-size="13">list, rows of
+data</text>
+<rect x="195" y="10" width="175" height="240" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="282" y="40" text-anchor="middle" font-size="18" font-weight="700">Tuple
+( )</text>
+<text x="282" y="66" text-anchor="middle" font-family="monospace">(28.6,
+77.2)</text> <text x="210" y="105">✓
+ordered</text><text x="210" y="130">✗ cannot
+change</text><text x="210" y="155">✓ duplicates
+OK</text><text x="210" y="195" font-size="13">Use for: fixed
+data</text><text x="210" y="214" font-size="13">like coordinates</text>
+<rect x="380" y="10" width="175" height="240" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="467" y="40" text-anchor="middle" font-size="18" font-weight="700">Set
+{ }</text>
+<text x="467" y="66" text-anchor="middle" font-family="monospace">{“red”,
+“blue”}</text> <text x="395" y="105">✗ no
+order</text><text x="395" y="130">✓ can
+change</text><text x="395" y="155">✗ no
+duplicates</text><text x="395" y="195" font-size="13">Use for:
+unique</text><text x="395" y="214" font-size="13">tags, fast
+lookups</text>
+<rect x="565" y="10" width="185" height="240" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<text x="657" y="40" text-anchor="middle" font-size="18" font-weight="700">Dict
+{k: v}</text>
+<text x="657" y="66" text-anchor="middle" font-family="monospace">{“name”:
+“Ira”}</text> <text x="580" y="105">✓ keeps insert
+order</text><text x="580" y="130">✓ can
+change</text><text x="580" y="155">✗ keys
+unique</text><text x="580" y="195" font-size="13">Use for: looking
+up</text><text x="580" y="214" font-size="13">a value by a label</text>
+</g>
+</svg>
+<figcaption>
+Pick the collection by asking: does order matter, will it change, are
+duplicates allowed, do I look things up by name?
+</figcaption>
+</figure>
+<h3 id="lists">Lists</h3>
+<pre class="python"><code>marks = [78, 92, 65]
+marks.append(88)          # add one item at the end -&gt; [78, 92, 65, 88]
+marks.extend([70, 95])    # add many items
+marks.insert(0, 100)      # add at position 0
+marks.remove(65)          # remove the first 65
+last = marks.pop()        # remove and return the last item
+print(marks.count(92), max(marks), min(marks))
+marks.reverse()
+copy_of_marks = marks.copy()   # a real copy, not a second name for the same list
+marks.clear()                  # empty the list</code></pre>
+<p>Slicing works exactly like strings: <code>marks[1:3]</code>,
+<code>marks[-2:]</code>.</p>
+<p>A list comprehension builds a list in one line. It combines a loop
+and an optional condition:</p>
+<pre class="python"><code>nums = [1, 2, 3, 4, 5, 6]
+evens_squared = [n * n for n in nums if n % 2 == 0]   # [4, 16, 36]</code></pre>
+<h3 id="tuples">Tuples</h3>
+<p>Tuples look like lists with round brackets, but you cannot change
+them after creation. That makes them safe for data that should stay
+fixed.</p>
+<pre class="python"><code>point = (3, 4)
+x, y = point                 # unpacking
+colors = (&quot;red&quot;,) + (&quot;blue&quot;, &quot;red&quot;)   # concatenation; note the comma for a 1-item tuple
+print(colors.count(&quot;red&quot;), colors.index(&quot;blue&quot;), len(colors))
+nested = ((1, 2), (3, 4))
+t = tuple([1, 2, 3])         # the tuple() constructor</code></pre>
+<h3 id="sets">Sets</h3>
+<p>A set keeps only unique items and is very fast at answering “is this
+item inside?”.</p>
+<pre class="python"><code>a = {1, 2, 3, 4}
+b = {3, 4, 5}
+a.add(9); a.update([10, 11]); a.discard(42)   # discard does not error if missing
+print(a | b)    # union: {1, 2, 3, 4, 5, 9, 10, 11}
+print(a &amp; b)    # intersection: {3, 4}
+print(a - b)    # difference: items in a but not b
+print(a ^ b)    # symmetric difference: in one but not both
+print({3, 4}.issubset(a), a.issuperset({1, 2}))
+unique_names = set([&quot;Ravi&quot;, &quot;Asha&quot;, &quot;Ravi&quot;])   # {&#39;Ravi&#39;, &#39;Asha&#39;}</code></pre>
+<p>The <code>_update</code> versions (<code>intersection_update</code>,
+<code>difference_update</code>,
+<code>symmetric_difference_update</code>) change the set in place
+instead of returning a new one.</p>
+<h3 id="dictionaries">Dictionaries</h3>
+<p>A dictionary stores key–value pairs. You look up a value by its key,
+like a word in a real dictionary.</p>
+<pre class="python"><code>student = {&quot;name&quot;: &quot;Asha&quot;, &quot;age&quot;: 21, &quot;skills&quot;: [&quot;Python&quot;]}
+print(student[&quot;name&quot;])                # Asha
+print(student.get(&quot;email&quot;, &quot;none&quot;))   # none -&gt; safe lookup with a default
+student[&quot;age&quot;] = 22                   # update
+student[&quot;city&quot;] = &quot;Delhi&quot;             # add
+student.update({&quot;age&quot;: 23, &quot;year&quot;: 3})
+student.setdefault(&quot;skills&quot;, [])      # only sets if the key is missing
+removed = student.pop(&quot;city&quot;)
+print(student.keys(), student.values(), student.items())
+
+for key, value in student.items():
+    print(key, &quot;-&gt;&quot;, value)
+
+blank = dict.fromkeys([&quot;math&quot;, &quot;physics&quot;], 0)   # {&#39;math&#39;: 0, &#39;physics&#39;: 0}</code></pre>
+<p>Nested dictionaries are common in real data (JSON from web APIs looks
+exactly like this):</p>
+<pre class="python"><code>company = {
+    &quot;emp1&quot;: {&quot;name&quot;: &quot;Ravi&quot;, &quot;salary&quot;: 50000},
+    &quot;emp2&quot;: {&quot;name&quot;: &quot;Neha&quot;, &quot;salary&quot;: 65000},
+}
+print(company[&quot;emp2&quot;][&quot;salary&quot;])   # 65000</code></pre>
+<h2 id="part-i.-object-oriented-programming-oop">Part I. Object-oriented
+programming (OOP)</h2>
+<p>OOP lets you model real things as objects. A class is the blueprint,
+and an object is one thing built from it. A “Car” class describes what
+every car has (colour, speed) and can do (drive). Your red car is an
+object.</p>
+<pre class="python"><code>class BankAccount:
+    bank_name = &quot;AI Bank&quot;              # class attribute: shared by all accounts
+
+    def __init__(self, owner, balance=0):
+        self.owner = owner             # instance attributes: one per object
+        self.__balance = balance       # double underscore = private (encapsulation)
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            raise ValueError(&quot;Deposit must be positive&quot;)
+        self.__balance += amount
+
+    @property
+    def balance(self):                 # getter: read it like a normal attribute
+        return self.__balance
+
+    def __str__(self):                 # dunder (magic) method used by print()
+        return f&quot;{self.owner}: ₹{self.__balance}&quot;
+
+acc = BankAccount(&quot;Asha&quot;, 1000)
+acc.deposit(500)
+print(acc)            # Asha: ₹1500
+print(acc.balance)    # 1500</code></pre>
+<p><code>self</code> means “this particular object”.
+<code>__init__</code> runs automatically when you create the object.</p>
+<h3 id="the-four-pillars">The four pillars</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pillar</th>
+<th>Plain meaning</th>
+<th>In code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Encapsulation</td>
+<td>Hide the inside details and expose only safe actions.</td>
+<td>Private attributes like <code>__balance</code>, accessed through
+methods or <code>@property</code>.</td>
+</tr>
+<tr class="even">
+<td>Inheritance</td>
+<td>A new class reuses an existing class and adds to it.</td>
+<td><code>class SavingsAccount(BankAccount):</code></td>
+</tr>
+<tr class="odd">
+<td>Polymorphism</td>
+<td>Different classes answer the same method call in their own way.</td>
+<td>Both <code>Dog.speak()</code> and <code>Cat.speak()</code> exist but
+print different sounds.</td>
+</tr>
+<tr class="even">
+<td>Abstraction</td>
+<td>Define what must be done, leave how to the child classes.</td>
+<td><code>from abc import ABC, abstractmethod</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from abc import ABC, abstractmethod
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): ...
+
+class Circle(Shape):
+    def __init__(self, r): self.r = r
+    def area(self): return 3.14159 * self.r ** 2
+
+class Square(Shape):
+    def __init__(self, s): self.s = s
+    def area(self): return self.s ** 2
+
+for shape in [Circle(2), Square(3)]:
+    print(type(shape).__name__, shape.area())   # polymorphism in action</code></pre>
+<p>Types of inheritance: single (B inherits A), multilevel (C inherits B
+which inherits A), multiple (C inherits A and B), and hierarchical (B
+and C both inherit A).</p>
+<h3 id="class-methods-and-static-methods">Class methods and static
+methods</h3>
+<pre class="python"><code>class Temperature:
+    unit = &quot;C&quot;
+
+    @classmethod
+    def change_unit(cls, new_unit):    # works on the class, gets cls
+        cls.unit = new_unit
+
+    @staticmethod
+    def c_to_f(c):                     # plain helper, needs no object or class
+        return c * 9 / 5 + 32</code></pre>
+<p>A decorator is the <code>@something</code> line above a function. It
+wraps the function to add behaviour. <code>@property</code> adds getter
+behaviour; you can add <code>@balance.setter</code> and
+<code>@balance.deleter</code> the same way for setting and deleting.</p>
+<h2 id="part-j.-files-logging-and-exceptions">Part J. Files, logging and
+exceptions</h2>
+<h3 id="reading-and-writing-files">Reading and writing files</h3>
+<p>Always use <code>with</code>. It closes the file for you, even if an
+error happens.</p>
+<pre class="python"><code>with open(&quot;notes.txt&quot;, &quot;w&quot;) as f:      # &quot;w&quot; overwrites, &quot;a&quot; appends
+    f.write(&quot;Line one\n&quot;)
+    f.write(&quot;Line two\n&quot;)
+
+with open(&quot;notes.txt&quot;, &quot;r&quot;) as f:
+    for line in f:                     # reads one line at a time (memory friendly)
+        print(line.strip())</code></pre>
+<p>For big files, reading line by line or in chunks
+(<code>f.read(1024)</code>) is called buffered reading. It keeps memory
+use low. Other handy methods: <code>f.readline()</code>,
+<code>f.readlines()</code>, <code>f.seek(0)</code> (go back to the
+start), <code>f.tell()</code> (current position).</p>
+<h3 id="logging-and-debugging">Logging and debugging</h3>
+<p><code>print()</code> is fine while learning, but real programs use
+<code>logging</code>, which adds time stamps and levels and can write to
+a file.</p>
+<pre class="python"><code>import logging
+logging.basicConfig(filename=&quot;app.log&quot;, level=logging.INFO,
+                    format=&quot;%(asctime)s %(levelname)s %(message)s&quot;)
+logging.info(&quot;Program started&quot;)
+logging.warning(&quot;Price missing for item 42&quot;)</code></pre>
+<p>To debug, use the debugger in VS Code or Jupyter (<code>%debug</code>
+after an error), or add <code>breakpoint()</code> in your code. It
+pauses there and lets you inspect variables.</p>
+<h3 id="exceptions">Exceptions</h3>
+<p>An exception is an error that happens while the program runs. Without
+handling, the program crashes. With <code>try/except</code>, you decide
+what happens.</p>
+<pre class="python"><code>def safe_divide(a, b):
+    try:
+        result = a / b
+    except ZeroDivisionError:
+        print(&quot;Cannot divide by zero&quot;)
+        return None
+    except TypeError as e:
+        print(&quot;Bad input:&quot;, e)
+        return None
+    else:
+        return result          # runs only if no error happened
+    finally:
+        print(&quot;Done&quot;)          # always runs, error or not</code></pre>
+<p>You can create your own exceptions for your program’s rules:</p>
+<pre class="python"><code>class InvalidPriceError(Exception):
+    pass
+
+def set_price(p):
+    if p &lt; 0:
+        raise InvalidPriceError(f&quot;Price cannot be negative: {p}&quot;)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Common exception</th>
+<th>When it happens</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ValueError</code></td>
+<td>Right type, wrong value, e.g. <code>int("abc")</code></td>
+</tr>
+<tr class="even">
+<td><code>TypeError</code></td>
+<td>Wrong type, e.g. <code>"5" + 5</code></td>
+</tr>
+<tr class="odd">
+<td><code>KeyError</code></td>
+<td>Dictionary key not found</td>
+</tr>
+<tr class="even">
+<td><code>IndexError</code></td>
+<td>List index out of range</td>
+</tr>
+<tr class="odd">
+<td><code>FileNotFoundError</code></td>
+<td>File path does not exist</td>
+</tr>
+<tr class="even">
+<td><code>ZeroDivisionError</code></td>
+<td>Division by zero</td>
+</tr>
+</tbody>
+</table>
+<div class="tip">
+<p>Best practice: catch specific exceptions, never a bare
+<code>except:</code>. A bare except also hides bugs you did not expect,
+which makes them very hard to find.</p>
+</div>
+<h2 id="practice-questions">Practice questions</h2>
+<p>Try each one before opening the answer.</p>
+<details>
+<summary>
+<ol type="1">
+<li>Print all numbers from 1 to 50 that are divisible by both 3 and 5.
+</summary></li>
+</ol>
+<pre class="python"><code>for n in range(1, 51):
+    if n % 3 == 0 and n % 5 == 0:
+        print(n)      # 15 30 45</code></pre>
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Write a function that checks if a word is a palindrome (reads the
+same backwards).
+</summary></li>
+</ol>
+<pre class="python"><code>def is_palindrome(word):
+    w = word.lower().replace(&quot; &quot;, &quot;&quot;)
+    return w == w[::-1]
+
+print(is_palindrome(&quot;Madam&quot;))   # True</code></pre>
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Count how many times each word appears in a sentence.
+</summary></li>
+</ol>
+<pre class="python"><code>text = &quot;the cat and the hat and the bat&quot;
+counts = {}
+for word in text.split():
+    counts[word] = counts.get(word, 0) + 1
+print(counts)   # {&#39;the&#39;: 3, &#39;cat&#39;: 1, &#39;and&#39;: 2, &#39;hat&#39;: 1, &#39;bat&#39;: 1}</code></pre>
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Given two lists of student names, find who is in both classes and
+who is only in the first.
+</summary></li>
+</ol>
+<pre class="python"><code>a = [&quot;Ravi&quot;, &quot;Asha&quot;, &quot;Neha&quot;, &quot;Karan&quot;]
+b = [&quot;Neha&quot;, &quot;Karan&quot;, &quot;Zoya&quot;]
+print(set(a) &amp; set(b))   # in both
+print(set(a) - set(b))   # only in a</code></pre>
+</details>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Create a Student class with name and marks list, and a method that
+returns the average.
+</summary></li>
+</ol>
+<pre class="python"><code>class Student:
+    def __init__(self, name, marks):
+        self.name = name
+        self.marks = marks
+
+    def average(self):
+        return sum(self.marks) / len(self.marks) if self.marks else 0
+
+s = Student(&quot;Ira&quot;, [80, 90, 70])
+print(s.average())   # 80.0</code></pre>
+</details>
+<details>
+<summary>
+<ol start="6" type="1">
+<li>Ask the user for a number and keep asking until they type a valid
+integer.
+</summary></li>
+</ol>
+<pre class="python"><code>while True:
+    try:
+        n = int(input(&quot;Enter a whole number: &quot;))
+        break
+    except ValueError:
+        print(&quot;That is not a whole number, try again.&quot;)
+print(&quot;You typed&quot;, n)</code></pre>
+</details>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What does <code>7 // 2</code> return, and what does <code>7 % 2</code>
+return?
+</summary>
+3 (floor division) and 1 (remainder).
+</details>
+<details>
+<summary>
+Which collection would you use to store unique email addresses?
+</summary>
+A set, because it removes duplicates automatically and checks membership
+quickly.
+</details>
+<details>
+<summary>
+What is the difference between <code>find()</code> and
+<code>index()</code> on a string?
+</summary>
+Both return the position of a substring. If it is missing,
+<code>find()</code> returns −1 while <code>index()</code> raises a
+ValueError.
+</details>
+<details>
+<summary>
+Why use <code>with open(…)</code> instead of <code>open()</code> alone?
+</summary>
+It closes the file automatically, even when an error happens in the
+block.
+</details>
+<details>
+<summary>
+When does the <code>else</code> block of a try statement run?
+</summary>
+Only when no exception was raised in the try block.
+</details>
+<h2 id="project-1-smart-price-comparison-tool">Project 1: Smart Price
+Comparison Tool</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build a command-line tool that reads product
+data from several online stores (CSV files), cleans messy values,
+matches the same product across stores, and tells the user where each
+product is cheapest.</p>
+<p><strong>Why this project.</strong> It uses every topic in this
+module, and it is a small version of ETL (Extract, Transform, Load), the
+data pipeline pattern you will meet again in Module 4.</p>
+<p><strong>Skills used.</strong> Files, strings, dictionaries,
+functions, OOP, exceptions, logging.</p>
+</div>
+<h3 id="step-1.-create-the-sample-data">Step 1. Create the sample
+data</h3>
+<p>Make a folder <code>price_tool/</code> and inside it a folder
+<code>data/</code>. Create three CSV files. Notice the data is
+deliberately messy: different currency formats, extra spaces, different
+capitalisation, a missing price.</p>
+<p><code>data/storeA.csv</code></p>
+<pre><code>product,price,rating
+ Apple iPhone 15 ,&quot;₹79,900&quot;,4.6
+Samsung Galaxy S24,&quot;₹74,999&quot;,4.5
+OnePlus 12,&quot;₹64,999&quot;,4.4</code></pre>
+<p><code>data/storeB.csv</code></p>
+<pre><code>product,price,rating
+apple iphone 15,Rs. 77999,4.5
+SAMSUNG GALAXY S24,72999,4.3
+OnePlus 12,,4.2</code></pre>
+<p><code>data/storeC.csv</code></p>
+<pre><code>product,price,rating
+Apple iPhone 15,78500.00,4.7
+Samsung Galaxy S24,Rs 71,499,4.4
+Google Pixel 8,&quot;₹59,999&quot;,4.5</code></pre>
+<h3 id="step-2.-plan-before-you-code">Step 2. Plan before you code</h3>
+<p>Write the algorithm in plain words first:</p>
+<ol type="1">
+<li>Extract: read each CSV file into a list of rows.</li>
+<li>Transform: clean each row. Strip spaces, make product names
+comparable, turn every price text into a number, skip rows with no price
+and log them.</li>
+<li>Load: group the clean rows by product name in a dictionary.</li>
+<li>Analyse: for each product, find the store with the lowest price and
+the saving compared to the highest price.</li>
+<li>Report: print a table, and save the result to
+<code>report.csv</code>.</li>
+</ol>
+<h3 id="step-3.-write-the-code">Step 3. Write the code</h3>
+<p><code>price_tool/compare.py</code></p>
+<pre class="python"><code>import csv
+import logging
+import re
+from pathlib import Path
+
+logging.basicConfig(filename=&quot;price_tool.log&quot;, level=logging.INFO,
+                    format=&quot;%(asctime)s %(levelname)s %(message)s&quot;)
+
+
+class PriceParseError(Exception):
+    &quot;&quot;&quot;Raised when a price string cannot be turned into a number.&quot;&quot;&quot;
+
+
+class Product:
+    def __init__(self, name, store, price, rating):
+        self.name = name
+        self.store = store
+        self.price = price
+        self.rating = rating
+
+    def __repr__(self):
+        return f&quot;Product({self.name!r}, {self.store}, ₹{self.price:,.0f})&quot;
+
+
+def normalise_name(raw):
+    &quot;&quot;&quot;&#39; apple IPHONE 15 &#39; -&gt; &#39;Apple Iphone 15&#39;&quot;&quot;&quot;
+    return &quot; &quot;.join(raw.split()).title()
+
+
+def parse_price(raw):
+    &quot;&quot;&quot;Turn &#39;₹79,900&#39;, &#39;Rs. 77999&#39; or &#39;78500.00&#39; into a float.&quot;&quot;&quot;
+    if raw is None or raw.strip() == &quot;&quot;:
+        raise PriceParseError(&quot;empty price&quot;)
+    cleaned = re.sub(r&quot;[^\d.]&quot;, &quot;&quot;, raw.replace(&quot;Rs.&quot;, &quot;&quot;).replace(&quot;Rs&quot;, &quot;&quot;))
+    if cleaned == &quot;&quot;:
+        raise PriceParseError(f&quot;no digits in {raw!r}&quot;)
+    return float(cleaned)
+
+
+def extract(folder):
+    &quot;&quot;&quot;Yield (store_name, row_dict) for every row in every CSV.&quot;&quot;&quot;
+    for path in sorted(Path(folder).glob(&quot;*.csv&quot;)):
+        store = path.stem
+        with open(path, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+            for row in csv.DictReader(f):
+                yield store, row
+
+
+def transform(rows):
+    products = []
+    for store, row in rows:
+        try:
+            products.append(Product(
+                name=normalise_name(row[&quot;product&quot;]),
+                store=store,
+                price=parse_price(row[&quot;price&quot;]),
+                rating=float(row.get(&quot;rating&quot;) or 0),
+            ))
+        except (PriceParseError, ValueError) as e:
+            logging.warning(&quot;Skipped %s row %s: %s&quot;, store, row, e)
+    return products
+
+
+def load(products):
+    catalog = {}
+    for p in products:
+        catalog.setdefault(p.name, []).append(p)
+    return catalog
+
+
+def analyse(catalog):
+    results = []
+    for name, offers in catalog.items():
+        best = min(offers, key=lambda p: p.price)
+        worst = max(offers, key=lambda p: p.price)
+        results.append({
+            &quot;product&quot;: name,
+            &quot;best_store&quot;: best.store,
+            &quot;best_price&quot;: best.price,
+            &quot;stores_compared&quot;: len(offers),
+            &quot;you_save&quot;: worst.price - best.price,
+        })
+    return sorted(results, key=lambda r: r[&quot;you_save&quot;], reverse=True)
+
+
+def report(results, out_file=&quot;report.csv&quot;):
+    print(f&quot;{&#39;Product&#39;:&lt;22}{&#39;Best store&#39;:&lt;12}{&#39;Price&#39;:&gt;10}{&#39;Save&#39;:&gt;10}&quot;)
+    print(&quot;-&quot; * 54)
+    for r in results:
+        print(f&quot;{r[&#39;product&#39;]:&lt;22}{r[&#39;best_store&#39;]:&lt;12}&quot;
+              f&quot;{r[&#39;best_price&#39;]:&gt;10,.0f}{r[&#39;you_save&#39;]:&gt;10,.0f}&quot;)
+    with open(out_file, &quot;w&quot;, newline=&quot;&quot;, encoding=&quot;utf-8&quot;) as f:
+        writer = csv.DictWriter(f, fieldnames=results[0].keys())
+        writer.writeheader()
+        writer.writerows(results)
+    logging.info(&quot;Wrote %d products to %s&quot;, len(results), out_file)
+
+
+if __name__ == &quot;__main__&quot;:
+    data = transform(extract(&quot;data&quot;))
+    report(analyse(load(data)))</code></pre>
+<p>Run it from the <code>price_tool</code> folder with
+<code>python compare.py</code>. You should see something like:</p>
+<pre><code>Product               Best store       Price      Save
+------------------------------------------------------
+Samsung Galaxy S24    storeC          71,499     3,500
+Apple Iphone 15       storeB          77,999     1,901
+Oneplus 12            storeA          64,999         0
+Google Pixel 8        storeC          59,999         0</code></pre>
+<p>Open <code>price_tool.log</code> and you will find a warning for the
+OnePlus row in storeB that had no price.</p>
+<h3 id="step-4.-make-it-yours-extensions">Step 4. Make it yours
+(extensions)</h3>
+<ol type="1">
+<li>Add a <code>--budget</code> option with <code>input()</code> so the
+user only sees products under their budget.</li>
+<li>Add a “best value” score such as
+<code>rating / price * 100000</code> and rank by it.</li>
+<li>Store a price history: append each run’s results with today’s date,
+then show whether a price went up or down.</li>
+<li>Fuzzy matching: “Apple iPhone 15 (128GB)” should match “Apple iPhone
+15”. Try the <code>difflib.get_close_matches</code> function.</li>
+<li>Write tests for <code>parse_price</code> with odd inputs, using
+<code>assert</code>.</li>
+</ol>
+<details>
+<summary>
+What a reviewer will check
+</summary>
+<ul>
+<li>The program never crashes on bad rows; it logs and skips them.</li>
+<li>Functions are small and each does one job (extract, transform, load,
+analyse, report).</li>
+<li>Names are clear and there are docstrings.</li>
+<li>The output CSV opens correctly in Excel.</li>
+</ul>
+</details>
+<h2 id="project-2-image-scraper-web-app-with-flask">Project 2: Image
+scraper web app with Flask</h2>
+<p>This is Project 01 from the course syllabus (“Google Image Scrapping
+with Flask”). It is a full-stack mini app: a web form takes a search
+word, the back end downloads a results page, BeautifulSoup finds the
+image links, and the page shows them.</p>
+<div class="warn">
+<p>Google changes its page layout often and may block automated
+requests. Its terms of service also limit scraping. For learning,
+practise on a site built for it, such as
+<code>books.toscrape.com</code>, or use an official image API (Unsplash,
+Pexels and Pixabay all have free developer keys). The code structure is
+the same.</p>
+</div>
+<h3 id="how-it-fits-together">How it fits together</h3>
+<figure>
+<svg viewBox="0 0 760 200" role="img" aria-label="Flask scraper flow" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="60" width="140" height="80" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="80" y="95" font-weight="700">Browser</text><text x="80" y="115" font-size="12">form:
+“sunset”</text>
+<rect x="200" y="60" width="140" height="80" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="270" y="95" font-weight="700">Flask
+route</text><text x="270" y="115" font-size="12">/search</text>
+<rect x="390" y="60" width="140" height="80" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="460" y="95" font-weight="700">requests</text><text x="460" y="115" font-size="12">download
+HTML</text>
+<rect x="580" y="60" width="160" height="80" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="660" y="95" font-weight="700">BeautifulSoup</text><text x="660" y="115" font-size="12">find
+&lt;img src&gt;</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#a3)"><path d="M150 90H196"/><path d="M340 90H386"/><path d="M530 90H576"/><path d="M660 140 C660 190, 80 190, 80 144"/></g>
+<text x="370" y="185" font-size="13" text-anchor="middle" fill="#475569">list
+of image URLs rendered back into an HTML page</text>
+</svg>
+<figcaption>
+The request goes left to right; the image links come back to the
+browser.
+</figcaption>
+</figure>
+<h3 id="code">Code</h3>
+<p>Install the libraries:
+<code>pip install flask requests beautifulsoup4</code>.</p>
+<p><code>app.py</code></p>
+<pre class="python"><code>from urllib.parse import urljoin
+import requests
+from bs4 import BeautifulSoup
+from flask import Flask, render_template_string, request
+
+app = Flask(__name__)
+
+PAGE = &quot;&quot;&quot;
+&lt;form method=&quot;post&quot;&gt;
+  &lt;input name=&quot;url&quot; placeholder=&quot;Page URL&quot; size=&quot;50&quot;
+         value=&quot;{{ url or &#39;https://books.toscrape.com/&#39; }}&quot;&gt;
+  &lt;button&gt;Get images&lt;/button&gt;
+&lt;/form&gt;
+&lt;p&gt;{{ images|length }} images found&lt;/p&gt;
+{% for src in images %}&lt;img src=&quot;{{ src }}&quot; height=&quot;120&quot;&gt;{% endfor %}
+&quot;&quot;&quot;
+
+
+def get_image_urls(page_url, limit=40):
+    headers = {&quot;User-Agent&quot;: &quot;Mozilla/5.0 (student project)&quot;}
+    resp = requests.get(page_url, headers=headers, timeout=10)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, &quot;html.parser&quot;)
+    urls = []
+    for img in soup.find_all(&quot;img&quot;):
+        src = img.get(&quot;src&quot;) or img.get(&quot;data-src&quot;)
+        if src:
+            urls.append(urljoin(page_url, src))   # make relative links absolute
+    return urls[:limit]
+
+
+@app.route(&quot;/&quot;, methods=[&quot;GET&quot;, &quot;POST&quot;])
+def home():
+    url, images, error = None, [], None
+    if request.method == &quot;POST&quot;:
+        url = request.form[&quot;url&quot;]
+        try:
+            images = get_image_urls(url)
+        except requests.RequestException as e:
+            error = str(e)
+    return render_template_string(PAGE + &quot;{{ error or &#39;&#39; }}&quot;,
+                                  url=url, images=images, error=error)
+
+
+if __name__ == &quot;__main__&quot;:
+    app.run(debug=True)</code></pre>
+<p>Run <code>python app.py</code> and open
+<code>http://127.0.0.1:5000</code>.</p>
+<p>Extensions: add a “Download all” button that saves the images into a
+folder named after the search, store each search in a small CSV log, and
+move the HTML into a proper <code>templates/index.html</code> file.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Remember this</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Types</td>
+<td><code>int</code>, <code>float</code>, <code>str</code>,
+<code>bool</code>; check with <code>type()</code> or
+<code>isinstance()</code></td>
+</tr>
+<tr class="even">
+<td>Input</td>
+<td><code>input()</code> always returns a string; convert with
+<code>int()</code> or <code>float()</code></td>
+</tr>
+<tr class="odd">
+<td>Decisions</td>
+<td><code>if / elif / else</code>, indentation is 4 spaces</td>
+</tr>
+<tr class="even">
+<td>Loops</td>
+<td><code>for x in items</code>, <code>while cond</code>,
+<code>range(start, stop, step)</code>, <code>break</code>,
+<code>continue</code></td>
+</tr>
+<tr class="odd">
+<td>Functions</td>
+<td><code>def name(a, b=1, *args, **kwargs):</code> and
+<code>return</code></td>
+</tr>
+<tr class="even">
+<td>Strings</td>
+<td>indexes start at 0; slicing <code>s[start:stop:step]</code>; methods
+return new strings</td>
+</tr>
+<tr class="odd">
+<td>List vs tuple</td>
+<td>list can change, tuple cannot</td>
+</tr>
+<tr class="even">
+<td>Set</td>
+<td>unique items, <code>|</code> union, <code>&amp;</code> intersection,
+<code>-</code> difference</td>
+</tr>
+<tr class="odd">
+<td>Dict</td>
+<td><code>d.get(k, default)</code>, loop with
+<code>d.items()</code></td>
+</tr>
+<tr class="even">
+<td>OOP</td>
+<td>class = blueprint, object = thing; <code>__init__</code>,
+<code>self</code>, inheritance, <code>@property</code></td>
+</tr>
+<tr class="odd">
+<td>Files</td>
+<td><code>with open(path, mode) as f:</code></td>
+</tr>
+<tr class="even">
+<td>Errors</td>
+<td><code>try / except SpecificError / else / finally</code>,
+<code>raise</code> your own</td>
+</tr>
+</tbody>
+</table>
+<p>Next up, Module 2 takes these Python basics and adds the libraries
+every data and AI engineer uses daily: NumPy, Pandas, Matplotlib,
+Seaborn and Plotly.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="index.html"><small>←</small>All modules</a>
+<a href="module-02-numerical-python.html"><small>Next →</small>Module 2 · NumPy, Pandas & charts</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

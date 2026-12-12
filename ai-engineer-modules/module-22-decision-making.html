@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 22 · Decision making, RL and LLMs</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 22 of the AI Engineer course: autonomous systems, reactive,
+deliberative and hybrid agents, the perception-reasoning-action loop,
+environment types, rationality and expected utility, perception and
+state representation, handling noisy data, action policies, Markov
+decision processes, Q-learning, tool-based execution and safety
+constraints, sources of uncertainty, Bayes’ theorem with worked
+examples, exploration vs exploitation, robustness and scenario
+simulation, and how LLMs act as decision makers, with a bandit,
+Q-learning and LLM decision project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 22 · Decision
+making</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-foundations-of-agentic-decision-making"
+id="toc-part-1.-foundations-of-agentic-decision-making">Part 1.
+Foundations of agentic decision-making</a>
+<ul>
+<li><a href="#autonomous-systems" id="toc-autonomous-systems">Autonomous
+systems</a></li>
+<li><a href="#reactive-deliberative-and-hybrid-agents"
+id="toc-reactive-deliberative-and-hybrid-agents">Reactive, deliberative
+and hybrid agents</a></li>
+<li><a href="#types-of-environments"
+id="toc-types-of-environments">Types of environments</a></li>
+<li><a href="#rationality-and-utility"
+id="toc-rationality-and-utility">Rationality and utility</a></li>
+</ul></li>
+<li><a href="#part-2.-perception-understanding-the-environment"
+id="toc-part-2.-perception-understanding-the-environment">Part 2.
+Perception: understanding the environment</a>
+<ul>
+<li><a href="#sensors-and-data-inputs"
+id="toc-sensors-and-data-inputs">Sensors and data inputs</a></li>
+<li><a href="#structured-vs-unstructured-data"
+id="toc-structured-vs-unstructured-data">Structured vs unstructured
+data</a></li>
+<li><a href="#state-representation-and-world-modelling"
+id="toc-state-representation-and-world-modelling">State representation
+and world modelling</a></li>
+<li><a href="#feature-extraction-and-context-awareness"
+id="toc-feature-extraction-and-context-awareness">Feature extraction and
+context awareness</a></li>
+<li><a href="#handling-noisy-and-incomplete-data"
+id="toc-handling-noisy-and-incomplete-data">Handling noisy and
+incomplete data</a></li>
+</ul></li>
+<li><a href="#part-3.-action-selection-and-execution"
+id="toc-part-3.-action-selection-and-execution">Part 3. Action selection
+and execution</a>
+<ul>
+<li><a href="#mapping-decisions-to-actions-and-policies"
+id="toc-mapping-decisions-to-actions-and-policies">Mapping decisions to
+actions, and policies</a></li>
+<li><a href="#reinforcement-learning-in-one-picture"
+id="toc-reinforcement-learning-in-one-picture">Reinforcement learning in
+one picture</a></li>
+<li><a href="#q-learning-learning-action-values-from-experience"
+id="toc-q-learning-learning-action-values-from-experience">Q-learning:
+learning action values from experience</a></li>
+<li><a href="#real-time-decision-execution"
+id="toc-real-time-decision-execution">Real-time decision
+execution</a></li>
+<li><a href="#integration-with-apis-tools-and-external-systems"
+id="toc-integration-with-apis-tools-and-external-systems">Integration
+with APIs, tools and external systems</a></li>
+<li><a href="#multi-step-task-execution"
+id="toc-multi-step-task-execution">Multi-step task execution</a></li>
+<li><a href="#safety-constraints-and-ethical-boundaries"
+id="toc-safety-constraints-and-ethical-boundaries">Safety, constraints
+and ethical boundaries</a></li>
+</ul></li>
+<li><a href="#part-4.-handling-uncertainty-and-dynamic-environments"
+id="toc-part-4.-handling-uncertainty-and-dynamic-environments">Part 4.
+Handling uncertainty and dynamic environments</a>
+<ul>
+<li><a href="#sources-of-uncertainty"
+id="toc-sources-of-uncertainty">Sources of uncertainty</a></li>
+<li><a href="#probabilistic-reasoning-bayes-theorem"
+id="toc-probabilistic-reasoning-bayes-theorem">Probabilistic reasoning:
+Bayes’ theorem</a></li>
+<li><a href="#adaptive-decision-making-strategies"
+id="toc-adaptive-decision-making-strategies">Adaptive decision-making
+strategies</a></li>
+<li><a href="#exploration-vs-exploitation"
+id="toc-exploration-vs-exploitation">Exploration vs
+exploitation</a></li>
+<li><a href="#robustness-in-changing-environments"
+id="toc-robustness-in-changing-environments">Robustness in changing
+environments</a></li>
+<li><a href="#scenario-based-decision-simulation"
+id="toc-scenario-based-decision-simulation">Scenario-based decision
+simulation</a></li>
+<li><a href="#where-llms-fit-in-decision-making"
+id="toc-where-llms-fit-in-decision-making">Where LLMs fit in decision
+making</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-bandit-q-learning-and-an-llm-decision-agent"
+id="toc-project-bandit-q-learning-and-an-llm-decision-agent">Project:
+Bandit, Q-learning and an LLM decision agent</a>
+<ul>
+<li><a href="#part-a.-multi-armed-bandit"
+id="toc-part-a.-multi-armed-bandit">Part A. Multi-armed bandit</a></li>
+<li><a href="#part-b.-q-learning-in-a-slippery-gridworld"
+id="toc-part-b.-q-learning-in-a-slippery-gridworld">Part B. Q-learning
+in a slippery gridworld</a></li>
+<li><a href="#part-c.-an-llm-decision-agent-with-expected-utility"
+id="toc-part-c.-an-llm-decision-agent-with-expected-utility">Part C. An
+LLM decision agent with expected utility</a></li>
+<li><a href="#report" id="toc-report">Report</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 22: Decision making in agents: RL and LLMs</h1>
+<p class="subtitle">How an agent turns what it senses into a good
+action: environments, rationality and expected utility, perception and
+world models, policies and reinforcement learning, Bayesian reasoning,
+and the explore-or-exploit dilemma.</p>
+<div class="meta"><span>Level 5 · Advanced agentic AI</span><span>Study
+time: about 2 weeks</span><span>Project: Bandit, Q-learning and an LLM
+decision agent</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Module 21 described what agents are. This module is about the hardest
+part of any agent: deciding what to do. You will meet three ways to make
+decisions, which often appear together in real systems:</p>
+<ol type="1">
+<li>Calculate: score each option with probabilities and utilities, and
+pick the best (expected utility).</li>
+<li>Learn from experience: try actions, collect rewards, and improve
+(reinforcement learning).</li>
+<li>Reason in language: ask an LLM to weigh the options, often with
+tools for the facts (LLM agents).</li>
+</ol>
+<p>The module follows the syllabus: foundations, perception, action
+selection, and uncertainty. Several worked examples use small numbers
+you can check by hand.</p>
+<h2 id="part-1.-foundations-of-agentic-decision-making">Part 1.
+Foundations of agentic decision-making</h2>
+<h3 id="autonomous-systems">Autonomous systems</h3>
+<p>An autonomous system makes and carries out decisions without
+step-by-step human control: a robot vacuum, a drone, a trading bot, a
+self-driving car, an LLM agent fixing code. Each one runs the same cycle
+many times per second or per task.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Perception reasoning action loop" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="20" y="60" width="180" height="80" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="110" y="90" font-size="16" font-weight="700">Perception</text><text x="110" y="112" font-size="13">sensors,
+text, data</text><text x="110" y="128" font-size="13">→ state of the
+world</text>
+<rect x="280" y="60" width="180" height="80" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="370" y="90" font-size="16" font-weight="700">Reasoning</text><text x="370" y="112" font-size="13">compare
+options,</text><text x="370" y="128" font-size="13">pick by utility /
+policy</text>
+<rect x="540" y="60" width="180" height="80" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="630" y="90" font-size="16" font-weight="700">Action</text><text x="630" y="112" font-size="13">motors,
+API calls,</text><text x="630" y="128" font-size="13">messages,
+tools</text>
+<rect x="260" y="180" width="220" height="40" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="370" y="205" font-size="14" font-weight="700">Environment</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#d1)"><path d="M200 100H276"/><path d="M460 100H536"/><path d="M630 140V200H484"/><path d="M260 200H110V144"/></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="560" y="194">changes
+it</text><text x="180" y="194">new observations</text></g>
+</svg>
+<figcaption>
+The perception-reasoning-action loop, also called sense-think-act. Every
+agent in this module is a version of it.
+</figcaption>
+</figure>
+<h3 id="reactive-deliberative-and-hybrid-agents">Reactive, deliberative
+and hybrid agents</h3>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Style</th>
+<th>How it decides</th>
+<th>Strength</th>
+<th>Weakness</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Reactive</td>
+<td>Fixed responses to current input, no planning</td>
+<td>Very fast, robust</td>
+<td>Cannot plan for later</td>
+<td>Obstacle avoidance in a robot, a thermostat</td>
+</tr>
+<tr class="even">
+<td>Deliberative</td>
+<td>Builds a model, plans several steps ahead</td>
+<td>Smart, handles new goals</td>
+<td>Slow; plans go stale if the world changes</td>
+<td>Route planning, chess engines, LLM planning</td>
+</tr>
+<tr class="odd">
+<td>Hybrid</td>
+<td>A reactive layer for urgent reactions plus a deliberative layer for
+plans</td>
+<td>Fast and smart</td>
+<td>More complex to build</td>
+<td>Self-driving cars: brake reflexes plus route planning</td>
+</tr>
+</tbody>
+</table>
+<p>Most real agents are hybrid. A coding agent plans a fix
+(deliberative) but reacts immediately to a failing command by reading
+the error (reactive).</p>
+<h3 id="types-of-environments">Types of environments</h3>
+<p>The right decision method depends on the environment. Classic AI
+describes environments along several axes:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Axis</th>
+<th>One end</th>
+<th>Other end</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Observability</td>
+<td>Fully observable: the agent sees everything relevant</td>
+<td>Partially observable: some things are hidden</td>
+<td>Chess (full) vs poker (hidden cards)</td>
+</tr>
+<tr class="even">
+<td>Determinism</td>
+<td>Deterministic: an action always has the same result</td>
+<td>Stochastic: results are random</td>
+<td>Sudoku vs a robot on a slippery floor</td>
+</tr>
+<tr class="odd">
+<td>Episodes</td>
+<td>Episodic: each decision is separate</td>
+<td>Sequential: decisions affect the future</td>
+<td>Classifying each image vs driving</td>
+</tr>
+<tr class="even">
+<td>Change</td>
+<td>Static: the world waits while you think</td>
+<td>Dynamic: the world changes anyway</td>
+<td>Crossword vs stock market</td>
+</tr>
+<tr class="odd">
+<td>Values</td>
+<td>Discrete: a few states and actions</td>
+<td>Continuous: real-valued positions, speeds</td>
+<td>Board game vs steering angle</td>
+</tr>
+<tr class="even">
+<td>Agents</td>
+<td>Single-agent</td>
+<td>Multi-agent</td>
+<td>Solitaire vs football</td>
+</tr>
+</tbody>
+</table>
+<p>The hardest combination, partially observable, stochastic,
+sequential, dynamic, continuous and multi-agent, describes driving in
+Indian city traffic. The easiest, fully observable, deterministic,
+episodic, static, discrete and single-agent, describes a sudoku.</p>
+<h3 id="rationality-and-utility">Rationality and utility</h3>
+<p>A rational agent chooses the action that is expected to give the best
+outcome, given what it knows. Rational does not mean all-knowing: a
+rational agent can still be unlucky.</p>
+<p>Utility is a number that says how much the agent likes an outcome.
+When outcomes are uncertain, the agent compares expected utility: the
+average utility of each action, weighted by the probability of each
+outcome.</p>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="Umbrella decision tree" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="10" y="110" width="110" height="44" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="65" y="137" font-size="14" text-anchor="middle" font-weight="700">decide</text>
+<g stroke="#475569" stroke-width="2" fill="none"><path d="M120 125L220 70"/><path d="M120 140L220 195"/><path d="M300 70L400 40"/><path d="M300 70L400 100"/><path d="M300 195L400 165"/><path d="M300 195L400 225"/></g>
+<g text-anchor="middle"><circle cx="260" cy="70" r="38" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="260" y="67" font-size="13" font-weight="700">take</text><text x="260" y="83" font-size="12">umbrella</text>
+<circle cx="260" cy="195" r="38" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="260" y="192" font-size="13" font-weight="700">leave</text><text x="260" y="208" font-size="12">it</text></g>
+<g font-size="13"><text x="330" y="45">rain
+0.3</text><text x="330" y="108">dry 0.7</text><text x="330" y="170">rain
+0.3</text><text x="330" y="233">dry 0.7</text> <text x="410" y="45">dry
+but carrying: 70</text><text x="410" y="105">carried for nothing:
+80</text><text x="410" y="170">soaked:
+0</text><text x="410" y="230">free and dry: 100</text></g>
+<g font-size="14" font-weight="700"><text x="580" y="70" fill="#16a34a">EU
+= 0.3×70 + 0.7×80</text><text x="580" y="92" fill="#16a34a">= 77
+✓</text><text x="580" y="195" fill="#db2777">EU = 0.3×0 +
+0.7×100</text><text x="580" y="217" fill="#db2777">= 70</text></g>
+</svg>
+<figcaption>
+Expected utility (EU) for the umbrella decision. With a 30% chance of
+rain, taking the umbrella wins, 77 to 70.
+</figcaption>
+</figure>
+<p>With these utilities, the break-even point is a rain chance of about
+22%: below that, leave the umbrella at home. Change the utilities
+(someone who hates carrying things) and the decision changes too. That
+is the power of utility: it separates what you believe (probabilities)
+from what you want (utilities).</p>
+<h2 id="part-2.-perception-understanding-the-environment">Part 2.
+Perception: understanding the environment</h2>
+<h3 id="sensors-and-data-inputs">Sensors and data inputs</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Agent</th>
+<th>Sensors / inputs</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Robot</td>
+<td>Cameras, lidar, microphones, wheel encoders, GPS, touch sensors</td>
+</tr>
+<tr class="even">
+<td>Chatbot</td>
+<td>The user’s message, conversation history, user profile</td>
+</tr>
+<tr class="odd">
+<td>Recommendation system</td>
+<td>Clicks, watch time, searches, ratings, time of day</td>
+</tr>
+<tr class="even">
+<td>Trading agent</td>
+<td>Prices, order books, news feeds</td>
+</tr>
+<tr class="odd">
+<td>LLM coding agent</td>
+<td>File contents, command outputs, test results</td>
+</tr>
+</tbody>
+</table>
+<h3 id="structured-vs-unstructured-data">Structured vs unstructured
+data</h3>
+<p>Structured data (tables, sensor readings, JSON from an API) can be
+used almost directly. Unstructured data (text, images, audio) first
+needs a model to extract meaning: NLP (Module 12), computer vision
+(Module 13), speech-to-text. LLMs have made unstructured input much
+easier to use, because one model can read an email, a screenshot or a
+PDF and output structured facts.</p>
+<h3 id="state-representation-and-world-modelling">State representation
+and world modelling</h3>
+<p>The state is the agent’s summary of everything relevant about the
+situation right now. Choosing what goes into the state is one of the
+most important design decisions:</p>
+<ul>
+<li>Too little: the agent cannot tell apart situations that need
+different actions (a vacuum that does not know its battery level).</li>
+<li>Too much: learning becomes slow and decisions noisy (a vacuum
+tracking the colour of every floor tile).</li>
+</ul>
+<p>A world model goes one step further: it predicts what will happen if
+the agent takes an action. “If I move right, I will be one cell closer
+to the charger.” Deliberative agents use the world model to plan.</p>
+<h3 id="feature-extraction-and-context-awareness">Feature extraction and
+context awareness</h3>
+<p>Raw inputs are turned into features that matter for the decision:
+from GPS readings, “speed” and “distance to next turn”; from a chat,
+“user’s intent” and “order number”. Context awareness means using
+surrounding information: the same message “cancel it” means different
+things depending on what was discussed before.</p>
+<h3 id="handling-noisy-and-incomplete-data">Handling noisy and
+incomplete data</h3>
+<p>Real sensors are noisy and real data has gaps. Common techniques:</p>
+<ol type="1">
+<li>Filtering and smoothing: average several readings, or use a Kalman
+filter (Module 13’s object trackers use one) to combine predictions with
+noisy measurements.</li>
+<li>Combining sensors (sensor fusion): a camera and lidar each fail in
+different conditions; together they are reliable.</li>
+<li>Keeping beliefs, not facts: store “80% sure the door is open”
+instead of “the door is open” (Part 4).</li>
+<li>Asking: an LLM agent missing information can ask the user rather
+than guess.</li>
+<li>Safe defaults: when unsure, take the action that is least harmful if
+wrong.</li>
+</ol>
+<h2 id="part-3.-action-selection-and-execution">Part 3. Action selection
+and execution</h2>
+<h3 id="mapping-decisions-to-actions-and-policies">Mapping decisions to
+actions, and policies</h3>
+<p>A policy, written π, is the agent’s rule for choosing an action in
+each state: π(state) → action. A thermostat’s policy is one line. A
+chess engine’s policy searches millions of positions. An LLM agent’s
+policy is “whatever the model decides given the prompt and history”.</p>
+<p>Policy optimisation means improving that rule so the agent earns more
+reward over time. Reinforcement learning is the main family of methods
+for doing that from experience.</p>
+<h3 id="reinforcement-learning-in-one-picture">Reinforcement learning in
+one picture</h3>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Reinforcement learning loop" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="d2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="270" y="20" width="200" height="66" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="370" y="48" font-size="16" font-weight="700">Agent</text><text x="370" y="70" font-size="13">policy
+π(state) → action</text>
+<rect x="270" y="150" width="200" height="66" rx="14" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="370" y="178" font-size="16" font-weight="700">Environment</text><text x="370" y="200" font-size="13">game,
+robot world, users</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#d2)"><path d="M470 53H590V183H474"/><path d="M270 170H150V60H266"/><path d="M270 195H110V45H266" stroke="#16a34a"/></g>
+<g font-size="14"><text x="600" y="120" font-weight="700">action
+aₜ</text><text x="160" y="125" font-weight="700">state
+sₜ₊₁</text><text x="20" y="125" font-weight="700" fill="#16a34a">reward
+rₜ₊₁</text></g>
+<text x="370" y="120" font-size="13" text-anchor="middle" fill="#475569">goal:
+maximise total future reward</text>
+</svg>
+<figcaption>
+The agent is never told the right action. It only gets a reward signal
+and must work out which actions lead to more reward over time.
+</figcaption>
+</figure>
+<p>The vocabulary, all from the Markov decision process (MDP)
+framework:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+<th>Gridworld example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>State s</td>
+<td>Where things stand</td>
+<td>The agent’s cell</td>
+</tr>
+<tr class="even">
+<td>Action a</td>
+<td>A choice</td>
+<td>Up, down, left, right</td>
+</tr>
+<tr class="odd">
+<td>Reward r</td>
+<td>Immediate feedback</td>
+<td>+10 at the goal, −10 in a pit, −1 per step</td>
+</tr>
+<tr class="even">
+<td>Return</td>
+<td>Total future reward, discounted</td>
+<td>Reward now + 0.95 × next + 0.95² × after …</td>
+</tr>
+<tr class="odd">
+<td>Discount γ</td>
+<td>How much future rewards count (0 to 1)</td>
+<td>0.95: patient; 0.5: short-sighted</td>
+</tr>
+<tr class="even">
+<td>Q(s, a)</td>
+<td>Expected return of doing a in s, then acting well</td>
+<td>“Going up from here is worth +4”</td>
+</tr>
+</tbody>
+</table>
+<h3 id="q-learning-learning-action-values-from-experience">Q-learning:
+learning action values from experience</h3>
+<p>Q-learning keeps a table of Q-values and improves it after every step
+with one update rule:</p>
+<pre class="text"><code>Q(s, a) ← Q(s, a) + α × [ r + γ × max Q(s′, ·) − Q(s, a) ]
+                           \___________ target ___________/</code></pre>
+<p>In words: compare what you expected (Q(s, a)) with what you just saw
+(the reward plus the best value of where you landed), and move your
+estimate a fraction α towards it.</p>
+<p>Worked example: Q(s, a) = 0, the step reward r = −1, the best Q-value
+in the next state is 5, α = 0.5, γ = 0.9.</p>
+<pre class="text"><code>target = −1 + 0.9 × 5 = 3.5
+Q(s, a) = 0 + 0.5 × (3.5 − 0) = 1.75</code></pre>
+<p>The −1 step cost is outweighed by moving into a valuable state, so
+the action’s value rises. Repeated over thousands of episodes, good
+values flow backwards from the goal to the start, and the best action in
+each cell becomes the one with the highest Q.</p>
+<figure>
+<svg viewBox="0 0 740 240" role="img" aria-label="Learned gridworld policy" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g stroke="#cbd5e1" fill="#f8fafc"><rect x="20" y="10" width="300" height="220"/></g>
+<g stroke="#cbd5e1"><path d="M80 10V230M140 10V230M200 10V230M260 10V230M20 65H320M20 120H320M20 175H320"/></g>
+<rect x="261" y="11" width="58" height="53" fill="#dcfce7"/><rect x="81" y="66" width="58" height="53" fill="#fce7f3"/><rect x="201" y="66" width="58" height="53" fill="#fce7f3"/><rect x="201" y="121" width="58" height="53" fill="#fce7f3"/>
+<g font-size="22" text-anchor="middle">
+<text x="50" y="45">→</text><text x="110" y="45">→</text><text x="170" y="45">→</text><text x="230" y="45">→</text><text x="290" y="45" font-size="16" font-weight="700" fill="#16a34a">+10</text>
+<text x="50" y="100">↑</text><text x="110" y="100" font-size="16" font-weight="700" fill="#db2777">−10</text><text x="170" y="100">↑</text><text x="230" y="100" font-size="16" font-weight="700" fill="#db2777">−10</text><text x="290" y="100">↑</text>
+<text x="50" y="155">↑</text><text x="110" y="155">→</text><text x="170" y="155">↑</text><text x="230" y="155" font-size="16" font-weight="700" fill="#db2777">−10</text><text x="290" y="155">↑</text>
+<text x="50" y="210" fill="#2563eb">↑</text><text x="110" y="210">→</text><text x="170" y="210">↑</text><text x="230" y="210">←</text><text x="290" y="210">↑</text>
+</g> <text x="35" y="225" font-size="11" fill="#2563eb">start</text>
+<g font-size="14"><text x="350" y="40" font-weight="700">Policy learned
+by Q-learning</text> <text x="350" y="70">3,000 practice episodes, 10%
+chance</text><text x="350" y="90">of slipping in a random
+direction.</text> <text x="350" y="125">It learned to go up the left
+edge and</text><text x="350" y="145">along the top: a slightly longer
+route</text><text x="350" y="165">that stays away from the pits,
+because</text><text x="350" y="185">a slip near a pit costs −10.</text>
+<text x="350" y="220" fill="#475569" font-size="13">Reaches the goal in
+about 93% of test runs.</text></g>
+</svg>
+<figcaption>
+Nobody told the agent “avoid the middle”. The safe route emerged from
+rewards and random slips. That is policy optimisation.
+</figcaption>
+</figure>
+<p>Famous RL successes: AlphaGo and AlphaZero (board games), robot
+locomotion, data-centre cooling at Google, and RLHF, which uses
+reinforcement learning to tune LLMs towards answers people prefer
+(Module 16).</p>
+<h3 id="real-time-decision-execution">Real-time decision execution</h3>
+<p>Decisions must often be made under a time limit. Strategies:
+precompute (a learned policy is a fast lookup), set a time budget for
+planning and act on the best plan so far, and keep a reactive fallback
+for emergencies.</p>
+<h3 id="integration-with-apis-tools-and-external-systems">Integration
+with APIs, tools and external systems</h3>
+<p>For software agents, actions are API calls: search, database queries,
+sending messages, running code. The decision step outputs a structured
+action (a tool name and arguments, Module 21); the execution step
+validates it and calls the real system; the result returns as the next
+observation.</p>
+<h3 id="multi-step-task-execution">Multi-step task execution</h3>
+<p>Long tasks are broken into steps: plan, execute a step, check the
+result, re-plan if needed. Keeping a written plan or to-do list in the
+agent’s state helps it stay on track and lets people see what it is
+doing.</p>
+<h3 id="safety-constraints-and-ethical-boundaries">Safety, constraints
+and ethical boundaries</h3>
+<p>An optimiser will exploit any gap in its reward. A cleaning robot
+rewarded for “no visible dirt” might learn to cover its camera. This is
+called reward hacking, and it is the main reason constraints must be
+explicit:</p>
+<ul>
+<li>Hard limits in code, not only in the prompt: the refund tool rejects
+amounts above ₹5,000.</li>
+<li>Allow-lists of actions and a human approval step for irreversible or
+high-impact ones.</li>
+<li>Budgets: maximum steps, money, time.</li>
+<li>Fairness and privacy rules, such as not using protected attributes
+in loan or hiring decisions.</li>
+<li>Logging and audit, so every action can be traced and explained.</li>
+</ul>
+<h2 id="part-4.-handling-uncertainty-and-dynamic-environments">Part 4.
+Handling uncertainty and dynamic environments</h2>
+<h3 id="sources-of-uncertainty">Sources of uncertainty</h3>
+<ol type="1">
+<li>Noisy sensors: a GPS reading off by 10 metres.</li>
+<li>Partial observability: a doctor cannot see inside the patient
+directly.</li>
+<li>Stochastic outcomes: the same action sometimes fails.</li>
+<li>Other agents: other drivers, competitors, users.</li>
+<li>Model error: the agent’s own world model or LLM is wrong.</li>
+<li>Change over time: user tastes, prices and rules drift.</li>
+</ol>
+<h3 id="probabilistic-reasoning-bayes-theorem">Probabilistic reasoning:
+Bayes’ theorem</h3>
+<p>Bayes’ theorem tells an agent how to update a belief when new
+evidence arrives:</p>
+<pre class="text"><code>P(H | E) = P(E | H) × P(H) / P(E)
+
+posterior = how well the hypothesis explains the evidence × prior belief, normalised</code></pre>
+<p>Worked example: a disease affects 1% of people. A test catches 95% of
+real cases, and wrongly flags 5% of healthy people. Someone tests
+positive. How likely is it that they have the disease?</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Bayes theorem with 1000 people" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="20" y="20" width="400" height="200" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="20" y="20" width="16" height="200" fill="#fce7f3" stroke="#db2777"/>
+<rect x="20" y="20" width="16" height="190" fill="#db2777"/>
+<rect x="36" y="20" width="384" height="20" fill="#d97706" opacity=".8"/>
+<g font-size="13"><text x="50" y="35" fill="#fff" font-weight="700">50
+healthy people test positive (5% of 990)</text> <text x="50" y="130">990
+healthy people</text><text x="50" y="150" fill="#475569">940 test
+negative</text></g>
+<g font-size="14"><text x="450" y="40" font-weight="700">Imagine 1,000
+people</text> <text x="450" y="70" fill="#db2777">10 have the disease
+(1%)</text><text x="450" y="92" fill="#db2777">→ about 9.5 test
+positive</text> <text x="450" y="125" fill="#d97706">990 are
+healthy</text><text x="450" y="147" fill="#d97706">→ about 49.5 test
+positive</text> <text x="450" y="185" font-weight="700">Positive tests:
+9.5 + 49.5 = 59</text><text x="450" y="207" font-weight="700">Really
+sick: 9.5 ÷ 59 ≈ 16%</text></g>
+<text x="20" y="242" font-size="13" fill="#475569">The thin pink strip
+on the left is the 1% who are sick. Most positive results come from the
+much larger healthy group.</text>
+</svg>
+<figcaption>
+Only about 16% of positives are real cases. When the prior is small,
+even a good test gives mostly false alarms. A second positive test would
+raise the belief sharply.
+</figcaption>
+</figure>
+<pre class="python"><code>def bayes(prior, p_e_given_h, p_e_given_not_h):
+    p_e = p_e_given_h * prior + p_e_given_not_h * (1 - prior)
+    return p_e_given_h * prior / p_e
+
+p1 = bayes(0.01, 0.95, 0.05)
+p2 = bayes(p1, 0.95, 0.05)            # a second, independent positive test
+print(round(p1, 3), round(p2, 3))     # 0.161 0.785</code></pre>
+<p>Agents use the same reasoning constantly: a spam filter updating the
+probability of spam with each word, a robot updating where it thinks it
+is after each sensor reading, a support bot updating which problem the
+user has after each answer.</p>
+<h3 id="adaptive-decision-making-strategies">Adaptive decision-making
+strategies</h3>
+<ul>
+<li>Re-plan when observations differ from expectations, instead of
+following a stale plan.</li>
+<li>Keep learning online: update estimates (like click rates) as new
+data arrives.</li>
+<li>Hedge: prefer actions that are good in many possible situations over
+the best action in one.</li>
+<li>Monitor for drift and retrain or re-tune when performance
+drops.</li>
+</ul>
+<h3 id="exploration-vs-exploitation">Exploration vs exploitation</h3>
+<p>Should a recommendation system show the video it knows people like
+(exploit), or try a new one that might be even better (explore)?
+Exploiting only can lock in a mediocre choice forever; exploring too
+much wastes chances on bad options. This is the multi-armed bandit
+problem, named after a row of slot machines.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Exploration vs exploitation results" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="20" y="25" font-size="15" font-weight="700">Clicks from 10,000
+views, three thumbnails (true click rates 4%, 5%, 7%)</text>
+<g font-size="14"> <text x="20" y="62">always exploit (ε =
+0)</text><rect x="230" y="48" width="273" height="22" rx="4" fill="#94a3b8"/><text x="512" y="65">437</text>
+<text x="20" y="97">ε =
+0.01</text><rect x="230" y="83" width="317" height="22" rx="4" fill="#60a5fa"/><text x="556" y="100">507</text>
+<text x="20" y="132" font-weight="700">ε =
+0.1</text><rect x="230" y="118" width="399" height="22" rx="4" fill="#16a34a"/><text x="638" y="135" font-weight="700">639</text>
+<text x="20" y="167">always explore (ε =
+1)</text><rect x="230" y="153" width="334" height="22" rx="4" fill="#d97706"/><text x="573" y="170">534</text>
+<text x="20" y="202" fill="#475569">best possible (always
+7%)</text><rect x="230" y="188" width="438" height="22" rx="4" fill="none" stroke="#16a34a" stroke-dasharray="5 3"/><text x="676" y="205" fill="#475569">700</text>
+</g>
+</svg>
+<figcaption>
+Averages over 20 simulations from this module’s project. A little
+exploration (10%) beats both extremes.
+</figcaption>
+</figure>
+<p>ε-greedy is the simplest strategy: with probability ε pick a random
+option, otherwise pick the best so far. Smarter methods (UCB, Thompson
+sampling) explore more when uncertain and less as evidence builds.
+Q-learning uses the same idea while learning, usually starting with lots
+of exploration and reducing it over time.</p>
+<h3 id="robustness-in-changing-environments">Robustness in changing
+environments</h3>
+<p>A robust agent keeps working when conditions differ from what it was
+built for. Techniques: train or test on varied conditions (domain
+randomisation in robotics: random lighting, friction and camera angles),
+keep some exploration running so the agent notices changes, set
+confidence thresholds below which it falls back to safe behaviour or a
+human, and monitor live metrics.</p>
+<h3 id="scenario-based-decision-simulation">Scenario-based decision
+simulation</h3>
+<p>Before trusting an agent in the real world, run it through many
+simulated scenarios: normal days, rare events, and adversarial cases.
+Self-driving companies simulate billions of kilometres; a support-bot
+team replays thousands of past tickets; a trading firm back-tests on
+historical crashes. Simulation is cheap, safe and repeatable, and it is
+where most agent bugs are found.</p>
+<h3 id="where-llms-fit-in-decision-making">Where LLMs fit in decision
+making</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Role</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Perception</td>
+<td>Turn unstructured input (text, images) into a structured state</td>
+</tr>
+<tr class="even">
+<td>Reasoning</td>
+<td>Weigh options in language, using common sense no reward table
+contains</td>
+</tr>
+<tr class="odd">
+<td>Policy</td>
+<td>Choose the next tool call in an agent loop (Module 21)</td>
+</tr>
+<tr class="even">
+<td>Planner</td>
+<td>Break a goal into steps, then re-plan from results</td>
+</tr>
+<tr class="odd">
+<td>Trained by RL</td>
+<td>RLHF and similar methods tune the LLM’s own behaviour</td>
+</tr>
+</tbody>
+</table>
+<p>LLMs are weak at exact probability arithmetic and can be
+overconfident. A strong pattern is to combine them: let the LLM extract
+the options, probabilities and utilities from a messy situation, and let
+code compute the expected utilities.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Classify a food-delivery app’s driver assignment along
+observability, determinism and episodes.
+</summary>
+Partially observable (traffic and restaurant delays are not fully
+known), stochastic (travel times vary), sequential (each assignment
+affects which drivers are free later). It is also dynamic and
+multi-agent.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>In the umbrella example, what is the expected utility of each action
+if the rain chance is 10%?
+</summary>
+Take: 0.1 × 70 + 0.9 × 80 = 79. Leave: 0.1 × 0 + 0.9 × 100 = 90. Leave
+the umbrella.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Do one Q-learning update: Q = 2, r = +10 (terminal, so no future
+value), α = 0.1.
+</summary>
+Target = 10. Q = 2 + 0.1 × (10 − 2) = 2.8.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>A spam word appears in 40% of spam and 2% of normal mail; 20% of all
+mail is spam. P(spam | word)?
+</summary>
+P(word) = 0.4 × 0.2 + 0.02 × 0.8 = 0.096. P(spam | word) = 0.08 / 0.096
+≈ 0.83.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Why can an agent that only exploits get stuck with a worse option?
+</summary>
+Early results are noisy. If a weaker option happens to look best after a
+few tries, a pure exploiter keeps choosing it and never gathers the
+evidence that another option is better.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Reactive vs deliberative?
+</summary>
+Reactive responds to the current input with fixed rules; deliberative
+plans ahead using a model.
+</details>
+<details>
+<summary>
+What is a policy?
+</summary>
+The rule mapping each state to an action, π(s) → a.
+</details>
+<details>
+<summary>
+What does γ control in RL?
+</summary>
+How much future rewards count compared with immediate ones.
+</details>
+<details>
+<summary>
+Bayes in one line?
+</summary>
+Posterior ∝ likelihood × prior.
+</details>
+<details>
+<summary>
+What is reward hacking?
+</summary>
+An agent maximising its reward in a way its designers did not intend,
+such as covering its camera to see no dirt.
+</details>
+<h2 id="project-bandit-q-learning-and-an-llm-decision-agent">Project:
+Bandit, Q-learning and an LLM decision agent</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build three decision makers and compare them.
+(A) A multi-armed bandit that learns which thumbnail gets more clicks.
+(B) A Q-learning agent that learns a safe path through a slippery
+gridworld. (C) An LLM agent that turns a messy real-life decision into
+options, probabilities and utilities, while code computes the expected
+utility.</p>
+<p><strong>Skills used.</strong> ε-greedy exploration, Q-learning,
+expected utility, structured outputs.</p>
+</div>
+<h3 id="part-a.-multi-armed-bandit">Part A. Multi-armed bandit</h3>
+<pre class="python"><code>import random
+import numpy as np
+
+TRUE_CTR = {&quot;thumbnail A&quot;: 0.04, &quot;thumbnail B&quot;: 0.05, &quot;thumbnail C&quot;: 0.07}   # hidden from the agent
+
+def run_bandit(epsilon, rounds=10_000, seed=0):
+    rnd = random.Random(seed)
+    arms = list(TRUE_CTR)
+    shows = {a: 0 for a in arms}; clicks = {a: 0 for a in arms}
+    total = 0
+    for _ in range(rounds):
+        if rnd.random() &lt; epsilon or not all(shows.values()):
+            arm = rnd.choice(arms)                                        # explore
+        else:
+            arm = max(arms, key=lambda a: clicks[a] / shows[a])           # exploit
+        reward = rnd.random() &lt; TRUE_CTR[arm]
+        shows[arm] += 1; clicks[arm] += reward; total += reward
+    return total, shows
+
+for eps in (0.0, 0.01, 0.1, 0.3, 1.0):
+    totals = [run_bandit(eps, seed=s)[0] for s in range(20)]
+    print(f&quot;epsilon {eps:&lt;5} average clicks {np.mean(totals):.0f}&quot;)</code></pre>
+<p>Extension: implement Thompson sampling (keep a Beta distribution per
+arm and pick the arm whose random draw is highest) and compare it with
+the best ε.</p>
+<h3 id="part-b.-q-learning-in-a-slippery-gridworld">Part B. Q-learning
+in a slippery gridworld</h3>
+<pre class="python"><code>ROWS, COLS = 4, 5
+START, GOAL, PITS = (3, 0), (0, 4), {(1, 1), (1, 3), (2, 3)}
+ACTIONS = [(-1, 0), (1, 0), (0, -1), (0, 1)]           # up, down, left, right
+ARROWS = &quot;↑↓←→&quot;
+
+def step(state, a, slip=0.1):
+    if random.random() &lt; slip:                           # stochastic environment
+        a = random.randrange(4)
+    r, c = state[0] + ACTIONS[a][0], state[1] + ACTIONS[a][1]
+    nxt = (min(max(r, 0), ROWS - 1), min(max(c, 0), COLS - 1))
+    if nxt == GOAL:
+        return nxt, 10, True
+    if nxt in PITS:
+        return nxt, -10, True
+    return nxt, -1, False                                # each step costs a little
+
+Q = np.zeros((ROWS, COLS, 4))
+alpha, gamma = 0.1, 0.95
+random.seed(0)
+for episode in range(3000):
+    eps = max(0.05, 1 - episode / 1500)                  # explore a lot early, less later
+    s, done, steps = START, False, 0
+    while not done and steps &lt; 100:
+        a = random.randrange(4) if random.random() &lt; eps else int(np.argmax(Q[s]))
+        s2, r, done = step(s, a)
+        target = r if done else r + gamma * np.max(Q[s2])
+        Q[s][a] += alpha * (target - Q[s][a])           # the Q-learning update
+        s, steps = s2, steps + 1
+
+for r in range(ROWS):                                    # print the learned policy
+    print(&quot;&quot;.join(&quot; G &quot; if (r, c) == GOAL else &quot; X &quot; if (r, c) in PITS
+                  else f&quot; {ARROWS[int(np.argmax(Q[r, c]))]} &quot; for c in range(COLS)))</code></pre>
+<p>Experiments: set <code>slip=0</code> and see whether the policy takes
+the shorter route through the middle; set <code>gamma=0.5</code> and see
+the agent become short-sighted; record the success rate over 1,000 test
+runs for each setting.</p>
+<h3 id="part-c.-an-llm-decision-agent-with-expected-utility">Part C. An
+LLM decision agent with expected utility</h3>
+<pre class="python"><code>import json, anthropic
+client = anthropic.Anthropic()
+
+SCHEMA = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+    &quot;options&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+        &quot;name&quot;: {&quot;type&quot;: &quot;string&quot;},
+        &quot;outcomes&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+            &quot;description&quot;: {&quot;type&quot;: &quot;string&quot;},
+            &quot;probability&quot;: {&quot;type&quot;: &quot;number&quot;},
+            &quot;utility&quot;: {&quot;type&quot;: &quot;number&quot;, &quot;description&quot;: &quot;0 (terrible) to 100 (ideal) for this person&quot;}},
+            &quot;required&quot;: [&quot;description&quot;, &quot;probability&quot;, &quot;utility&quot;], &quot;additionalProperties&quot;: False}}},
+        &quot;required&quot;: [&quot;name&quot;, &quot;outcomes&quot;], &quot;additionalProperties&quot;: False}}},
+    &quot;required&quot;: [&quot;options&quot;], &quot;additionalProperties&quot;: False}
+
+situation = (&quot;I&#39;m a final-year student. Option 1: accept a ₹6 LPA job offer now. Option 2: reject it and &quot;
+             &quot;spend 3 months building AI projects, then apply for ₹9-12 LPA AI roles. I have savings for 4 months.&quot;)
+
+resp = client.messages.create(
+    model=&quot;claude-opus-5-5&quot;, max_tokens=2000,
+    system=&quot;List each option&#39;s main possible outcomes with realistic probabilities (summing to 1 per option) &quot;
+           &quot;and a utility for this person. Do not pick an option.&quot;,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: situation}],
+    output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: SCHEMA}})
+model_view = json.loads(&quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;))
+
+for opt in model_view[&quot;options&quot;]:                        # code does the arithmetic, not the LLM
+    total_p = sum(o[&quot;probability&quot;] for o in opt[&quot;outcomes&quot;])
+    eu = sum(o[&quot;probability&quot;] * o[&quot;utility&quot;] for o in opt[&quot;outcomes&quot;]) / total_p
+    print(f&quot;{opt[&#39;name&#39;]}: expected utility {eu:.1f}&quot;)
+    for o in opt[&quot;outcomes&quot;]:
+        print(f&quot;   {o[&#39;probability&#39;]:.2f} × {o[&#39;utility&#39;]:&gt;5.1f}  {o[&#39;description&#39;]}&quot;)</code></pre>
+<p>The LLM does what it is good at (understanding the situation and
+suggesting plausible outcomes) and code does what it is good at (exact
+arithmetic). Review the probabilities yourself: change any you disagree
+with and see whether the decision flips. That sensitivity check is part
+of a rational decision.</p>
+<h3 id="report">Report</h3>
+<p>Write up the three parts: the ε table and your best strategy, the
+learned grid policies under different settings, and the LLM decision
+with your sensitivity check. End with a paragraph comparing learning
+from rewards (Parts A and B) with reasoning from a description (Part C):
+when would you use each?</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Loop</td>
+<td>Perception → reasoning → action → environment</td>
+</tr>
+<tr class="even">
+<td>Agent styles</td>
+<td>Reactive (fast), deliberative (plans), hybrid (both)</td>
+</tr>
+<tr class="odd">
+<td>Environments</td>
+<td>Observable? deterministic? episodic? static? discrete?
+single-agent?</td>
+</tr>
+<tr class="even">
+<td>Rational</td>
+<td>Maximise expected utility given what you know</td>
+</tr>
+<tr class="odd">
+<td>Expected utility</td>
+<td>Σ probability × utility for each action</td>
+</tr>
+<tr class="even">
+<td>State</td>
+<td>What the agent knows now; choose it carefully</td>
+</tr>
+<tr class="odd">
+<td>Policy</td>
+<td>π(state) → action</td>
+</tr>
+<tr class="even">
+<td>RL</td>
+<td>Learn a policy from rewards; MDP: s, a, r, γ</td>
+</tr>
+<tr class="odd">
+<td>Q-learning</td>
+<td>Q ← Q + α(r + γ max Q′ − Q)</td>
+</tr>
+<tr class="even">
+<td>Bayes</td>
+<td>Posterior ∝ likelihood × prior</td>
+</tr>
+<tr class="odd">
+<td>Explore vs exploit</td>
+<td>ε-greedy; explore more early</td>
+</tr>
+<tr class="even">
+<td>Safety</td>
+<td>Hard limits in code, approvals, budgets, logs; watch for reward
+hacking</td>
+</tr>
+<tr class="odd">
+<td>LLMs</td>
+<td>Perceive and reason in language; let code do exact maths</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 23 builds agents with real frameworks: LangChain,
+LangGraph and local models with Ollama.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-21-agentic-ai.html"><small>← Previous</small>Module 21 · Agentic AI & agent types</a>
+<a href="module-23-langchain-langgraph-ollama.html"><small>Next →</small>Module 23 · LangChain, LangGraph & Ollama</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

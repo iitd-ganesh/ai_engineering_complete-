@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 19 · Forward and backpropagation</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 19 of the AI Engineer course: how neural networks learn, the
+forward pass and activation functions, loss functions (MSE, binary and
+categorical cross-entropy), backpropagation and the chain rule with a
+fully worked numeric example, gradients, weight updates, the learning
+rate, mini-batches, epochs and optimisers (SGD, momentum, Adam), and how
+the same loop trains generative models and LLMs, with a project to build
+a tiny autograd engine and neural network from scratch.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 19 · Forward &amp;
+backprop</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#unit-1.-introduction-how-a-network-learns"
+id="toc-unit-1.-introduction-how-a-network-learns">Unit 1. Introduction:
+how a network learns</a></li>
+<li><a href="#unit-2.-the-forward-pass"
+id="toc-unit-2.-the-forward-pass">Unit 2. The forward pass</a>
+<ul>
+<li><a href="#input-to-output" id="toc-input-to-output">Input to
+output</a></li>
+<li><a href="#activation-functions"
+id="toc-activation-functions">Activation functions</a></li>
+</ul></li>
+<li><a href="#unit-3.-the-loss-function"
+id="toc-unit-3.-the-loss-function">Unit 3. The loss function</a>
+<ul>
+<li><a href="#purpose" id="toc-purpose">Purpose</a></li>
+<li><a href="#common-loss-functions"
+id="toc-common-loss-functions">Common loss functions</a></li>
+</ul></li>
+<li><a href="#unit-4.-backpropagation"
+id="toc-unit-4.-backpropagation">Unit 4. Backpropagation</a>
+<ul>
+<li><a href="#the-question-backprop-answers"
+id="toc-the-question-backprop-answers">The question backprop
+answers</a></li>
+<li><a href="#the-chain-rule" id="toc-the-chain-rule">The chain
+rule</a></li>
+<li><a href="#a-complete-worked-example"
+id="toc-a-complete-worked-example">A complete worked example</a></li>
+<li><a href="#error-propagation-through-many-layers"
+id="toc-error-propagation-through-many-layers">Error propagation through
+many layers</a></li>
+</ul></li>
+<li><a href="#unit-5.-weight-updates"
+id="toc-unit-5.-weight-updates">Unit 5. Weight updates</a>
+<ul>
+<li><a href="#gradient-descent" id="toc-gradient-descent">Gradient
+descent</a></li>
+<li><a href="#the-learning-rate" id="toc-the-learning-rate">The learning
+rate</a></li>
+<li><a href="#the-basic-optimisation-process"
+id="toc-the-basic-optimisation-process">The basic optimisation
+process</a></li>
+<li><a href="#the-same-loop-trains-generative-ai"
+id="toc-the-same-loop-trains-generative-ai">The same loop trains
+generative AI</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-build-a-tiny-autograd-engine-from-scratch"
+id="toc-project-build-a-tiny-autograd-engine-from-scratch">Project:
+Build a tiny autograd engine from scratch</a>
+<ul>
+<li><a href="#step-1.-a-value-that-remembers-its-history"
+id="toc-step-1.-a-value-that-remembers-its-history">Step 1. A value that
+remembers its history</a></li>
+<li><a href="#step-2.-check-it-against-the-worked-example"
+id="toc-step-2.-check-it-against-the-worked-example">Step 2. Check it
+against the worked example</a></li>
+<li><a href="#step-3.-a-neuron-a-layer-a-network"
+id="toc-step-3.-a-neuron-a-layer-a-network">Step 3. A neuron, a layer, a
+network</a></li>
+<li><a href="#step-4.-train-on-the-two-moons-dataset"
+id="toc-step-4.-train-on-the-two-moons-dataset">Step 4. Train on the
+“two moons” dataset</a></li>
+<li><a href="#step-5.-extend-and-report"
+id="toc-step-5.-extend-and-report">Step 5. Extend and report</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 19: Forward pass and backpropagation</h1>
+<p class="subtitle">The engine under every neural network, from a
+two-weight toy to GPT: push data forward, measure the error, send blame
+backwards with the chain rule, and nudge every weight.</p>
+<div class="meta"><span>Level 4 · Advanced Gen AI
+ecosystem</span><span>Study time: about 1 week</span><span>Project:
+Build a tiny autograd engine from scratch</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>You have trained networks since Module 10 by calling
+<code>model.fit()</code> or <code>loss.backward()</code>. This module
+opens that box. By the end you will be able to calculate one full
+training step by hand, and you will write a small library that does it
+automatically, the same idea PyTorch uses.</p>
+<p>The heart of the module is one worked example with real numbers (Unit
+4). Work through it with a calculator. Once you have done it once by
+hand, backpropagation stops being mysterious.</p>
+<h2 id="unit-1.-introduction-how-a-network-learns">Unit 1. Introduction:
+how a network learns</h2>
+<p>A neural network is a function with adjustable numbers inside it
+(weights and biases). Learning means finding values for those numbers
+that make the function’s outputs match the examples. Training repeats
+four steps, many thousands of times:</p>
+<figure>
+<svg viewBox="0 0 740 270" role="img" aria-label="The training loop" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="270" y="10" width="200" height="66" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="370" y="38" font-weight="700" font-size="16">1.
+Forward pass</text><text x="370" y="60" font-size="13">inputs →
+prediction</text>
+<rect x="510" y="100" width="210" height="66" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="615" y="128" font-weight="700" font-size="16">2.
+Loss</text><text x="615" y="150" font-size="13">how wrong? one
+number</text>
+<rect x="270" y="190" width="200" height="66" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="370" y="218" font-weight="700" font-size="16">3.
+Backpropagation</text><text x="370" y="240" font-size="13">blame for
+each weight</text>
+<rect x="20" y="100" width="210" height="66" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="125" y="128" font-weight="700" font-size="16">4.
+Update</text><text x="125" y="150" font-size="13">small step
+downhill</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#f1)"><path d="M470 50Q560 55 600 96"/><path d="M600 166Q570 215 474 222"/><path d="M270 222Q160 215 135 170"/><path d="M135 100Q160 50 266 45"/></g>
+<text x="370" y="133" font-size="14" text-anchor="middle" fill="#475569">repeat
+for
+every</text><text x="370" y="152" font-size="14" text-anchor="middle" fill="#475569">mini-batch,
+many epochs</text>
+</svg>
+<figcaption>
+The whole of deep learning training in one loop. The same four steps
+train a spam filter, a CNN, and a 400-billion-parameter LLM.
+</figcaption>
+</figure>
+<pre class="python"><code>for epoch in range(epochs):
+    for x, y in batches:
+        y_hat = model(x)              # 1. forward pass
+        loss = loss_fn(y_hat, y)      # 2. loss
+        optimizer.zero_grad()
+        loss.backward()               # 3. backpropagation
+        optimizer.step()              # 4. update</code></pre>
+<p>Every line of that loop is explained in the units below.</p>
+<h2 id="unit-2.-the-forward-pass">Unit 2. The forward pass</h2>
+<h3 id="input-to-output">Input to output</h3>
+<p>In the forward pass, data flows from the input layer through each
+hidden layer to the output. Each neuron does the same two things:</p>
+<ol type="1">
+<li>Weighted sum: z = w₁x₁ + w₂x₂ + … + b</li>
+<li>Activation: a = f(z)</li>
+</ol>
+<p>The outputs of one layer become the inputs of the next. In matrix
+form, a whole layer is one line: <code>a = f(W @ x + b)</code>.</p>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="A small network forward pass" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker></defs>
+<g stroke="#93c5fd" stroke-width="1.6">
+<path d="M110 70L290 50"/><path d="M110 70L290 130"/><path d="M110 70L290 210"/><path d="M110 190L290 50"/><path d="M110 190L290 130"/><path d="M110 190L290 210"/>
+<path d="M330 50L510 90"/><path d="M330 50L510 170"/><path d="M330 130L510 90"/><path d="M330 130L510 170"/><path d="M330 210L510 90"/><path d="M330 210L510 170"/>
+<path d="M550 90L650 130"/><path d="M550 170L650 130"/></g>
+<g stroke="#2563eb" stroke-width="2"><circle cx="90" cy="70" r="22" fill="#f1f5f9"/><circle cx="90" cy="190" r="22" fill="#f1f5f9"/><circle cx="310" cy="50" r="22" fill="#dbeafe"/><circle cx="310" cy="130" r="22" fill="#dbeafe"/><circle cx="310" cy="210" r="22" fill="#dbeafe"/><circle cx="530" cy="90" r="22" fill="#dbeafe"/><circle cx="530" cy="170" r="22" fill="#dbeafe"/><circle cx="670" cy="130" r="22" fill="#dcfce7" stroke="#16a34a"/></g>
+<g font-size="13" text-anchor="middle"><text x="90" y="75">x₁</text><text x="90" y="195">x₂</text><text x="670" y="135">ŷ</text></g>
+<g font-size="13" text-anchor="middle" fill="#475569"><text x="90" y="245">input</text><text x="310" y="252">hidden
+1 (ReLU)</text><text x="530" y="225">hidden 2
+(ReLU)</text><text x="670" y="175">output</text></g>
+<path d="M150 20H600" stroke="#2563eb" stroke-width="2" marker-end="url(#f2)"/><text x="375" y="14" font-size="13" fill="#2563eb" text-anchor="middle">forward:
+each layer computes f(W·a + b) and passes it on</text>
+</svg>
+<figcaption>
+Every line is a weight. This tiny 2–3–2–1 network has 6 + 6 + 2 = 14
+weights and 3 + 2 + 1 = 6 biases.
+</figcaption>
+</figure>
+<h3 id="activation-functions">Activation functions</h3>
+<p>Without an activation, stacking layers would be pointless: a linear
+function of a linear function is still linear, so a 10-layer network
+could only draw straight lines. The activation bends the function, so
+stacks of layers can fit curves of any shape.</p>
+<figure>
+<svg viewBox="0 0 740 210" role="img" aria-label="Common activation functions" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="125" y="20">Sigmoid</text><text x="370" y="20">Tanh</text><text x="615" y="20">ReLU</text></g>
+<g stroke="#cbd5e1"><path d="M25 110H225M125 30V190"/><path d="M270 110H470M370 30V190"/><path d="M515 160H715M615 30V190"/></g>
+<path d="M25 158C90 156 105 145 115 125C122 110 128 95 135 85C145 65 160 62 225 62" stroke="#2563eb" stroke-width="3" fill="none"/>
+<path d="M270 175C335 173 350 160 360 135C365 120 375 100 380 85C390 60 405 47 470 45" stroke="#16a34a" stroke-width="3" fill="none"/>
+<path d="M515 160H615L705 50" stroke="#db2777" stroke-width="3" fill="none"/>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="125" y="205">0
+to 1; probabilities, gates</text><text x="370" y="205">−1 to 1; RNN
+hidden states</text><text x="615" y="205">max(0, z); default for hidden
+layers</text></g>
+<g font-size="11" fill="#475569"><text x="130" y="58">1</text><text x="130" y="170">0</text><text x="375" y="42">1</text><text x="375" y="190">−1</text></g>
+</svg>
+<figcaption>
+ReLU is the default for hidden layers: cheap to compute and its slope is
+exactly 1 for positive inputs, so gradients do not shrink. GELU, a
+smooth ReLU, is used in transformers.
+</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Output layer task</th>
+<th>Output activation</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Predict a number (price)</td>
+<td>None (linear)</td>
+<td>Any value is allowed</td>
+</tr>
+<tr class="even">
+<td>Yes / no</td>
+<td>Sigmoid</td>
+<td>One probability between 0 and 1</td>
+</tr>
+<tr class="odd">
+<td>One of many classes</td>
+<td>Softmax</td>
+<td>Probabilities that add to 1</td>
+</tr>
+<tr class="even">
+<td>Next token in an LLM</td>
+<td>Softmax over the vocabulary</td>
+<td>One probability per possible token</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unit-3.-the-loss-function">Unit 3. The loss function</h2>
+<h3 id="purpose">Purpose</h3>
+<p>The loss turns “how wrong is the model?” into a single number.
+Training means making that number smaller. The choice of loss defines
+what “wrong” means, so it must fit the task.</p>
+<h3 id="common-loss-functions">Common loss functions</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Loss</th>
+<th>Task</th>
+<th>Formula (one example)</th>
+<th>Intuition</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean squared error (MSE)</td>
+<td>Regression</td>
+<td>(ŷ − y)²</td>
+<td>Big misses are punished a lot</td>
+</tr>
+<tr class="even">
+<td>Mean absolute error (MAE)</td>
+<td>Regression with outliers</td>
+<td>|ŷ − y|</td>
+<td>Every unit of error costs the same</td>
+</tr>
+<tr class="odd">
+<td>Binary cross-entropy</td>
+<td>Yes / no</td>
+<td>−[y·log p + (1−y)·log(1−p)]</td>
+<td>Confident wrong answers are punished hard</td>
+</tr>
+<tr class="even">
+<td>Categorical cross-entropy</td>
+<td>Many classes, LLMs</td>
+<td>−log(p of the correct class)</td>
+<td>Raise the probability of the right answer</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Cross-entropy loss curve" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<path d="M60 200H420M60 200V20" stroke="#94a3b8"/>
+<path d="M75 25C90 95 110 135 150 160C200 182 300 194 400 199" stroke="#db2777" stroke-width="3" fill="none"/>
+<g font-size="12" fill="#475569"><text x="240" y="222" text-anchor="middle">probability
+given to the correct answer
+→</text><text x="62" y="215">0</text><text x="400" y="215">1</text><text x="20" y="110" transform="rotate(-90 20 110)" text-anchor="middle">loss</text></g>
+<g font-size="14"><text x="460" y="50" font-weight="700">Cross-entropy =
+−log(p)</text> <text x="460" y="85">p = 0.9 → loss
+0.11</text><text x="460" y="112">p = 0.5 → loss
+0.69</text><text x="460" y="139">p = 0.1 → loss
+2.30</text><text x="460" y="166">p = 0.01 → loss 4.61</text>
+<text x="460" y="200" font-size="13" fill="#475569">Being confidently
+wrong is very expensive.</text></g>
+</svg>
+<figcaption>
+An LLM is trained with exactly this loss: for every position in the
+text, −log of the probability it gave to the true next token.
+</figcaption>
+</figure>
+<pre class="python"><code>import numpy as np
+y_true, y_pred = np.array([3.0, 5.0, 2.0]), np.array([2.5, 5.5, 4.0])
+mse = np.mean((y_pred - y_true) ** 2)               # (0.25 + 0.25 + 4) / 3 = 1.5
+probs = np.array([0.7, 0.2, 0.1]); correct = 0
+ce = -np.log(probs[correct])                         # 0.357
+print(mse, round(ce, 3))</code></pre>
+<h2 id="unit-4.-backpropagation">Unit 4. Backpropagation</h2>
+<h3 id="the-question-backprop-answers">The question backprop
+answers</h3>
+<p>After the forward pass you have a loss. For each weight, you want to
+know: if I nudged this weight up a tiny bit, would the loss go up or
+down, and by how much? That number is the gradient of the loss with
+respect to that weight, written ∂L/∂w.</p>
+<ul>
+<li>Positive gradient: increasing the weight increases the loss, so
+decrease the weight.</li>
+<li>Negative gradient: increasing the weight decreases the loss, so
+increase the weight.</li>
+<li>Large magnitude: this weight matters a lot right now.</li>
+</ul>
+<p>A network can have billions of weights. Nudging each one separately
+and re-running the network would take forever. Backpropagation computes
+all the gradients in one backward pass, at about the cost of one extra
+forward pass.</p>
+<h3 id="the-chain-rule">The chain rule</h3>
+<p>Backprop is the chain rule from calculus, applied layer by layer. If
+a change in w affects z, z affects h, and h affects L, then the effect
+of w on L is the product of the effects along the chain:</p>
+<pre class="text"><code>∂L/∂w = ∂L/∂h × ∂h/∂z × ∂z/∂w</code></pre>
+<p>Think of gears: if gear A turns gear B twice as fast, and B turns C
+three times as fast, then A turns C six times as fast. Each layer only
+needs to know its own small “gear ratio”; multiplying them back from the
+loss gives each weight’s gradient.</p>
+<h3 id="a-complete-worked-example">A complete worked example</h3>
+<p>The smallest network that shows everything: one input, one hidden
+neuron with sigmoid, one linear output neuron, and squared error
+loss.</p>
+<figure>
+<svg viewBox="0 0 740 280" role="img" aria-label="Worked backpropagation example" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker><marker id="f4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#db2777"/></marker></defs>
+<g text-anchor="middle">
+<circle cx="60" cy="110" r="30" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="60" y="106" font-size="14" font-weight="700">x</text><text x="60" y="124" font-size="13">1.0</text>
+<rect x="190" y="75" width="150" height="70" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="265" y="100" font-size="13">z
+= w₁x + b₁ =
+0.5</text><text x="265" y="125" font-size="13" font-weight="700">h =
+σ(z) = 0.622</text>
+<rect x="420" y="75" width="150" height="70" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="495" y="100" font-size="13">ŷ
+= w₂h +
+b₂</text><text x="495" y="125" font-size="13" font-weight="700">ŷ =
+0.598</text>
+<rect x="630" y="75" width="100" height="70" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="680" y="100" font-size="13">L
+= (ŷ −
+y)²</text><text x="680" y="125" font-size="13" font-weight="700">0.162</text>
+</g>
+<g stroke="#2563eb" stroke-width="2" marker-end="url(#f3)"><path d="M90 110H186"/><path d="M340 110H416"/><path d="M570 110H626"/></g>
+<g font-size="13" fill="#2563eb" text-anchor="middle"><text x="138" y="100">w₁=0.5,
+b₁=0</text><text x="378" y="100">w₂=0.8</text><text x="378" y="68">b₂=0.1</text><text x="680" y="65">y
+= 1.0</text></g>
+<g stroke="#db2777" stroke-width="2" marker-end="url(#f4)"><path d="M626 180H574"/><path d="M416 180H344"/><path d="M186 180H94"/></g>
+<g font-size="13" fill="#db2777" text-anchor="middle">
+<text x="600" y="205">∂L/∂ŷ</text><text x="600" y="223">= −0.804</text>
+<text x="495" y="175">∂L/∂w₂ = −0.500</text><text x="495" y="195">∂L/∂b₂
+= −0.804</text>
+<text x="380" y="205">∂L/∂h</text><text x="380" y="223">= −0.643</text>
+<text x="265" y="175">∂L/∂z = −0.151</text><text x="265" y="195">∂L/∂w₁
+= −0.151</text> </g>
+<text x="370" y="262" font-size="13" fill="#475569" text-anchor="middle">Blue:
+forward pass, values flow right. Pink: backward pass, gradients flow
+left.</text>
+</svg>
+<figcaption>
+All gradients are negative, so every weight should increase to push ŷ up
+towards the target 1.0.
+</figcaption>
+</figure>
+<p>Forward pass (target y = 1.0):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Calculation</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>z</td>
+<td>0.5 × 1.0 + 0</td>
+<td>0.500</td>
+</tr>
+<tr class="even">
+<td>h</td>
+<td>σ(0.5) = 1 / (1 + e^−0.5)</td>
+<td>0.622</td>
+</tr>
+<tr class="odd">
+<td>ŷ</td>
+<td>0.8 × 0.622 + 0.1</td>
+<td>0.598</td>
+</tr>
+<tr class="even">
+<td>L</td>
+<td>(0.598 − 1.0)²</td>
+<td>0.162</td>
+</tr>
+</tbody>
+</table>
+<p>Backward pass, one link of the chain at a time, starting from the
+loss:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Gradient</th>
+<th>Rule</th>
+<th>Calculation</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>∂L/∂ŷ</td>
+<td>derivative of (ŷ − y)² is 2(ŷ − y)</td>
+<td>2 × (0.598 − 1.0)</td>
+<td>−0.804</td>
+</tr>
+<tr class="even">
+<td>∂L/∂w₂</td>
+<td>ŷ = w₂h + b₂, so ∂ŷ/∂w₂ = h</td>
+<td>−0.804 × 0.622</td>
+<td>−0.500</td>
+</tr>
+<tr class="odd">
+<td>∂L/∂b₂</td>
+<td>∂ŷ/∂b₂ = 1</td>
+<td>−0.804 × 1</td>
+<td>−0.804</td>
+</tr>
+<tr class="even">
+<td>∂L/∂h</td>
+<td>∂ŷ/∂h = w₂</td>
+<td>−0.804 × 0.8</td>
+<td>−0.643</td>
+</tr>
+<tr class="odd">
+<td>∂L/∂z</td>
+<td>sigmoid slope is h(1 − h)</td>
+<td>−0.643 × 0.622 × 0.378</td>
+<td>−0.151</td>
+</tr>
+<tr class="even">
+<td>∂L/∂w₁</td>
+<td>z = w₁x + b₁, so ∂z/∂w₁ = x</td>
+<td>−0.151 × 1.0</td>
+<td>−0.151</td>
+</tr>
+<tr class="odd">
+<td>∂L/∂b₁</td>
+<td>∂z/∂b₁ = 1</td>
+<td>−0.151 × 1</td>
+<td>−0.151</td>
+</tr>
+</tbody>
+</table>
+<p>Notice the pattern: each gradient is the gradient that arrived from
+the right, times the local slope of one operation. That is all
+backpropagation is, repeated for every layer.</p>
+<p>Also notice the sigmoid slope h(1 − h) = 0.235 shrank the signal by
+about four times. Stack 10 sigmoid layers and the signal shrinks by
+about 4¹⁰, a million. That is the vanishing gradient from Modules 11 and
+17, seen from the inside, and the reason hidden layers use ReLU.</p>
+<h3 id="error-propagation-through-many-layers">Error propagation through
+many layers</h3>
+<p>In a real network each layer has many neurons, so each neuron
+receives blame from every neuron it feeds into, and adds them up. In
+matrix form, the backward step through one layer is:</p>
+<pre class="text"><code>gradient for this layer&#39;s outputs = Wᵀ · (gradient arriving from the next layer)
+gradient for W = (gradient arriving) · (this layer&#39;s inputs)ᵀ</code></pre>
+<p>Frameworks store every intermediate value from the forward pass so
+they can reuse it in the backward pass. That is why training needs much
+more memory than inference.</p>
+<h2 id="unit-5.-weight-updates">Unit 5. Weight updates</h2>
+<h3 id="gradient-descent">Gradient descent</h3>
+<p>Move every weight a small step against its gradient:</p>
+<pre class="text"><code>w_new = w − learning_rate × ∂L/∂w</code></pre>
+<p>Continue the worked example with a learning rate of 0.2:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>Old</th>
+<th>Gradient</th>
+<th>New = old − 0.2 × gradient</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>w₂</td>
+<td>0.800</td>
+<td>−0.500</td>
+<td>0.900</td>
+</tr>
+<tr class="even">
+<td>b₂</td>
+<td>0.100</td>
+<td>−0.804</td>
+<td>0.261</td>
+</tr>
+<tr class="odd">
+<td>w₁</td>
+<td>0.500</td>
+<td>−0.151</td>
+<td>0.530</td>
+</tr>
+<tr class="even">
+<td>b₁</td>
+<td>0.000</td>
+<td>−0.151</td>
+<td>0.030</td>
+</tr>
+</tbody>
+</table>
+<p>Run the forward pass again with the new weights: ŷ = 0.834, and the
+loss falls from 0.162 to 0.028 after a single step. Repeat this a few
+hundred times and ŷ settles at 1.0.</p>
+<h3 id="the-learning-rate">The learning rate</h3>
+<p>The learning rate is the size of each step. It is the most important
+setting in training.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Learning rate too small, good, too large" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="125" y="22">Too
+small</text><text x="370" y="22">About
+right</text><text x="615" y="22">Too large</text></g>
+<g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M25 50Q125 270 225 50"/><path d="M270 50Q370 270 470 50"/><path d="M515 50Q615 270 715 50"/></g>
+<g fill="#db2777"><circle cx="45" cy="88" r="5"/><circle cx="52" cy="100" r="5"/><circle cx="59" cy="111" r="5"/><circle cx="66" cy="121" r="5"/><circle cx="73" cy="130" r="5"/></g>
+<g fill="#16a34a"><circle cx="290" cy="88" r="5"/><circle cx="330" cy="140" r="5"/><circle cx="355" cy="155" r="5"/><circle cx="368" cy="160" r="5"/></g>
+<g fill="#db2777"><circle cx="575" cy="142" r="5"/><circle cx="665" cy="132" r="5"/><circle cx="545" cy="106" r="5"/><circle cx="705" cy="71" r="5"/></g>
+<g stroke-width="1.5" fill="none"><path d="M290 88L330 140L355 155L368 160" stroke="#16a34a"/><path d="M575 142L665 132L545 106L705 71" stroke="#db2777" stroke-dasharray="4 3"/></g>
+<g font-size="13" fill="#475569" text-anchor="middle"><text x="125" y="200">tiny
+steps; takes forever</text><text x="370" y="200">reaches the
+bottom</text><text x="615" y="200">overshoots; loss
+grows</text><text x="615" y="218">or becomes NaN</text></g>
+</svg>
+<figcaption>
+The curve is the loss as one weight changes. Typical starting points:
+0.001 for Adam, 0.01 to 0.1 for plain SGD. Then adjust by factors of 3
+to 10.
+</figcaption>
+</figure>
+<h3 id="the-basic-optimisation-process">The basic optimisation
+process</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Batch gradient descent</td>
+<td>Use the whole dataset for each step. Accurate but slow and
+memory-hungry.</td>
+</tr>
+<tr class="even">
+<td>Stochastic (SGD)</td>
+<td>Use one example per step. Fast but very noisy.</td>
+</tr>
+<tr class="odd">
+<td>Mini-batch</td>
+<td>Use 16 to 512 examples per step. The standard choice.</td>
+</tr>
+<tr class="even">
+<td>Epoch</td>
+<td>One pass over all the training data.</td>
+</tr>
+<tr class="odd">
+<td>Momentum</td>
+<td>Keep moving in the recent average direction, like a ball rolling
+downhill; smooths zig-zags.</td>
+</tr>
+<tr class="even">
+<td>Adam</td>
+<td>Momentum plus a per-weight step size based on how large that
+weight’s gradients have been. The default for most deep learning.</td>
+</tr>
+<tr class="odd">
+<td>Learning rate schedule</td>
+<td>Start larger (often after a short warm-up), then decay. LLM training
+uses warm-up plus cosine decay.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-same-loop-trains-generative-ai">The same loop trains
+generative AI</h3>
+<p>A generative model is trained with exactly this loop. Only the data
+and the loss change:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Forward pass produces</th>
+<th>Loss</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LLM (GPT, Claude)</td>
+<td>Probabilities for the next token at every position</td>
+<td>Cross-entropy with the true next token</td>
+</tr>
+<tr class="even">
+<td>Autoencoder / VAE</td>
+<td>A reconstructed image</td>
+<td>Difference between input and reconstruction</td>
+</tr>
+<tr class="odd">
+<td>GAN</td>
+<td>Fake images and the discriminator’s verdict</td>
+<td>Two opposing cross-entropy losses</td>
+</tr>
+<tr class="even">
+<td>Diffusion</td>
+<td>A guess of the noise added to an image</td>
+<td>MSE between true and predicted noise</td>
+</tr>
+</tbody>
+</table>
+<p>Even a model with hundreds of billions of weights is trained by
+forward pass, loss, <code>backward()</code>, and an Adam update,
+repeated on trillions of tokens across thousands of GPUs.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>What would happen if a network had no activation functions?
+</summary>
+Every layer would be linear, and a chain of linear functions is still
+linear. The whole network would be equivalent to a single linear layer
+and could not learn curved patterns.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>A classifier gives the correct class probability 0.02. What is the
+cross-entropy loss, and what does it say?
+</summary>
+−ln(0.02) ≈ 3.91. A large loss: the model was confidently wrong, so this
+example will produce large gradients.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>In the worked example, why is ∂L/∂w₂ equal to ∂L/∂ŷ × h?
+</summary>
+ŷ = w₂h + b₂, so increasing w₂ by a small amount increases ŷ by h times
+that amount. The chain rule multiplies this local slope (h) by how much
+ŷ affects the loss (∂L/∂ŷ).
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Your loss goes 2.3, 1.9, 4.8, 37, NaN. What do you change first?
+</summary>
+Lower the learning rate (by about 10 times). The loss exploding means
+steps are overshooting. Gradient clipping also helps.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Why does training need more GPU memory than inference?
+</summary>
+Backprop needs the intermediate values from the forward pass, so they
+are stored for every layer and example in the batch. The optimiser
+(Adam) also keeps two extra numbers per weight.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Name the four steps of the training loop.
+</summary>
+Forward pass, loss, backpropagation, weight update.
+</details>
+<details>
+<summary>
+What does a gradient tell you?
+</summary>
+How much, and in which direction, the loss changes if you nudge that
+weight.
+</details>
+<details>
+<summary>
+Update rule?
+</summary>
+w ← w − learning_rate × ∂L/∂w
+</details>
+<details>
+<summary>
+Derivative of sigmoid in terms of its output h?
+</summary>
+h(1 − h), at most 0.25.
+</details>
+<details>
+<summary>
+What is an epoch?
+</summary>
+One full pass over the training data.
+</details>
+<h2 id="project-build-a-tiny-autograd-engine-from-scratch">Project:
+Build a tiny autograd engine from scratch</h2>
+<div class="project">
+<p><strong>Goal.</strong> Write a small Python class that records every
+operation in a forward pass and computes all gradients automatically
+with backpropagation, the core idea of PyTorch in about 60 lines. Use it
+to train a small neural network on a 2-D classification dataset, and
+check your gradients against PyTorch.</p>
+<p><strong>Skills used.</strong> Chain rule, computation graphs,
+topological order, gradient descent, testing.</p>
+</div>
+<h3 id="step-1.-a-value-that-remembers-its-history">Step 1. A value that
+remembers its history</h3>
+<pre class="python"><code># tinygrad.py
+import math
+
+class Value:
+    def __init__(self, data, parents=(), op=&quot;&quot;):
+        self.data, self.grad = float(data), 0.0
+        self._parents, self._op = parents, op
+        self._backward = lambda: None              # how to send gradient to parents
+
+    def __add__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data + other.data, (self, other), &quot;+&quot;)
+        def _backward():
+            self.grad += out.grad                  # local slope of + is 1
+            other.grad += out.grad
+        out._backward = _backward
+        return out
+
+    def __mul__(self, other):
+        other = other if isinstance(other, Value) else Value(other)
+        out = Value(self.data * other.data, (self, other), &quot;*&quot;)
+        def _backward():
+            self.grad += other.data * out.grad     # d(a*b)/da = b
+            other.grad += self.data * out.grad
+        out._backward = _backward
+        return out
+
+    def __pow__(self, k):
+        out = Value(self.data ** k, (self,), f&quot;**{k}&quot;)
+        def _backward():
+            self.grad += k * self.data ** (k - 1) * out.grad
+        out._backward = _backward
+        return out
+
+    def sigmoid(self):
+        s = 1 / (1 + math.exp(-self.data))
+        out = Value(s, (self,), &quot;sigmoid&quot;)
+        def _backward():
+            self.grad += s * (1 - s) * out.grad
+        out._backward = _backward
+        return out
+
+    def relu(self):
+        out = Value(max(0.0, self.data), (self,), &quot;relu&quot;)
+        def _backward():
+            self.grad += (self.data &gt; 0) * out.grad
+        out._backward = _backward
+        return out
+
+    __radd__ = __add__
+    __rmul__ = __mul__
+    def __neg__(self): return self * -1
+    def __sub__(self, other): return self + (-other)
+
+    def backward(self):
+        order, seen = [], set()
+        def visit(v):                              # topological order: parents before children
+            if v not in seen:
+                seen.add(v)
+                for p in v._parents:
+                    visit(p)
+                order.append(v)
+        visit(self)
+        self.grad = 1.0                            # dL/dL = 1
+        for v in reversed(order):
+            v._backward()</code></pre>
+<p>The <code>+=</code> matters. If a value is used in two places, it
+receives gradient from both, and they add up.</p>
+<h3 id="step-2.-check-it-against-the-worked-example">Step 2. Check it
+against the worked example</h3>
+<pre class="python"><code>from tinygrad import Value
+x, y = Value(1.0), Value(1.0)
+w1, b1, w2, b2 = Value(0.5), Value(0.0), Value(0.8), Value(0.1)
+h = (w1 * x + b1).sigmoid()
+y_hat = w2 * h + b2
+loss = (y_hat - y) ** 2
+loss.backward()
+print(round(loss.data, 3), round(w1.grad, 3), round(w2.grad, 3), round(b2.grad, 3))
+# 0.162 -0.151 -0.5 -0.804   (matches the tables in Unit 4)</code></pre>
+<p>Then confirm with PyTorch, which should print the same numbers:</p>
+<pre class="python"><code>import torch
+w1, b1, w2, b2 = (torch.tensor(v, requires_grad=True) for v in (0.5, 0.0, 0.8, 0.1))
+loss = (w2 * torch.sigmoid(w1 * 1.0 + b1) + b2 - 1.0) ** 2
+loss.backward()
+print(loss.item(), w1.grad.item(), w2.grad.item(), b2.grad.item())</code></pre>
+<h3 id="step-3.-a-neuron-a-layer-a-network">Step 3. A neuron, a layer, a
+network</h3>
+<pre class="python"><code>import random
+
+class Neuron:
+    def __init__(self, n_in, act=True):
+        self.w = [Value(random.uniform(-1, 1)) for _ in range(n_in)]
+        self.b, self.act = Value(0.0), act
+    def __call__(self, x):
+        z = sum((wi * xi for wi, xi in zip(self.w, x)), self.b)
+        return z.relu() if self.act else z
+    def params(self): return self.w + [self.b]
+
+class MLP:
+    def __init__(self, sizes):                       # e.g. [2, 16, 16, 1]
+        self.layers = [[Neuron(sizes[i], act=(i &lt; len(sizes) - 2)) for _ in range(sizes[i + 1])]
+                       for i in range(len(sizes) - 1)]
+    def __call__(self, x):
+        for layer in self.layers:
+            x = [n(x) for n in layer]
+        return x[0]
+    def params(self): return [p for layer in self.layers for n in layer for p in n.params()]</code></pre>
+<h3 id="step-4.-train-on-the-two-moons-dataset">Step 4. Train on the
+“two moons” dataset</h3>
+<pre class="python"><code>from sklearn.datasets import make_moons
+X, Y = make_moons(n_samples=100, noise=0.1, random_state=0)
+Y = Y * 2 - 1                                        # labels -1 and +1
+model = MLP([2, 16, 16, 1])
+
+for step in range(100):
+    scores = [model(list(map(Value, x))) for x in X]                          # 1. forward
+    losses = [(1 + -yi * s).relu() for yi, s in zip(Y, scores)]              # 2. hinge loss
+    loss = sum(losses) * (1 / len(losses))
+    for p in model.params():
+        p.grad = 0.0
+    loss.backward()                                                          # 3. backprop
+    lr = 1.0 - 0.9 * step / 100                                              # simple decay
+    for p in model.params():
+        p.data -= lr * p.grad                                                # 4. update
+    if step % 10 == 0:
+        acc = sum((s.data &gt; 0) == (yi &gt; 0) for s, yi in zip(scores, Y)) / len(Y)
+        print(step, round(loss.data, 3), f&quot;accuracy {acc:.0%}&quot;)</code></pre>
+<p>You should reach close to 100% accuracy. It is slow, because every
+number is a Python object, but every step of the loop is now code you
+wrote and understand.</p>
+<h3 id="step-5.-extend-and-report">Step 5. Extend and report</h3>
+<ol type="1">
+<li>Add <code>tanh</code> and <code>exp</code> operations with their
+backward rules, and test each against PyTorch.</li>
+<li>Plot the decision boundary (evaluate the model on a grid of points
+and colour by sign).</li>
+<li>Try learning rates of 0.05, 1.0 and 5.0 and describe what happens to
+the loss curve.</li>
+<li>Write a one-page explanation of backpropagation in your own words,
+using your code as the example. Being able to explain this clearly is a
+common interview question.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training loop</td>
+<td>Forward → loss → backward → update, repeated</td>
+</tr>
+<tr class="even">
+<td>Neuron</td>
+<td>z = w·x + b, then a = f(z)</td>
+</tr>
+<tr class="odd">
+<td>Activations</td>
+<td>ReLU hidden; sigmoid / softmax / none at the output</td>
+</tr>
+<tr class="even">
+<td>MSE</td>
+<td>Regression; (ŷ − y)²</td>
+</tr>
+<tr class="odd">
+<td>Cross-entropy</td>
+<td>Classification and LLMs; −log p(correct)</td>
+</tr>
+<tr class="even">
+<td>Gradient</td>
+<td>∂L/∂w: effect of nudging w on the loss</td>
+</tr>
+<tr class="odd">
+<td>Chain rule</td>
+<td>Multiply local slopes along the path back from the loss</td>
+</tr>
+<tr class="even">
+<td>Backprop</td>
+<td>All gradients in one backward pass</td>
+</tr>
+<tr class="odd">
+<td>Update</td>
+<td>w ← w − lr × gradient</td>
+</tr>
+<tr class="even">
+<td>Learning rate</td>
+<td>Too small slow, too big diverges; Adam ≈ 0.001</td>
+</tr>
+<tr class="odd">
+<td>Optimisers</td>
+<td>SGD, momentum, Adam (default)</td>
+</tr>
+<tr class="even">
+<td>Generative AI</td>
+<td>Same loop, different data and loss</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 20 puts this engine to work in real frameworks: CNNs in
+TensorFlow and PyTorch, and pre-trained models from Hugging Face.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-18-lstm.html"><small>← Previous</small>Module 18 · LSTM</a>
+<a href="module-20-cnn-tensorflow-pytorch-hf.html"><small>Next →</small>Module 20 · CNN, TensorFlow, PyTorch, Hugging Face</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

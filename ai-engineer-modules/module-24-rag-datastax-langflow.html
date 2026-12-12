@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 24 · RAG, DataStax and Langflow</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 24 of the AI Engineer course: RAG architecture (retrieval system
+plus generative model), chunking, embeddings and cosine similarity,
+top-k, metadata filters, hybrid search and reranking, RAG vs LLM-only,
+reducing hallucination, evaluating retrieval and answers, agentic RAG,
+vector databases, DataStax Astra DB in RAG pipelines with LangChain,
+database design, indexing, scale and security best practices, and the
+Langflow visual builder, with a course Q&amp;A assistant project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 24 · RAG &amp;
+DataStax</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-rag-models" id="toc-part-1.-rag-models">Part 1.
+RAG models</a>
+<ul>
+<li><a
+href="#the-architecture-a-retrieval-system-plus-a-generative-model"
+id="toc-the-architecture-a-retrieval-system-plus-a-generative-model">The
+architecture: a retrieval system plus a generative model</a></li>
+<li><a href="#stage-by-stage" id="toc-stage-by-stage">Stage by
+stage</a></li>
+<li><a href="#chunking-the-most-underrated-step"
+id="toc-chunking-the-most-underrated-step">Chunking: the most underrated
+step</a></li>
+<li><a href="#similarity-search" id="toc-similarity-search">Similarity
+search</a></li>
+<li><a href="#rag-vs-llm-only" id="toc-rag-vs-llm-only">RAG vs
+LLM-only</a></li>
+<li><a href="#evaluating-a-rag-system"
+id="toc-evaluating-a-rag-system">Evaluating a RAG system</a></li>
+<li><a href="#use-cases" id="toc-use-cases">Use cases</a></li>
+</ul></li>
+<li><a href="#part-2.-rag-in-agentic-workflows"
+id="toc-part-2.-rag-in-agentic-workflows">Part 2. RAG in agentic
+workflows</a></li>
+<li><a href="#part-3.-introduction-to-datastax"
+id="toc-part-3.-introduction-to-datastax">Part 3. Introduction to
+DataStax</a>
+<ul>
+<li><a href="#why-a-vector-database" id="toc-why-a-vector-database">Why
+a vector database?</a></li>
+<li><a href="#datastax-and-astra-db"
+id="toc-datastax-and-astra-db">DataStax and Astra DB</a></li>
+<li><a href="#storing-embeddings-and-semantic-search-basics"
+id="toc-storing-embeddings-and-semantic-search-basics">Storing
+embeddings and semantic search basics</a></li>
+</ul></li>
+<li><a href="#part-4.-datastax-in-rag-pipelines"
+id="toc-part-4.-datastax-in-rag-pipelines">Part 4. DataStax in RAG
+pipelines</a>
+<ul>
+<li><a href="#setup" id="toc-setup">Setup</a></li>
+<li><a href="#load-chunk-embed-and-store"
+id="toc-load-chunk-embed-and-store">Load, chunk, embed and
+store</a></li>
+<li><a href="#query-search-filter-retrieve"
+id="toc-query-search-filter-retrieve">Query: search, filter,
+retrieve</a></li>
+<li><a href="#generate-the-answer-with-sources"
+id="toc-generate-the-answer-with-sources">Generate the answer with
+sources</a></li>
+<li><a href="#efficient-storage-large-datasets-and-scale"
+id="toc-efficient-storage-large-datasets-and-scale">Efficient storage,
+large datasets and scale</a></li>
+</ul></li>
+<li><a href="#part-5.-best-practices-with-datastax"
+id="toc-part-5.-best-practices-with-datastax">Part 5. Best practices
+with DataStax</a></li>
+<li><a href="#part-6.-langflow" id="toc-part-6.-langflow">Part 6.
+Langflow</a>
+<ul>
+<li><a href="#what-langflow-is" id="toc-what-langflow-is">What Langflow
+is</a></li>
+<li><a href="#building-a-rag-flow-visually"
+id="toc-building-a-rag-flow-visually">Building a RAG flow
+visually</a></li>
+<li><a href="#building-workflows-with-langflow"
+id="toc-building-workflows-with-langflow">Building workflows with
+Langflow</a></li>
+<li><a href="#code-or-visual" id="toc-code-or-visual">Code or
+visual?</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-course-qa-assistant-on-astra-db-and-langflow"
+id="toc-project-course-qa-assistant-on-astra-db-and-langflow">Project:
+Course Q&amp;A assistant on Astra DB and Langflow</a>
+<ul>
+<li><a href="#step-1.-index" id="toc-step-1.-index">Step 1.
+Index</a></li>
+<li><a href="#step-2.-answer-with-citations"
+id="toc-step-2.-answer-with-citations">Step 2. Answer with
+citations</a></li>
+<li><a href="#step-3.-evaluate" id="toc-step-3.-evaluate">Step 3.
+Evaluate</a></li>
+<li><a href="#step-4.-the-langflow-version"
+id="toc-step-4.-the-langflow-version">Step 4. The Langflow
+version</a></li>
+<li><a href="#step-5.-ship-it" id="toc-step-5.-ship-it">Step 5. Ship
+it</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 24: RAG, DataStax and Langflow</h1>
+<p class="subtitle">Build retrieval augmented generation properly:
+chunking, embeddings and similarity search, a production vector database
+with DataStax Astra DB, RAG inside agents, and the same pipelines built
+visually in Langflow.</p>
+<div class="meta"><span>Level 5 · Advanced agentic AI</span><span>Study
+time: about 2 weeks</span><span>Project: Course Q&amp;A assistant on
+Astra DB and Langflow</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>You have met RAG twice: the idea in Module 15 and a small local
+version in Module 23. This module goes deep. You will learn why each
+stage of a RAG pipeline exists, what goes wrong at each stage, and how
+to measure it. Then you will move the vectors into a real database
+(DataStax Astra DB) and rebuild the pipeline visually in Langflow.</p>
+<p>A free Astra DB account is enough for everything here. Langflow is
+open source and runs on your laptop.</p>
+<h2 id="part-1.-rag-models">Part 1. RAG models</h2>
+<h3 id="the-architecture-a-retrieval-system-plus-a-generative-model">The
+architecture: a retrieval system plus a generative model</h3>
+<figure>
+<svg viewBox="0 0 740 320" role="img" aria-label="Full RAG architecture" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="q1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<rect x="10" y="10" width="720" height="120" rx="14" fill="#eff6ff" stroke="#93c5fd"/>
+<text x="25" y="32" font-size="14" font-weight="700" fill="#2563eb">Indexing
+(offline, when documents change)</text> <g text-anchor="middle">
+<rect x="25" y="50" width="120" height="60" rx="10" fill="#fff" stroke="#475569"/><text x="85" y="76" font-size="14" font-weight="700">Load</text><text x="85" y="95" font-size="12">PDF,
+web, DB</text>
+<rect x="170" y="50" width="120" height="60" rx="10" fill="#fff" stroke="#2563eb"/><text x="230" y="76" font-size="14" font-weight="700">Chunk</text><text x="230" y="95" font-size="12">~500
+tokens</text>
+<rect x="315" y="50" width="120" height="60" rx="10" fill="#fff" stroke="#2563eb"/><text x="375" y="76" font-size="14" font-weight="700">Embed</text><text x="375" y="95" font-size="12">text
+→ vector</text>
+<rect x="460" y="50" width="255" height="60" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="587" y="76" font-size="14" font-weight="700">Vector
+database</text><text x="587" y="95" font-size="12">vector + text +
+metadata</text> </g>
+<rect x="10" y="150" width="720" height="140" rx="14" fill="#f0fdf4" stroke="#86efac"/>
+<text x="25" y="172" font-size="14" font-weight="700" fill="#16a34a">Query
+time (every question)</text> <g text-anchor="middle">
+<rect x="25" y="190" width="110" height="60" rx="10" fill="#fff" stroke="#16a34a"/><text x="80" y="216" font-size="14" font-weight="700">Question</text><text x="80" y="235" font-size="12">+
+embed it</text>
+<rect x="160" y="190" width="125" height="60" rx="10" fill="#fff" stroke="#16a34a"/><text x="222" y="216" font-size="14" font-weight="700">Search</text><text x="222" y="235" font-size="12">top-k
++ filters</text>
+<rect x="310" y="190" width="115" height="60" rx="10" fill="#fff" stroke="#16a34a"/><text x="367" y="216" font-size="14" font-weight="700">Rerank</text><text x="367" y="235" font-size="12">optional</text>
+<rect x="450" y="190" width="125" height="60" rx="10" fill="#fff" stroke="#16a34a"/><text x="512" y="216" font-size="14" font-weight="700">Prompt</text><text x="512" y="235" font-size="12">question
++ chunks</text>
+<rect x="600" y="190" width="115" height="60" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="657" y="216" font-size="14" font-weight="700">LLM</text><text x="657" y="235" font-size="12">answer
++ sources</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#q1)"><path d="M145 80H166"/><path d="M290 80H311"/><path d="M435 80H456"/><path d="M135 220H156"/><path d="M285 220H306"/><path d="M425 220H446"/><path d="M575 220H596"/><path d="M587 110V140H222V186" stroke-dasharray="5 4"/></g>
+<text x="370" y="310" font-size="13" fill="#475569" text-anchor="middle">Retrieval
+decides what the model sees. Generation decides how well it uses it.
+Most RAG failures are retrieval failures.</text>
+</svg>
+<figcaption>
+The two halves of RAG. Each box is a design choice you can test and
+improve on its own.
+</figcaption>
+</figure>
+<h3 id="stage-by-stage">Stage by stage</h3>
+<ol type="1">
+<li>Load. Get text out of PDFs, web pages, Word files, databases. Clean
+it: remove headers, footers and page numbers that repeat on every page;
+keep headings, because they carry meaning.</li>
+<li>Chunk. Split documents into passages small enough to be specific but
+large enough to make sense alone.</li>
+<li>Embed. An embedding model turns each chunk into a vector (often 384
+to 3,072 numbers) such that chunks with similar meaning get nearby
+vectors (the same idea as Word2Vec in Module 12, for whole
+passages).</li>
+<li>Store. Save vector, original text and metadata (source file, page,
+date, department) together.</li>
+<li>Retrieve. Embed the question with the same model, find the nearest
+chunk vectors, optionally filter by metadata and rerank.</li>
+<li>Generate. Put the retrieved chunks into the prompt with clear
+instructions, and ask for an answer with citations.</li>
+</ol>
+<h3 id="chunking-the-most-underrated-step">Chunking: the most underrated
+step</h3>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Chunk size trade-off" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="125" y="22">Too
+small</text><text x="370" y="22">About
+right</text><text x="615" y="22">Too big</text></g> <g>
+<rect x="30" y="40" width="190" height="110" fill="#f8fafc" stroke="#94a3b8"/><g fill="#fce7f3" stroke="#db2777"><rect x="40" y="50" width="80" height="16"/><rect x="130" y="50" width="80" height="16"/><rect x="40" y="74" width="80" height="16"/><rect x="130" y="74" width="80" height="16"/><rect x="40" y="98" width="80" height="16"/><rect x="130" y="98" width="80" height="16"/><rect x="40" y="122" width="80" height="16"/><rect x="130" y="122" width="80" height="16"/></g>
+<rect x="275" y="40" width="190" height="110" fill="#f8fafc" stroke="#94a3b8"/><g fill="#dcfce7" stroke="#16a34a"><rect x="285" y="50" width="170" height="40"/><rect x="285" y="80" width="170" height="10" fill="#bbf7d0"/><rect x="285" y="96" width="170" height="44"/></g>
+<rect x="520" y="40" width="190" height="110" fill="#f8fafc" stroke="#94a3b8"/><rect x="530" y="50" width="170" height="90" fill="#fef3c7" stroke="#d97706"/>
+</g>
+<g font-size="13" text-anchor="middle" fill="#334155"><text x="125" y="175">a
+sentence each: precise</text><text x="125" y="193">but loses context
+(“it”,</text><text x="125" y="211">“this rule”)</text>
+<text x="370" y="175">a paragraph or
+section,</text><text x="370" y="193">300–800 tokens, with
+a</text><text x="370" y="211">small overlap (light green)</text>
+<text x="615" y="175">whole pages: context
+kept,</text><text x="615" y="193">but the vector is a blur
+of</text><text x="615" y="211">many topics; costly prompts</text></g>
+</svg>
+<figcaption>
+Overlap repeats a few sentences between neighbouring chunks, so an idea
+split across a boundary still appears whole in one of them.
+</figcaption>
+</figure>
+<p>Good chunking habits: split on structure (headings, paragraphs)
+before splitting on length; keep tables together; add the document title
+and section heading to each chunk’s text or metadata, so a chunk saying
+“the fee is ₹2,000” still says which fee.</p>
+<h3 id="similarity-search">Similarity search</h3>
+<p>Vectors are compared with cosine similarity: the cosine of the angle
+between them. Same direction gives 1, unrelated gives about 0.</p>
+<pre class="python"><code>import numpy as np
+def cosine(a, b):
+    return float(np.dot(a, b) / (np.linalg.norm(a) * np.linalg.norm(b)))
+
+q = np.array([0.9, 0.1])                 # &quot;refund policy?&quot;
+chunks = {&quot;Refunds within 30 days&quot;: np.array([0.8, 0.2]),
+          &quot;Office timings 9 to 6&quot;: np.array([0.1, 0.9])}
+for text, v in chunks.items():
+    print(round(cosine(q, v), 2), text)  # 0.99 refunds, 0.22 timings</code></pre>
+<p>Real databases do not compare against every vector. They use
+approximate nearest neighbour indexes (such as HNSW graphs) that find
+very close matches among millions of vectors in milliseconds.</p>
+<p>Ways to improve retrieval:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>What it does</th>
+<th>When it helps</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Top-k tuning</td>
+<td>Return more or fewer chunks (often 3 to 8)</td>
+<td>Answers missing facts (raise k) or drifting off topic (lower k)</td>
+</tr>
+<tr class="even">
+<td>Metadata filters</td>
+<td>Search only chunks where <code>department = "HR"</code> or
+<code>year = 2026</code></td>
+<td>Multiple products, years, users or permissions</td>
+</tr>
+<tr class="odd">
+<td>Hybrid search</td>
+<td>Combine vector similarity with keyword search</td>
+<td>Exact terms: product codes, names, error numbers</td>
+</tr>
+<tr class="even">
+<td>Reranking</td>
+<td>A second model rescores the top 20 and keeps the best 5</td>
+<td>Many similar chunks; precision matters</td>
+</tr>
+<tr class="odd">
+<td>Query rewriting</td>
+<td>LLM rewrites a vague or follow-up question first</td>
+<td>“And for postgraduates?” needs the earlier context</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rag-vs-llm-only">RAG vs LLM-only</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>LLM only</th>
+<th>RAG</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Knowledge</td>
+<td>Frozen at training time</td>
+<td>Whatever is in your documents today</td>
+</tr>
+<tr class="even">
+<td>Private data</td>
+<td>Does not know it</td>
+<td>Uses it, with access control</td>
+</tr>
+<tr class="odd">
+<td>Hallucination</td>
+<td>Fills gaps with plausible guesses</td>
+<td>Much lower when told to answer only from sources</td>
+</tr>
+<tr class="even">
+<td>Citations</td>
+<td>Cannot reliably cite</td>
+<td>Can point to the exact chunk and page</td>
+</tr>
+<tr class="odd">
+<td>Updating</td>
+<td>Retrain or fine-tune</td>
+<td>Re-index the changed document</td>
+</tr>
+<tr class="even">
+<td>Cost per question</td>
+<td>Short prompts</td>
+<td>Longer prompts (retrieved text) plus a vector search</td>
+</tr>
+</tbody>
+</table>
+<p>RAG reduces hallucination; it does not remove it. The model can still
+misread a chunk or blend two of them. That is why evaluation
+matters.</p>
+<h3 id="evaluating-a-rag-system">Evaluating a RAG system</h3>
+<p>Measure the two halves separately:</p>
+<ol type="1">
+<li>Retrieval: for a set of test questions where you know which chunk
+holds the answer, is that chunk in the top k? (recall@k)</li>
+<li>Generation: is the answer supported by the retrieved chunks
+(faithfulness), does it answer the question (relevance), and is it
+correct against a reference answer?</li>
+</ol>
+<p>Start with 30 to 50 real questions. Judge them by hand at first;
+later an LLM can grade with a rubric, checked against your own
+judgments.</p>
+<h3 id="use-cases">Use cases</h3>
+<p>Enterprise knowledge (HR policies, IT help, product manuals),
+customer support, legal and compliance search, research assistants over
+papers, healthcare guidelines, and education: question answering over a
+course, which is this module’s project.</p>
+<h2 id="part-2.-rag-in-agentic-workflows">Part 2. RAG in agentic
+workflows</h2>
+<p>In basic RAG, every question triggers one retrieval. In agentic RAG,
+retrieval is a tool, and the agent decides when and how to use it.</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Agentic RAG" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="q2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="95" width="120" height="56" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="70" y="120" font-size="14" font-weight="700">Question</text><text x="70" y="138" font-size="12">+
+memory</text>
+<circle cx="260" cy="123" r="48" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="260" y="120" font-size="14" font-weight="700">Agent</text><text x="260" y="138" font-size="12">decides</text>
+<rect x="390" y="15" width="170" height="46" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="475" y="35" font-size="13" font-weight="700">search_policies</text><text x="475" y="52" font-size="11">vector
+store A</text>
+<rect x="390" y="75" width="170" height="46" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="475" y="95" font-size="13" font-weight="700">search_courses</text><text x="475" y="112" font-size="11">vector
+store B</text>
+<rect x="390" y="135" width="170" height="46" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="475" y="155" font-size="13" font-weight="700">get_student_record</text><text x="475" y="172" font-size="11">SQL
+/ API</text>
+<rect x="390" y="195" width="170" height="46" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="475" y="222" font-size="13" font-weight="700">answer
+directly</text>
+<rect x="610" y="95" width="120" height="56" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="670" y="120" font-size="14" font-weight="700">Answer</text><text x="670" y="138" font-size="12">with
+sources</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#q2)"><path d="M130 123H208"/><path d="M300 100L386 40"/><path d="M308 115L386 98"/><path d="M308 132L386 157"/><path d="M300 150L386 215"/><path d="M560 120H606"/></g>
+<text x="670" y="176" font-size="11" fill="#475569" text-anchor="middle">may
+search
+twice,</text><text x="670" y="190" font-size="11" fill="#475569" text-anchor="middle">rewrite
+the
+query,</text><text x="670" y="204" font-size="11" fill="#475569" text-anchor="middle">or
+combine sources</text>
+</svg>
+<figcaption>
+Agentic RAG. The agent picks which knowledge source to search, can
+search again with a better query, and can mix retrieved knowledge with
+live data.
+</figcaption>
+</figure>
+<p>What this adds:</p>
+<ul>
+<li>Context-aware decisions: “What is my fee balance and the refund rule
+if I drop out?” needs a student record (tool) and a policy (retrieval).
+The agent fetches both and combines them.</li>
+<li>Multi-hop questions: first retrieve “who teaches Module 24”, then
+retrieve “that teacher’s office hours”.</li>
+<li>Self-checking: if the retrieved chunks do not answer the question,
+search again with different words, or say the answer is not in the
+documents.</li>
+<li>Memory: remember which documents the user already saw, and their
+earlier questions.</li>
+</ul>
+<pre class="python"><code>from langchain.agents import create_agent
+
+def search_course_notes(query: str) -&gt; str:
+    &quot;&quot;&quot;Search the AI Engineer course notes. Use for any question about course content or schedule.&quot;&quot;&quot;
+    docs = course_store.similarity_search(query, k=4)          # the Astra store from Part 4
+    return &quot;\n\n&quot;.join(f&quot;[{d.metadata.get(&#39;source&#39;)}] {d.page_content}&quot; for d in docs)
+
+tutor = create_agent(model=&quot;anthropic:claude-opus-5-5&quot;, tools=[search_course_notes],
+                     system_prompt=&quot;Answer from the course notes only, citing [source]. &quot;
+                                   &quot;If the notes do not cover it, say so.&quot;)</code></pre>
+<h2 id="part-3.-introduction-to-datastax">Part 3. Introduction to
+DataStax</h2>
+<h3 id="why-a-vector-database">Why a vector database?</h3>
+<p>Module 23 kept vectors in memory. That works for a few thousand
+chunks on one laptop. Real systems need persistence, millions of
+vectors, many users at once, filtering, security and backups. A vector
+database stores embeddings and answers nearest-neighbour queries quickly
+at that scale.</p>
+<h3 id="datastax-and-astra-db">DataStax and Astra DB</h3>
+<p>DataStax, now an IBM company, builds databases on Apache Cassandra, a
+distributed database designed for very large, always-on workloads
+(originally built at Facebook, used by Netflix and Apple). Astra DB is
+its cloud service: serverless (no servers to manage, you pay for usage),
+with built-in vector search. DataStax also develops Langflow (Part
+5).</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Astra DB structure" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="10" y="10" width="720" height="210" rx="14" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<text x="25" y="35" font-size="15" font-weight="700">Astra DB database
+(cloud region, e.g. AWS Mumbai)</text>
+<rect x="30" y="50" width="680" height="155" rx="12" fill="#eff6ff" stroke="#93c5fd"/>
+<text x="45" y="72" font-size="14" font-weight="700" fill="#2563eb">Keyspace
+(namespace): “course_ai”</text>
+<rect x="50" y="85" width="310" height="105" rx="10" fill="#fff" stroke="#2563eb"/>
+<text x="65" y="105" font-size="13" font-weight="700">Collection:
+course_notes</text>
+<g font-family="ui-monospace,monospace" font-size="12"><text x="65" y="128">{“_id”:
+“m24-p3-c2”,</text><text x="65" y="146"> “content”: “Chunking
+splits…”,</text><text x="65" y="164"> “metadata”: {“module”:
+24},</text><text x="65" y="182"> “$vector”: [0.12, -0.03, …]}</text></g>
+<rect x="380" y="85" width="310" height="105" rx="10" fill="#fff" stroke="#2563eb"/>
+<text x="395" y="105" font-size="13" font-weight="700">Collection:
+faq</text> <g font-size="12" fill="#475569"><text x="395" y="130">one
+collection per use case</text><text x="395" y="150">vector dimension
+fixed per collection</text><text x="395" y="170">(must match the
+embedding model)</text></g>
+</svg>
+<figcaption>
+Data model: a database holds keyspaces, keyspaces hold collections,
+collections hold JSON documents with a vector field. Access uses an API
+endpoint and an application token.
+</figcaption>
+</figure>
+<h3 id="storing-embeddings-and-semantic-search-basics">Storing
+embeddings and semantic search basics</h3>
+<p>Astra DB can store vectors you compute yourself, or compute them for
+you on insert (“vectorize”, using an embedding provider you configure on
+the collection). Either way, a query is: give a vector (or text), get
+back the most similar documents, optionally filtered by metadata.</p>
+<h2 id="part-4.-datastax-in-rag-pipelines">Part 4. DataStax in RAG
+pipelines</h2>
+<h3 id="setup">Setup</h3>
+<ol type="1">
+<li>Sign up at astra.datastax.com and create a Serverless (Vector)
+database. Choose a region near your users.</li>
+<li>From the database page, copy the API endpoint and generate an
+application token.</li>
+<li>Store them as environment variables, never in code:</li>
+</ol>
+<pre class="bash"><code>export ASTRA_DB_API_ENDPOINT=&quot;https://&lt;db-id&gt;-&lt;region&gt;.apps.astra.datastax.com&quot;
+export ASTRA_DB_APPLICATION_TOKEN=&quot;AstraCS:...&quot;
+export ASTRA_DB_KEYSPACE=&quot;default_keyspace&quot;
+pip install -U langchain-astradb langchain-ollama langchain-community langchain-text-splitters pypdf</code></pre>
+<h3 id="load-chunk-embed-and-store">Load, chunk, embed and store</h3>
+<pre class="python"><code>import os
+from langchain_astradb import AstraDBVectorStore
+from langchain_ollama import OllamaEmbeddings
+from langchain_community.document_loaders import PyPDFLoader
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+
+embeddings = OllamaEmbeddings(model=&quot;nomic-embed-text&quot;)       # 768-dimension vectors, runs locally
+
+course_store = AstraDBVectorStore(
+    collection_name=&quot;course_notes&quot;,
+    embedding=embeddings,
+    api_endpoint=os.environ[&quot;ASTRA_DB_API_ENDPOINT&quot;],
+    token=os.environ[&quot;ASTRA_DB_APPLICATION_TOKEN&quot;],
+    namespace=os.environ.get(&quot;ASTRA_DB_KEYSPACE&quot;),
+)
+
+pages = PyPDFLoader(&quot;AI_Engineer_syllabus.pdf&quot;).load()          # one Document per page, with page metadata
+splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=150)
+chunks = splitter.split_documents(pages)
+for c in chunks:
+    c.metadata[&quot;source&quot;] = f&quot;syllabus p{c.metadata.get(&#39;page&#39;, 0) + 1}&quot;
+    c.metadata[&quot;doc_type&quot;] = &quot;syllabus&quot;
+
+ids = course_store.add_documents(chunks)
+print(len(ids), &quot;chunks stored&quot;)</code></pre>
+<p>The collection is created on first use with the right vector size for
+the embedding model. If you later change embedding models, create a new
+collection: vectors from different models cannot be compared.</p>
+<h3 id="query-search-filter-retrieve">Query: search, filter,
+retrieve</h3>
+<pre class="python"><code>hits = course_store.similarity_search_with_score(&quot;Which module covers LangGraph?&quot;, k=3)
+for doc, score in hits:
+    print(round(score, 3), doc.metadata[&quot;source&quot;], doc.page_content[:80])
+
+# only search one type of document
+syllabus_only = course_store.similarity_search(&quot;projects in level 5&quot;, k=4, filter={&quot;doc_type&quot;: &quot;syllabus&quot;})
+
+retriever = course_store.as_retriever(search_kwargs={&quot;k&quot;: 4})</code></pre>
+<h3 id="generate-the-answer-with-sources">Generate the answer with
+sources</h3>
+<pre class="python"><code>from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+from langchain_ollama import ChatOllama
+
+prompt = ChatPromptTemplate.from_template(
+    &quot;You are a course assistant. Answer using only the context. Cite sources in [brackets]. &quot;
+    &quot;If the context does not contain the answer, say you could not find it.\n\n&quot;
+    &quot;Context:\n{context}\n\nQuestion: {question}&quot;)
+llm = ChatOllama(model=&quot;llama3.1&quot;, temperature=0)
+
+def ask(question):
+    docs = retriever.invoke(question)
+    context = &quot;\n\n&quot;.join(f&quot;[{d.metadata[&#39;source&#39;]}] {d.page_content}&quot; for d in docs)
+    return (prompt | llm | StrOutputParser()).invoke({&quot;context&quot;: context, &quot;question&quot;: question})
+
+print(ask(&quot;What projects are in the Bots and Agents module?&quot;))</code></pre>
+<h3 id="efficient-storage-large-datasets-and-scale">Efficient storage,
+large datasets and scale</h3>
+<ul>
+<li>Insert in batches (LangChain’s <code>add_documents</code> already
+batches). For millions of chunks, run ingestion as a separate job, not
+inside your web app.</li>
+<li>Use stable IDs (for example <code>file-page-chunk</code>) so
+re-indexing a changed document overwrites its old chunks instead of
+duplicating them.</li>
+<li>Astra DB is distributed over many nodes and replicates data across
+zones, so it keeps serving if a machine fails, and grows without you
+re-sharding anything. That is the “enterprise-grade” part.</li>
+</ul>
+<h2 id="part-5.-best-practices-with-datastax">Part 5. Best practices
+with DataStax</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Practice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Database design</td>
+<td>One collection per use case and embedding model; consistent metadata
+fields (source, page, date, access group)</td>
+</tr>
+<tr class="even">
+<td>IDs</td>
+<td>Deterministic IDs so updates overwrite; store a content hash to skip
+unchanged chunks</td>
+</tr>
+<tr class="odd">
+<td>Indexing</td>
+<td>Index only the metadata fields you filter on; fewer indexed fields
+means faster writes and lower cost</td>
+</tr>
+<tr class="even">
+<td>Performance</td>
+<td>Keep k small, filter before searching, put the database in the same
+region as your app, cache answers to frequent questions</td>
+</tr>
+<tr class="odd">
+<td>Large data</td>
+<td>Separate ingestion pipeline, batch writes, monitor collection size
+and latency</td>
+</tr>
+<tr class="even">
+<td>Freshness</td>
+<td>Re-index changed files on a schedule; delete chunks of removed
+documents</td>
+</tr>
+<tr class="odd">
+<td>Security</td>
+<td>Tokens with the least privilege needed (read-only for the chat app);
+tokens in a secrets manager; rotate them; IP access lists or private
+endpoints for production</td>
+</tr>
+<tr class="even">
+<td>Access control</td>
+<td>Store an access group in metadata and always filter by the user’s
+groups, so people never retrieve documents they are not allowed to
+see</td>
+</tr>
+<tr class="odd">
+<td>Compliance</td>
+<td>Choose a region that meets data-residency rules; do not store
+personal data you do not need</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-6.-langflow">Part 6. Langflow</h2>
+<h3 id="what-langflow-is">What Langflow is</h3>
+<p>Langflow is an open-source visual builder for AI workflows. You drag
+components (inputs, prompts, models, vector stores, agents, tools,
+outputs) onto a canvas and connect them with lines. Every flow can be
+tested in a built-in chat window and called from other apps through an
+API. Under the hood the components are Python, and you can open any of
+them to see or edit its code.</p>
+<pre class="bash"><code>pip install uv
+uv pip install langflow      # or: pip install langflow
+langflow run                 # opens the editor at http://127.0.0.1:7860</code></pre>
+<p>Langflow is also available as a desktop app and as a hosted
+service.</p>
+<h3 id="building-a-rag-flow-visually">Building a RAG flow visually</h3>
+<figure>
+<svg viewBox="0 0 740 300" role="img" aria-label="Langflow RAG flow" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="5" y="5" width="730" height="290" rx="14" fill="#0f172a"/>
+<g font-size="12" fill="#e2e8f0">
+<rect x="25" y="30" width="120" height="58" rx="8" fill="#1e293b" stroke="#60a5fa"/><text x="35" y="52" font-weight="700">File</text><text x="35" y="72">syllabus.pdf</text>
+<rect x="175" y="30" width="120" height="58" rx="8" fill="#1e293b" stroke="#60a5fa"/><text x="185" y="52" font-weight="700">Split
+Text</text><text x="185" y="72">size 1000, ovl 150</text>
+<rect x="325" y="30" width="135" height="58" rx="8" fill="#1e293b" stroke="#fbbf24"/><text x="335" y="52" font-weight="700">Astra
+DB</text><text x="335" y="72">course_notes</text>
+<rect x="175" y="110" width="120" height="50" rx="8" fill="#1e293b" stroke="#a78bfa"/><text x="185" y="132" font-weight="700">Embedding
+Model</text><text x="185" y="150">Ollama nomic</text>
+<rect x="25" y="200" width="120" height="58" rx="8" fill="#1e293b" stroke="#4ade80"/><text x="35" y="222" font-weight="700">Chat
+Input</text><text x="35" y="242">user question</text>
+<rect x="325" y="200" width="135" height="58" rx="8" fill="#1e293b" stroke="#fbbf24"/><text x="335" y="222" font-weight="700">Astra
+DB (search)</text><text x="335" y="242">top 4 chunks</text>
+<rect x="490" y="200" width="124" height="58" rx="8" fill="#1e293b" stroke="#f472b6"/><text x="500" y="222" font-weight="700">Prompt</text><text x="500" y="242">context
++ question</text>
+<rect x="490" y="110" width="110" height="58" rx="8" fill="#1e293b" stroke="#f472b6"/><text x="500" y="132" font-weight="700">Language
+Model</text><text x="500" y="152">Claude / Ollama</text>
+<rect x="625" y="110" width="95" height="58" rx="8" fill="#1e293b" stroke="#4ade80"/><text x="635" y="132" font-weight="700">Chat
+Output</text><text x="635" y="152">answer</text> </g>
+<g stroke="#94a3b8" stroke-width="2" fill="none"><path d="M145 59H175"/><path d="M295 59H325"/><path d="M295 135Q315 135 325 75"/><path d="M295 140Q320 160 325 215"/><path d="M145 229H325"/><path d="M460 229H490"/><path d="M145 240Q300 290 520 258"/><path d="M545 200V168"/><path d="M600 139H625"/></g>
+<g font-size="11" fill="#94a3b8"><text x="25" y="24">ingest (run
+once)</text><text x="25" y="194">ask (every message)</text></g>
+</svg>
+<figcaption>
+A typical Langflow RAG flow. The top row loads documents into Astra DB;
+the bottom row answers questions. Each box is a component you drag in;
+each line passes data.
+</figcaption>
+</figure>
+<p>Langflow ships starter templates, including “Vector Store RAG”, that
+give you this flow ready-made: you add your Astra DB token and endpoint
+and your model key, upload a file, and press run.</p>
+<h3 id="building-workflows-with-langflow">Building workflows with
+Langflow</h3>
+<ul>
+<li>Integrating LLMs, APIs and data sources: model components for most
+providers (including Ollama for local models), API request components,
+and loaders for files, URLs and databases.</li>
+<li>RAG pipelines visually: as in the figure. Changing chunk size or k
+is a field on a component; re-run and compare in the playground.</li>
+<li>Tools, memory and agents: the Agent component takes other components
+as tools (a search, a calculator, your Astra DB retriever, or another
+flow), and keeps message history per session.</li>
+<li>Testing and iterating: the playground shows each component’s inputs
+and outputs, so you can see exactly what was retrieved and what prompt
+the model received.</li>
+<li>Deploying: every flow has an API endpoint. The “API access” panel
+shows ready code (curl, Python, JavaScript) to call the flow from your
+own app.</li>
+</ul>
+<h3 id="code-or-visual">Code or visual?</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Langflow (visual)</th>
+<th>Python code (LangChain / LangGraph)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Fast prototyping; non-programmers can follow and edit</td>
+<td>Full control and custom logic</td>
+</tr>
+<tr class="even">
+<td>Easy to try components side by side</td>
+<td>Version control, code review, unit tests</td>
+</tr>
+<tr class="odd">
+<td>Built-in playground and API</td>
+<td>Easier to fit into an existing codebase</td>
+</tr>
+<tr class="even">
+<td>Best for: demos, internal tools, agreeing on a design</td>
+<td>Best for: production systems with complex logic</td>
+</tr>
+</tbody>
+</table>
+<p>Many teams do both: design and test the pipeline in Langflow, then
+either call the flow’s API from their app or rebuild it in code once the
+design is settled.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Your RAG bot answers “I could not find it” for questions whose
+answers are in the documents. Where do you look first?
+</summary>
+Retrieval. Print the retrieved chunks for those questions. Common
+causes: chunks too large or split badly, a different embedding model for
+queries and documents, k too small, a filter excluding the right chunks,
+or exact terms that need hybrid search.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Why must the question be embedded with the same model as the chunks?
+</summary>
+Each embedding model has its own vector space. Vectors from different
+models are not comparable, so similarity scores would be meaningless.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Your company has HR, finance and engineering documents, and staff
+should only see their own department’s. How do you enforce this in Astra
+DB?
+</summary>
+Store an access group (department) in each chunk’s metadata and always
+apply a filter for the user’s allowed groups in the search, in code the
+user cannot change. Do not rely on the prompt to hide documents.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>A policy PDF is updated monthly. How do you avoid duplicate and
+outdated chunks?
+</summary>
+Use deterministic IDs per document and chunk (or delete all chunks with
+that source before re-inserting), and store the document version or date
+in metadata.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Give one question type that needs agentic RAG instead of single-step
+RAG.
+</summary>
+A multi-hop or mixed question, such as “Which of my enrolled modules has
+a project due first, and what does that project involve?”, which needs a
+student-record tool plus retrieval, possibly several searches.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Name the six stages of a RAG pipeline.
+</summary>
+Load, chunk, embed, store, retrieve, generate.
+</details>
+<details>
+<summary>
+What does chunk overlap prevent?
+</summary>
+An idea being cut in half at a chunk boundary and lost from both chunks.
+</details>
+<details>
+<summary>
+What is hybrid search?
+</summary>
+Combining vector (meaning) search with keyword search, which helps with
+exact terms and codes.
+</details>
+<details>
+<summary>
+What is Astra DB built on?
+</summary>
+Apache Cassandra, a distributed database, offered as a serverless cloud
+service with vector search.
+</details>
+<details>
+<summary>
+What is Langflow?
+</summary>
+An open-source visual builder for AI workflows: drag, connect, test, and
+call through an API.
+</details>
+<h2 id="project-course-qa-assistant-on-astra-db-and-langflow">Project:
+Course Q&amp;A assistant on Astra DB and Langflow</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build an assistant that answers students’
+questions about this AI Engineer course (modules, topics, projects,
+schedule) from the syllabus PDF and these study notes, with citations.
+Store chunks in Astra DB, build it in code first, then rebuild it in
+Langflow and compare. Measure retrieval and answer quality.</p>
+<p><strong>Skills used.</strong> Loading and chunking, embeddings, Astra
+DB, metadata filters, prompt design, evaluation, Langflow.</p>
+</div>
+<h3 id="step-1.-index">Step 1. Index</h3>
+<p>Load the syllabus PDF and the module HTML pages (convert them to text
+with BeautifulSoup, Module 1). Give every chunk metadata:
+<code>source</code>, <code>module</code> number, <code>doc_type</code>
+(syllabus or notes). Store everything in one Astra DB collection with
+the code from Part 4.</p>
+<h3 id="step-2.-answer-with-citations">Step 2. Answer with
+citations</h3>
+<p>Use the <code>ask</code> function from Part 4. Add a module filter:
+if the question mentions “module 12”, search only chunks with
+<code>module = 12</code>. Return the answer plus the list of
+sources.</p>
+<h3 id="step-3.-evaluate">Step 3. Evaluate</h3>
+<p>Write 30 questions with known answers and the source that contains
+each (for example “Which module covers Q-learning?” → Module 22). For
+each, record:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Column</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Retrieved the right source in top 4?</td>
+<td>Compare source names</td>
+</tr>
+<tr class="even">
+<td>Answer correct?</td>
+<td>Check by hand</td>
+</tr>
+<tr class="odd">
+<td>Answer supported by the retrieved text?</td>
+<td>Check by hand</td>
+</tr>
+<tr class="even">
+<td>Latency</td>
+<td>Time the call</td>
+</tr>
+</tbody>
+</table>
+<p>Then try two changes, one at a time: chunk size 500 vs 1,000 vs
+2,000, and k = 2 vs 4 vs 8. Report which settings gave the best
+retrieval and answers.</p>
+<h3 id="step-4.-the-langflow-version">Step 4. The Langflow version</h3>
+<p>Start Langflow, open the Vector Store RAG template, connect it to the
+same Astra DB collection and the same models, and ask the same 30
+questions in the playground. Then make it an agent: use the Agent
+component with your Astra DB search as a tool and add a calculator tool
+(for “how many weeks is Level 5?”). Compare: time to build, ease of
+changing settings, and answer quality.</p>
+<h3 id="step-5.-ship-it">Step 5. Ship it</h3>
+<p>Call the Langflow flow (or your Python version) from a small
+Streamlit or Telegram front end (Module 20), with a read-only Astra
+token. Write a README covering architecture, evaluation results and
+known limits.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>RAG</td>
+<td>Retrieval system + generative model; answers from your
+documents</td>
+</tr>
+<tr class="even">
+<td>Pipeline</td>
+<td>Load → chunk → embed → store → retrieve → generate</td>
+</tr>
+<tr class="odd">
+<td>Chunks</td>
+<td>300–800 tokens, overlap, split on structure, keep headings</td>
+</tr>
+<tr class="even">
+<td>Similarity</td>
+<td>Cosine; ANN indexes (HNSW) for speed</td>
+</tr>
+<tr class="odd">
+<td>Better retrieval</td>
+<td>Tune k, metadata filters, hybrid search, reranking, query
+rewriting</td>
+</tr>
+<tr class="even">
+<td>Evaluate</td>
+<td>Recall@k for retrieval; faithfulness and correctness for
+answers</td>
+</tr>
+<tr class="odd">
+<td>Agentic RAG</td>
+<td>Retrieval as a tool; agent decides when, where and how often</td>
+</tr>
+<tr class="even">
+<td>Astra DB</td>
+<td>Serverless vector DB on Cassandra; database → keyspace →
+collection</td>
+</tr>
+<tr class="odd">
+<td>LangChain</td>
+<td><code>AstraDBVectorStore(collection_name, embedding, api_endpoint, token)</code></td>
+</tr>
+<tr class="even">
+<td>Security</td>
+<td>Least-privilege tokens, access-group filters, env variables</td>
+</tr>
+<tr class="odd">
+<td>Langflow</td>
+<td>Visual builder; templates; playground; every flow is an API</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 25 brings everything together to build and deploy bots
+and agents, with three final projects.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-23-langchain-langgraph-ollama.html"><small>← Previous</small>Module 23 · LangChain, LangGraph & Ollama</a>
+<a href="module-25-bots-and-agents.html"><small>Next →</small>Module 25 · Bots & agents</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

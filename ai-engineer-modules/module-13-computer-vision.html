@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 13 · Computer vision</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 13 of the AI Engineer course: images as arrays, colour spaces,
+OpenCV basics, filters, edges, thresholds and contours, image
+classification, scene recognition, object detection (IoU, non-max
+suppression, YOLO), image segmentation (semantic, instance, SAM), and
+object tracking, with three projects: object tracking, image
+classification, and image to text (OCR and captioning).">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 13 · Computer
+vision</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-how-a-computer-sees-an-image"
+id="toc-part-1.-how-a-computer-sees-an-image">Part 1. How a computer
+sees an image</a>
+<ul>
+<li><a href="#an-image-is-a-grid-of-numbers"
+id="toc-an-image-is-a-grid-of-numbers">An image is a grid of
+numbers</a></li>
+<li><a href="#colour-spaces" id="toc-colour-spaces">Colour
+spaces</a></li>
+</ul></li>
+<li><a href="#part-2.-classic-opencv-operations"
+id="toc-part-2.-classic-opencv-operations">Part 2. Classic OpenCV
+operations</a>
+<ul>
+<li><a href="#filtering-with-a-kernel"
+id="toc-filtering-with-a-kernel">Filtering with a kernel</a></li>
+<li><a href="#thresholds-morphology-and-contours"
+id="toc-thresholds-morphology-and-contours">Thresholds, morphology and
+contours</a></li>
+</ul></li>
+<li><a href="#part-3.-the-big-tasks" id="toc-part-3.-the-big-tasks">Part
+3. The big tasks</a>
+<ul>
+<li><a href="#image-classification" id="toc-image-classification">Image
+classification</a></li>
+<li><a href="#scene-recognition" id="toc-scene-recognition">Scene
+recognition</a></li>
+<li><a href="#object-detection" id="toc-object-detection">Object
+detection</a></li>
+<li><a href="#image-segmentation" id="toc-image-segmentation">Image
+segmentation</a></li>
+<li><a href="#object-tracking" id="toc-object-tracking">Object
+tracking</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-1-object-tracking"
+id="toc-project-1-object-tracking">Project 1: Object tracking</a></li>
+<li><a href="#project-2-image-classification"
+id="toc-project-2-image-classification">Project 2: Image
+classification</a></li>
+<li><a href="#project-3-image-to-text"
+id="toc-project-3-image-to-text">Project 3: Image to text</a>
+<ul>
+<li><a href="#part-a.-ocr" id="toc-part-a.-ocr">Part A. OCR</a></li>
+<li><a href="#part-b.-captioning-with-a-vision-model"
+id="toc-part-b.-captioning-with-a-vision-model">Part B. Captioning with
+a vision model</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 13: Computer vision with OpenCV</h1>
+<p class="subtitle">Teach a computer to see: how images become numbers,
+how classic OpenCV tricks work, and how modern models classify, detect,
+segment and track.</p>
+<div class="meta"><span>Level 3 · Deep learning, NLP &amp; computer
+vision</span><span>Study time: about 3 weeks</span><span>Projects:
+Object tracking, Image classification, Image to text</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Module 12 turned text into numbers. This module does the same for
+pictures. The good news is that an image is already numbers, so the work
+is about finding patterns in those numbers: edges, shapes, textures, and
+finally objects.</p>
+<p>Part 1 explains how a computer stores an image. Part 2 covers classic
+OpenCV operations, which are fast, need no training, and are still used
+everywhere for pre-processing. Part 3 covers the four big computer
+vision tasks the syllabus names (classification, scene recognition,
+detection, segmentation) plus tracking. Then come the three
+projects.</p>
+<pre class="bash"><code>pip install opencv-python numpy matplotlib ultralytics easyocr</code></pre>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Four computer vision tasks" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="95" y="22">Classification</text><text x="280" y="22">Detection</text><text x="465" y="22">Semantic
+segm.</text><text x="650" y="22">Instance segm.</text></g> <g>
+<rect x="15" y="35" width="160" height="140" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="200" y="35" width="160" height="140" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="385" y="35" width="160" height="140" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+<rect x="570" y="35" width="160" height="140" rx="8" fill="#f1f5f9" stroke="#94a3b8"/>
+</g>
+<g fill="#94a3b8"><circle cx="65" cy="110" r="22"/><circle cx="125" cy="115" r="22"/><circle cx="250" cy="110" r="22"/><circle cx="310" cy="115" r="22"/></g>
+<g fill="#2563eb" opacity=".75"><circle cx="435" cy="110" r="22"/><circle cx="495" cy="115" r="22"/></g>
+<circle cx="620" cy="110" r="22" fill="#16a34a" opacity=".8"/><circle cx="680" cy="115" r="22" fill="#db2777" opacity=".8"/>
+<g fill="none" stroke-width="2.5"><rect x="225" y="84" width="50" height="52" stroke="#d97706"/><rect x="285" y="89" width="50" height="52" stroke="#d97706"/></g>
+<g font-size="12" font-weight="700"><text x="225" y="80" fill="#d97706">cat
+0.94</text><text x="290" y="157" fill="#d97706">cat 0.88</text></g>
+<g font-size="14" text-anchor="middle">
+<text x="95" y="200" font-weight="700">“cats”</text><text x="95" y="220" font-size="13" fill="#475569">one
+label for</text><text x="95" y="237" font-size="13" fill="#475569">the
+whole image</text> <text x="280" y="200" font-weight="700">what +
+where</text><text x="280" y="220" font-size="13" fill="#475569">a box
+and a
+label</text><text x="280" y="237" font-size="13" fill="#475569">for each
+object</text> <text x="465" y="200" font-weight="700">label every
+pixel</text><text x="465" y="220" font-size="13" fill="#475569">all cats
+share</text><text x="465" y="237" font-size="13" fill="#475569">one
+colour</text> <text x="650" y="200" font-weight="700">pixels +
+identity</text><text x="650" y="220" font-size="13" fill="#475569">cat 1
+and cat 2</text><text x="650" y="237" font-size="13" fill="#475569">kept
+separate</text> </g>
+</svg>
+<figcaption>
+The four tasks, from easiest to hardest. Each one gives more detail
+about the image and needs more detailed training labels.
+</figcaption>
+</figure>
+<h2 id="part-1.-how-a-computer-sees-an-image">Part 1. How a computer
+sees an image</h2>
+<h3 id="an-image-is-a-grid-of-numbers">An image is a grid of
+numbers</h3>
+<p>A greyscale image is a 2-D array. Each cell is a pixel with a
+brightness from 0 (black) to 255 (white). A colour image stacks three
+such grids, one each for red, green and blue, giving an array of shape
+(height, width, 3).</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Pixels and colour channels" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="13" text-anchor="middle" font-family="ui-monospace,monospace">
+<rect x="20" y="40" width="40" height="40" fill="#141414"/><text x="40" y="65" fill="#fff">20</text>
+<rect x="60" y="40" width="40" height="40" fill="#646464"/><text x="80" y="65" fill="#fff">100</text>
+<rect x="100" y="40" width="40" height="40" fill="#c8c8c8"/><text x="120" y="65">200</text>
+<rect x="20" y="80" width="40" height="40" fill="#646464"/><text x="40" y="105" fill="#fff">100</text>
+<rect x="60" y="80" width="40" height="40" fill="#fafafa" stroke="#ccc"/><text x="80" y="105">250</text>
+<rect x="100" y="80" width="40" height="40" fill="#646464"/><text x="120" y="105" fill="#fff">100</text>
+<rect x="20" y="120" width="40" height="40" fill="#c8c8c8"/><text x="40" y="145">200</text>
+<rect x="60" y="120" width="40" height="40" fill="#646464"/><text x="80" y="145" fill="#fff">100</text>
+<rect x="100" y="120" width="40" height="40" fill="#141414"/><text x="120" y="145" fill="#fff">20</text>
+</g>
+<g font-size="14" text-anchor="middle"><text x="80" y="25" font-weight="700">Greyscale
+3×3</text><text x="80" y="185">shape (3,
+3)</text><text x="80" y="205" fill="#475569" font-size="13">0 = black,
+255 = white</text></g>
+<g opacity=".85"><rect x="300" y="80" width="120" height="120" fill="#3b82f6"/><rect x="280" y="60" width="120" height="120" fill="#22c55e"/><rect x="260" y="40" width="120" height="120" fill="#ef4444"/></g>
+<g font-size="15" font-weight="700" fill="#fff"><text x="275" y="65">R</text><text x="383" y="173">G</text><text x="403" y="193">B</text></g>
+<g font-size="14" text-anchor="middle"><text x="340" y="25" font-weight="700">Colour
+= 3 stacked grids</text><text x="340" y="225">shape (height, width,
+3)</text></g> <g font-size="14"><text x="470" y="60" font-weight="700">A
+1080p photo</text><text x="470" y="85">1920 × 1080 ×
+3</text><text x="470" y="108">= 6.2 million numbers</text>
+<text x="470" y="150" font-weight="700" fill="#b91c1c">OpenCV order is
+BGR</text><text x="470" y="173">not RGB. Convert
+before</text><text x="470" y="194">showing with matplotlib.</text></g>
+</svg>
+<figcaption>
+Everything in computer vision, from blurring to YOLO, is maths on these
+arrays.
+</figcaption>
+</figure>
+<pre class="python"><code>import cv2
+import matplotlib.pyplot as plt
+
+img = cv2.imread(&quot;street.jpg&quot;)              # NumPy array, BGR order
+print(img.shape, img.dtype)                 # (720, 1280, 3) uint8
+print(img[100, 200])                        # [B G R] of one pixel
+
+rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+plt.imshow(rgb); plt.axis(&quot;off&quot;); plt.show()
+
+crop = img[100:300, 200:500]                # slicing = cropping
+small = cv2.resize(img, (640, 360))
+cv2.imwrite(&quot;small.jpg&quot;, small)</code></pre>
+<h3 id="colour-spaces">Colour spaces</h3>
+<p>RGB mixes colour and brightness together, so a red car in shade and a
+red car in sun have very different RGB values. HSV separates them: Hue
+(which colour, 0–179 in OpenCV), Saturation (how strong), Value (how
+bright). To pick out “everything red” or “everything green”, HSV is far
+more reliable.</p>
+<pre class="python"><code>hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+lower, upper = (35, 60, 60), (85, 255, 255)        # range of greens
+mask = cv2.inRange(hsv, lower, upper)               # white where green
+greens_only = cv2.bitwise_and(img, img, mask=mask)</code></pre>
+<h2 id="part-2.-classic-opencv-operations">Part 2. Classic OpenCV
+operations</h2>
+<p>These need no training data and run in milliseconds. They are used to
+clean images before a model sees them, and they solve many factory and
+document problems on their own.</p>
+<h3 id="filtering-with-a-kernel">Filtering with a kernel</h3>
+<p>A kernel is a small grid of numbers (often 3×3) that slides over the
+image. At each position you multiply the kernel by the pixels under it
+and add up the result. That one operation, called convolution, gives you
+blur, sharpen and edge detection, depending on the numbers in the
+kernel. It is also exactly what a CNN layer does, except a CNN learns
+its kernel numbers.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Convolution with a kernel" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="v1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-family="ui-monospace,monospace" font-size="14" text-anchor="middle">
+<g fill="#f8fafc" stroke="#94a3b8">
+<rect x="20" y="40" width="36" height="36"/><rect x="56" y="40" width="36" height="36"/><rect x="92" y="40" width="36" height="36"/><rect x="128" y="40" width="36" height="36"/><rect x="164" y="40" width="36" height="36"/>
+<rect x="20" y="76" width="36" height="36"/><rect x="56" y="76" width="36" height="36"/><rect x="92" y="76" width="36" height="36"/><rect x="128" y="76" width="36" height="36"/><rect x="164" y="76" width="36" height="36"/>
+<rect x="20" y="112" width="36" height="36"/><rect x="56" y="112" width="36" height="36"/><rect x="92" y="112" width="36" height="36"/><rect x="128" y="112" width="36" height="36"/><rect x="164" y="112" width="36" height="36"/>
+<rect x="20" y="148" width="36" height="36"/><rect x="56" y="148" width="36" height="36"/><rect x="92" y="148" width="36" height="36"/><rect x="128" y="148" width="36" height="36"/><rect x="164" y="148" width="36" height="36"/>
+</g>
+<rect x="20" y="40" width="108" height="108" fill="#2563eb" opacity=".15" stroke="#2563eb" stroke-width="3"/>
+<text x="38" y="63">10</text><text x="74" y="63">10</text><text x="110" y="63">90</text><text x="146" y="63">90</text><text x="182" y="63">90</text>
+<text x="38" y="99">10</text><text x="74" y="99">10</text><text x="110" y="99">90</text><text x="146" y="99">90</text><text x="182" y="99">90</text>
+<text x="38" y="135">10</text><text x="74" y="135">10</text><text x="110" y="135">90</text><text x="146" y="135">90</text><text x="182" y="135">90</text>
+<text x="38" y="171">10</text><text x="74" y="171">10</text><text x="110" y="171">90</text><text x="146" y="171">90</text><text x="182" y="171">90</text>
+<g fill="#dbeafe" stroke="#2563eb"><rect x="270" y="58" width="36" height="36"/><rect x="306" y="58" width="36" height="36"/><rect x="342" y="58" width="36" height="36"/><rect x="270" y="94" width="36" height="36"/><rect x="306" y="94" width="36" height="36"/><rect x="342" y="94" width="36" height="36"/><rect x="270" y="130" width="36" height="36"/><rect x="306" y="130" width="36" height="36"/><rect x="342" y="130" width="36" height="36"/></g>
+<text x="288" y="81">−1</text><text x="324" y="81">0</text><text x="360" y="81">1</text><text x="288" y="117">−2</text><text x="324" y="117">0</text><text x="360" y="117">2</text><text x="288" y="153">−1</text><text x="324" y="153">0</text><text x="360" y="153">1</text>
+<rect x="560" y="94" width="60" height="36" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="590" y="117" font-weight="700">320</text>
+</g>
+<g font-size="14" text-anchor="middle"><text x="110" y="25" font-weight="700">Image
+patch</text><text x="324" y="45" font-weight="700">Sobel-x
+kernel</text><text x="590" y="80" font-weight="700">Output pixel</text>
+<text x="235" y="117" font-size="22">×</text>
+<text x="590" y="155" font-size="13" fill="#475569">big number
+=</text><text x="590" y="172" font-size="13" fill="#475569">vertical
+edge here</text></g>
+<path d="M385 112H552" stroke="#475569" stroke-width="2" marker-end="url(#v1)"/>
+<text x="468" y="102" font-size="13" text-anchor="middle" fill="#475569">multiply,
+then add</text>
+<text x="370" y="215" font-size="13" fill="#475569" text-anchor="middle">(−10
++ 90) + (−20 + 180) + (−10 + 90) = 320. Slide one pixel right and repeat
+over the whole image.</text>
+</svg>
+<figcaption>
+Where the image is flat, left and right cancel to zero. Where dark meets
+bright, the kernel gives a big number. That is an edge detector.
+</figcaption>
+</figure>
+<pre class="python"><code>blur = cv2.GaussianBlur(gray, (5, 5), 0)          # smooth noise
+median = cv2.medianBlur(gray, 5)                   # best for salt-and-pepper noise
+edges = cv2.Canny(blur, 50, 150)                   # clean thin edges
+sobel_x = cv2.Sobel(gray, cv2.CV_64F, 1, 0, ksize=3)</code></pre>
+<p>Canny is the standard edge detector: it blurs, finds gradients, thins
+edges to one pixel, and keeps only strong edges plus weak edges
+connected to strong ones. The two numbers are those weak and strong
+thresholds.</p>
+<h3 id="thresholds-morphology-and-contours">Thresholds, morphology and
+contours</h3>
+<p>Thresholding turns a greyscale image into black and white: pixels
+above a value become 255, the rest 0. Otsu’s method picks the value for
+you. Adaptive thresholding picks a different value for each region,
+which handles uneven lighting on scanned pages.</p>
+<p>Morphology cleans up the black-and-white mask. Erosion shrinks white
+areas and removes specks. Dilation grows them and fills small holes.
+Opening (erode then dilate) removes noise; closing (dilate then erode)
+fills gaps.</p>
+<p>Contours are the outlines of white blobs. Once you have them, you can
+count objects, measure their area, and draw boxes around them, with no
+deep learning at all.</p>
+<pre class="python"><code>_, bw = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+bw = cv2.morphologyEx(bw, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)))
+
+contours, _ = cv2.findContours(bw, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+coins = [c for c in contours if cv2.contourArea(c) &gt; 300]
+for c in coins:
+    x, y, w, h = cv2.boundingRect(c)
+    cv2.rectangle(img, (x, y), (x + w, y + h), (0, 200, 0), 2)
+print(&quot;Found&quot;, len(coins), &quot;coins&quot;)</code></pre>
+<div class="tip">
+<p>Classic methods work when you control the scene: a fixed camera, even
+lighting, a plain background (a conveyor belt, a scanned form). When the
+scene is the open world, with clutter, angles and changing light, you
+need a trained model.</p>
+</div>
+<h2 id="part-3.-the-big-tasks">Part 3. The big tasks</h2>
+<h3 id="image-classification">Image classification</h3>
+<p>Classification answers one question: what is in this image? The
+output is one label (or a probability for each label). Module 10 built a
+CNN for this. In practice you almost never train from scratch. You take
+a network pre-trained on ImageNet (1.2 million photos, 1,000 classes)
+and retrain only its last layer on your classes. This is transfer
+learning, and it works with a few hundred images per class.</p>
+<p>Why it works: the early layers of any trained CNN detect edges and
+colours, the middle layers detect textures and parts, and only the last
+layers are specific to the original classes. Those early and middle
+layers are useful for almost any picture.</p>
+<h3 id="scene-recognition">Scene recognition</h3>
+<p>Scene recognition is classification of the whole setting rather than
+one object: kitchen, beach, highway, classroom, forest. A photo of a
+kitchen contains a fridge, a stove and cupboards, but the label
+“kitchen” comes from all of them together and their layout.</p>
+<p>The method is the same as classification, but trained on scene
+datasets such as Places365 (about 1.8 million images, 365 scene types).
+Uses include photo organisation in phone galleries, robots that need to
+know which room they are in, and self-driving cars that adjust behaviour
+for “highway” versus “school zone”. A quick way to try it today, with no
+training, is a model like CLIP that scores an image against any text
+labels you type (“a photo of a kitchen”, “a photo of a beach”).</p>
+<h3 id="object-detection">Object detection</h3>
+<p>Detection finds every object, gives each a class, and draws a
+bounding box around it. Two ideas are needed to understand any
+detector.</p>
+<figure>
+<svg viewBox="0 0 740 240" role="img" aria-label="IoU and non-max suppression" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="175" y="25" font-size="16" font-weight="700" text-anchor="middle">Intersection
+over union (IoU)</text>
+<rect x="60" y="50" width="140" height="110" fill="#2563eb" opacity=".2" stroke="#2563eb" stroke-width="2.5"/>
+<rect x="130" y="85" width="140" height="110" fill="#d97706" opacity=".2" stroke="#d97706" stroke-width="2.5"/>
+<rect x="130" y="85" width="70" height="75" fill="#16a34a" opacity=".5"/>
+<g font-size="13"><text x="65" y="68" fill="#2563eb" font-weight="700">true
+box</text><text x="185" y="210" fill="#d97706" font-weight="700">predicted
+box</text></g>
+<text x="175" y="232" font-size="14" text-anchor="middle">IoU =
+<tspan fill="#16a34a" font-weight="700">overlap</tspan> ÷ total area
+covered</text>
+<text x="555" y="25" font-size="16" font-weight="700" text-anchor="middle">Non-max
+suppression (NMS)</text>
+<g fill="none" stroke-width="2"><rect x="420" y="60" width="90" height="110" stroke="#94a3b8" stroke-dasharray="5 4"/><rect x="430" y="52" width="95" height="112" stroke="#94a3b8" stroke-dasharray="5 4"/><rect x="425" y="56" width="92" height="112" stroke="#db2777" stroke-width="3"/></g>
+<g font-size="13"><text x="425" y="48" fill="#db2777" font-weight="700">person
+0.91 ✓ kept</text><text x="530" y="90" fill="#64748b">0.84
+✗</text><text x="530" y="110" fill="#64748b">0.77 ✗</text></g>
+<g font-size="13" fill="#475569"><text x="420" y="195">The model
+proposes many boxes for one person.</text><text x="420" y="213">Keep the
+most confident, drop any box that</text><text x="420" y="231">overlaps
+it with IoU above about 0.5.</text></g>
+</svg>
+<figcaption>
+IoU scores how well a predicted box matches the truth (1.0 is perfect;
+0.5 is the usual pass mark). NMS removes duplicate boxes for the same
+object.
+</figcaption>
+</figure>
+<pre class="python"><code>def iou(a, b):                       # boxes as (x1, y1, x2, y2)
+    ix1, iy1 = max(a[0], b[0]), max(a[1], b[1])
+    ix2, iy2 = min(a[2], b[2]), min(a[3], b[3])
+    inter = max(0, ix2 - ix1) * max(0, iy2 - iy1)
+    area = lambda r: (r[2] - r[0]) * (r[3] - r[1])
+    return inter / (area(a) + area(b) - inter)
+
+print(iou((0, 0, 10, 10), (5, 5, 15, 15)))   # 25 / 175 = 0.14</code></pre>
+<p>The history of detectors in three steps:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Generation</th>
+<th>Example</th>
+<th>Idea</th>
+<th>Speed</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Hand-made features</td>
+<td>Haar cascades (2001), HOG</td>
+<td>Slide a window; check for patterns like “eyes darker than
+cheeks”</td>
+<td>Fast, but brittle</td>
+</tr>
+<tr class="even">
+<td>Two-stage CNN</td>
+<td>Faster R-CNN (2015)</td>
+<td>First propose regions, then classify each</td>
+<td>Accurate, slower</td>
+</tr>
+<tr class="odd">
+<td>One-stage CNN</td>
+<td>YOLO, SSD</td>
+<td>One pass over the image predicts all boxes at once</td>
+<td>Real-time</td>
+</tr>
+</tbody>
+</table>
+<p>YOLO (“you only look once”) splits the image into a grid. Each grid
+cell predicts boxes and class scores for objects whose centre falls
+inside it, all in a single forward pass. NMS then cleans up duplicates.
+Modern versions are distributed by Ultralytics and come in sizes n
+(nano), s, m, l and x: nano runs in real time on a laptop CPU; x is the
+most accurate.</p>
+<pre class="python"><code>from ultralytics import YOLO
+
+model = YOLO(&quot;yolo11n.pt&quot;)                  # downloads a small COCO-trained model (80 classes)
+results = model(&quot;street.jpg&quot;, conf=0.4)
+r = results[0]
+for box, cls, conf in zip(r.boxes.xyxy, r.boxes.cls, r.boxes.conf):
+    print(model.names[int(cls)], round(float(conf), 2), box.tolist())
+cv2.imwrite(&quot;detected.jpg&quot;, r.plot())       # image with boxes drawn</code></pre>
+<p>Detection is measured with mAP (mean average precision): for each
+class, how precision and recall trade off as you vary the confidence
+threshold, averaged over classes. “mAP@0.5” counts a box as correct when
+IoU is at least 0.5.</p>
+<h3 id="image-segmentation">Image segmentation</h3>
+<p>Segmentation labels pixels, not boxes. It matters when the exact
+shape counts: measuring a tumour on a scan, finding the road surface for
+a self-driving car, removing a photo’s background.</p>
+<figure>
+<svg viewBox="0 0 740 200" role="img" aria-label="Segmentation methods" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="10" y="20" width="170" height="160" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="95" y="48" font-weight="700" font-size="15">Classic</text>
+<text x="95" y="75" font-size="13">threshold,
+watershed,</text><text x="95" y="93" font-size="13">GrabCut, colour
+range</text><text x="95" y="130" font-size="13" fill="#475569">no
+training;</text><text x="95" y="148" font-size="13" fill="#475569">simple
+scenes only</text>
+<rect x="195" y="20" width="170" height="160" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="280" y="48" font-weight="700" font-size="15">Semantic</text>
+<text x="280" y="75" font-size="13">U-Net,
+DeepLab</text><text x="280" y="93" font-size="13">class per
+pixel</text><text x="280" y="130" font-size="13" fill="#475569">road,
+sky, car;</text><text x="280" y="148" font-size="13" fill="#475569">all
+cars one colour</text>
+<rect x="380" y="20" width="170" height="160" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="465" y="48" font-weight="700" font-size="15">Instance</text>
+<text x="465" y="75" font-size="13">Mask
+R-CNN,</text><text x="465" y="93" font-size="13">YOLO-seg</text><text x="465" y="130" font-size="13" fill="#475569">car
+1, car 2, car
+3</text><text x="465" y="148" font-size="13" fill="#475569">each its own
+mask</text>
+<rect x="565" y="20" width="170" height="160" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="650" y="48" font-weight="700" font-size="15">Promptable</text>
+<text x="650" y="75" font-size="13">SAM
+(Segment</text><text x="650" y="93" font-size="13">Anything)</text><text x="650" y="130" font-size="13" fill="#475569">click
+a point or
+box,</text><text x="650" y="148" font-size="13" fill="#475569">get that
+object’s mask</text> </g>
+</svg>
+<figcaption>
+Pick the simplest method your scene allows. SAM is a foundation model:
+it segments objects it was never specifically trained on.
+</figcaption>
+</figure>
+<p>U-Net, the classic semantic segmentation network, is shaped like a U:
+the left side shrinks the image to learn what is there, the right side
+grows it back to full size to say exactly where, and skip connections
+copy fine detail across. It was designed for medical images and is still
+a standard.</p>
+<pre class="python"><code>seg = YOLO(&quot;yolo11n-seg.pt&quot;)
+r = seg(&quot;street.jpg&quot;)[0]
+print(r.masks.data.shape)          # (objects, H, W): one mask per detected object
+cv2.imwrite(&quot;segmented.jpg&quot;, r.plot())</code></pre>
+<h3 id="object-tracking">Object tracking</h3>
+<p>Detection works on one frame. Tracking links detections across
+frames, so each object keeps the same ID as it moves. That lets you
+count people crossing a line, measure speed, or follow a player.</p>
+<figure>
+<svg viewBox="0 0 740 220" role="img" aria-label="Tracking by detection" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="v2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="14" font-weight="700" text-anchor="middle"><text x="110" y="22">frame
+1</text><text x="370" y="22">frame 2</text><text x="630" y="22">frame
+3</text></g>
+<g fill="#f8fafc" stroke="#94a3b8"><rect x="20" y="35" width="180" height="120" rx="6"/><rect x="280" y="35" width="180" height="120" rx="6"/><rect x="540" y="35" width="180" height="120" rx="6"/></g>
+<g fill="none" stroke-width="2.5"><rect x="40" y="70" width="34" height="60" stroke="#2563eb"/><rect x="140" y="65" width="34" height="60" stroke="#db2777"/>
+<rect x="320" y="70" width="34" height="60" stroke="#2563eb"/><rect x="390" y="65" width="34" height="60" stroke="#db2777"/>
+<rect x="600" y="70" width="34" height="60" stroke="#2563eb"/><rect x="640" y="65" width="34" height="60" stroke="#db2777"/></g>
+<g font-size="12" font-weight="700"><text x="40" y="63" fill="#2563eb">ID
+1</text><text x="140" y="58" fill="#db2777">ID
+2</text><text x="320" y="63" fill="#2563eb">ID
+1</text><text x="390" y="58" fill="#db2777">ID
+2</text><text x="600" y="63" fill="#2563eb">ID
+1</text><text x="650" y="58" fill="#db2777">ID 2</text></g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#v2)"><path d="M205 95H275"/><path d="M465 95H535"/></g>
+<g font-size="13" text-anchor="middle" fill="#475569"><text x="240" y="85">match</text><text x="500" y="85">match</text></g>
+<g font-size="13" fill="#475569"><text x="20" y="180">1. Detect objects
+in each frame (YOLO). 2. Predict where each tracked object should be now
+(Kalman filter).</text> <text x="20" y="200">3. Match predictions to new
+detections by IoU and appearance. 4. Unmatched detections get new
+IDs.</text></g>
+</svg>
+<figcaption>
+Tracking by detection, used by ByteTrack and BoT-SORT. The hard case is
+when two people cross paths and the tracker must not swap their IDs.
+</figcaption>
+</figure>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Your image looks blue-tinted when shown with matplotlib. Why?
+</summary>
+OpenCV loads images in BGR order and matplotlib expects RGB, so red and
+blue are swapped. Use <code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code>
+before <code>plt.imshow</code>.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>You need to find yellow tennis balls under changing sunlight. RGB or
+HSV?
+</summary>
+HSV. Hue stays roughly the same when brightness changes, so one hue
+range catches the balls in sun and shade.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Predicted box (0,0,10,10), true box (0,0,10,20). What is the IoU,
+and would it pass at 0.5?
+</summary>
+Overlap 100, union 100 + 200 − 100 = 200, IoU = 0.5. It just passes at a
+0.5 threshold.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>A factory wants to count bolts on a plain white conveyor belt. Would
+you train YOLO?
+</summary>
+Probably not at first. Fixed camera, plain background and controlled
+light suit thresholding plus contours, which needs no labelled data and
+runs on cheap hardware. Move to a model only if the classic method
+fails.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Which task would you use to measure the area of oil spills in
+satellite images?
+</summary>
+Semantic segmentation: you need every oil pixel, and you do not need to
+separate individual spills. Count the oil pixels and multiply by the
+area each pixel covers.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What shape is a 640×480 colour image in NumPy?
+</summary>
+(480, 640, 3): height first, then width, then channels.
+</details>
+<details>
+<summary>
+What does a kernel do?
+</summary>
+Slides over the image, multiplies and sums at each position. Different
+numbers give blur, sharpen or edge detection.
+</details>
+<details>
+<summary>
+What does NMS remove?
+</summary>
+Duplicate boxes for the same object, keeping the most confident one.
+</details>
+<details>
+<summary>
+Semantic vs instance segmentation?
+</summary>
+Semantic gives every pixel a class; instance also separates different
+objects of the same class.
+</details>
+<details>
+<summary>
+Why does transfer learning work for images?
+</summary>
+Early CNN layers learn general features (edges, textures) that are
+useful for any image, so only the last layers need retraining.
+</details>
+<h2 id="project-1-object-tracking">Project 1: Object tracking</h2>
+<div class="project">
+<p><strong>Goal.</strong> Track people (or vehicles) in a video, give
+each one a stable ID, draw their paths, and count how many cross a line.
+This is the core of footfall counters, traffic analytics and sports
+analysis.</p>
+<p><strong>Skills used.</strong> YOLO detection, ByteTrack tracking,
+OpenCV drawing, video input and output.</p>
+</div>
+<pre class="python"><code># track.py   python track.py traffic.mp4
+import sys, cv2
+from collections import defaultdict
+from ultralytics import YOLO
+
+model = YOLO(&quot;yolo11n.pt&quot;)
+cap = cv2.VideoCapture(sys.argv[1] if len(sys.argv) &gt; 1 else 0)   # 0 = webcam
+w, h = int(cap.get(3)), int(cap.get(4))
+fps = cap.get(cv2.CAP_PROP_FPS) or 25
+out = cv2.VideoWriter(&quot;tracked.mp4&quot;, cv2.VideoWriter_fourcc(*&quot;mp4v&quot;), fps, (w, h))
+
+LINE_Y = h // 2
+paths = defaultdict(list)
+counted = set()
+
+while True:
+    ok, frame = cap.read()
+    if not ok:
+        break
+    r = model.track(frame, persist=True, classes=[0, 2], tracker=&quot;bytetrack.yaml&quot;, verbose=False)[0]
+    if r.boxes.id is not None:
+        for (x1, y1, x2, y2), tid in zip(r.boxes.xyxy.int().tolist(), r.boxes.id.int().tolist()):
+            cx, cy = (x1 + x2) // 2, (y1 + y2) // 2
+            paths[tid].append((cx, cy))
+            if len(paths[tid]) &gt; 1 and paths[tid][-2][1] &lt; LINE_Y &lt;= cy:
+                counted.add(tid)                       # crossed downwards
+            cv2.rectangle(frame, (x1, y1), (x2, y2), (0, 200, 0), 2)
+            cv2.putText(frame, f&quot;ID {tid}&quot;, (x1, y1 - 6), cv2.FONT_HERSHEY_SIMPLEX, 0.6, (0, 200, 0), 2)
+            for p, q in zip(paths[tid], paths[tid][1:]):
+                cv2.line(frame, p, q, (255, 140, 0), 2)
+    cv2.line(frame, (0, LINE_Y), (w, LINE_Y), (0, 0, 255), 2)
+    cv2.putText(frame, f&quot;Count: {len(counted)}&quot;, (20, 40), cv2.FONT_HERSHEY_SIMPLEX, 1.2, (0, 0, 255), 3)
+    out.write(frame)
+
+cap.release(); out.release()
+print(&quot;Crossed the line:&quot;, len(counted))</code></pre>
+<p><code>persist=True</code> tells the tracker to remember objects
+between calls. <code>classes=[0, 2]</code> keeps only COCO class 0
+(person) and 2 (car). Extensions: count both directions, estimate speed
+from pixel distance per frame, or compare ByteTrack with
+<code>botsort.yaml</code> on a crowded clip and note ID switches.</p>
+<h2 id="project-2-image-classification">Project 2: Image
+classification</h2>
+<div class="project">
+<p><strong>Goal.</strong> Train a classifier for your own categories
+(for example five Indian dishes, types of waste for recycling, or
+healthy vs diseased leaves) with transfer learning, and report accuracy
+and a confusion matrix.</p>
+<p><strong>Skills used.</strong> Dataset folders, data augmentation,
+transfer learning with a pre-trained CNN, evaluation.</p>
+</div>
+<p>Put images in one folder per class:
+<code>data/train/biryani/*.jpg</code>,
+<code>data/train/dosa/*.jpg</code>, and the same under
+<code>data/val/</code>. Aim for 100+ images per class.</p>
+<pre class="python"><code>import tensorflow as tf
+from tensorflow.keras import layers
+
+size = (224, 224)
+train = tf.keras.utils.image_dataset_from_directory(&quot;data/train&quot;, image_size=size, batch_size=32)
+val = tf.keras.utils.image_dataset_from_directory(&quot;data/val&quot;, image_size=size, batch_size=32, shuffle=False)
+classes = train.class_names
+
+augment = tf.keras.Sequential([layers.RandomFlip(&quot;horizontal&quot;), layers.RandomRotation(0.1), layers.RandomZoom(0.1)])
+base = tf.keras.applications.MobileNetV2(input_shape=size + (3,), include_top=False, weights=&quot;imagenet&quot;)
+base.trainable = False                                   # freeze the pre-trained layers
+
+inputs = tf.keras.Input(shape=size + (3,))
+x = augment(inputs)
+x = tf.keras.applications.mobilenet_v2.preprocess_input(x)
+x = base(x, training=False)
+x = layers.GlobalAveragePooling2D()(x)
+x = layers.Dropout(0.2)(x)
+outputs = layers.Dense(len(classes), activation=&quot;softmax&quot;)(x)
+model = tf.keras.Model(inputs, outputs)
+
+model.compile(&quot;adam&quot;, &quot;sparse_categorical_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
+model.fit(train, validation_data=val, epochs=8)</code></pre>
+<p>Then fine-tune: unfreeze the top part of the base and train a few
+more epochs with a learning rate ten times smaller, so the pre-trained
+features adjust gently.</p>
+<pre class="python"><code>base.trainable = True
+for layer in base.layers[:-30]:
+    layer.trainable = False
+model.compile(tf.keras.optimizers.Adam(1e-5), &quot;sparse_categorical_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
+model.fit(train, validation_data=val, epochs=5)
+
+import numpy as np
+from sklearn.metrics import classification_report, confusion_matrix
+y_true = np.concatenate([y.numpy() for _, y in val])
+y_pred = model.predict(val).argmax(1)
+print(classification_report(y_true, y_pred, target_names=classes))
+print(confusion_matrix(y_true, y_pred))</code></pre>
+<p>Look at the confusion matrix: which classes get mixed up, and do
+those pictures actually look alike? That tells you where to collect more
+data.</p>
+<h2 id="project-3-image-to-text">Project 3: Image to text</h2>
+<div class="project">
+<p><strong>Goal.</strong> Turn images into text in two ways: read
+printed text from photos of signs, bills or notes (OCR), and describe
+what is in a photo in a sentence (captioning), for accessibility and
+search.</p>
+<p><strong>Skills used.</strong> OpenCV pre-processing, EasyOCR, regex
+for extracting fields, a vision model for captions.</p>
+</div>
+<figure>
+<svg viewBox="0 0 740 170" role="img" aria-label="OCR pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="v3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="5" y="35" width="125" height="70" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="67" y="65" font-weight="700" font-size="15">Photo</text><text x="67" y="86" font-size="13">bill,
+sign, note</text>
+<rect x="152" y="35" width="135" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="219" y="65" font-weight="700" font-size="15">Clean</text><text x="219" y="86" font-size="13">grey,
+threshold</text>
+<rect x="309" y="35" width="135" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="376" y="65" font-weight="700" font-size="15">Detect
+text</text><text x="376" y="86" font-size="13">find word boxes</text>
+<rect x="466" y="35" width="125" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="528" y="65" font-weight="700" font-size="15">Recognise</text><text x="528" y="86" font-size="13">box
+→ characters</text>
+<rect x="613" y="35" width="122" height="70" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="674" y="65" font-weight="700" font-size="15">Extract</text><text x="674" y="86" font-size="13">regex:
+total, date</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#v3)"><path d="M130 70H148"/><path d="M287 70H305"/><path d="M444 70H462"/><path d="M591 70H609"/></g>
+<text x="370" y="140" font-size="13" fill="#475569" text-anchor="middle">EasyOCR
+does the middle two steps with deep models; you do the cleaning before
+and the extraction after.</text>
+</svg>
+<figcaption>
+OCR reads the characters in an image. Captioning, the second half of the
+project, describes the scene instead.
+</figcaption>
+</figure>
+<h3 id="part-a.-ocr">Part A. OCR</h3>
+<pre class="python"><code>import re, cv2, easyocr
+
+reader = easyocr.Reader([&quot;en&quot;, &quot;hi&quot;])                    # English + Hindi
+
+def read_text(path):
+    img = cv2.imread(path)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    gray = cv2.resize(gray, None, fx=1.5, fy=1.5)          # small text reads better larger
+    results = reader.readtext(gray)                        # [(box, text, confidence), ...]
+    lines = [text for _, text, conf in results if conf &gt; 0.4]
+    return &quot;\n&quot;.join(lines)
+
+text = read_text(&quot;bill.jpg&quot;)
+total = re.search(r&quot;(?:total|amount)\D{0,10}(\d+[.,]?\d*)&quot;, text, re.I)
+date = re.search(r&quot;\d{2}[/-]\d{2}[/-]\d{2,4}&quot;, text)
+print(text)
+print(&quot;Total:&quot;, total.group(1) if total else None, &quot;| Date:&quot;, date.group() if date else None)</code></pre>
+<h3 id="part-b.-captioning-with-a-vision-model">Part B. Captioning with
+a vision model</h3>
+<p>OCR reads letters but cannot describe a scene. A vision-language
+model can do both. This uses the Claude API (Module 3 covers keys and
+setup).</p>
+<pre class="python"><code>import base64, anthropic
+client = anthropic.Anthropic()
+
+def describe(path, ask=&quot;Describe this image in one sentence for a visually impaired user. &quot;
+                        &quot;Then list any text you can read in it.&quot;):
+    data = base64.standard_b64encode(open(path, &quot;rb&quot;).read()).decode()
+    resp = client.messages.create(
+        model=&quot;claude-opus-5-5&quot;, max_tokens=300,
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+            {&quot;type&quot;: &quot;image&quot;, &quot;source&quot;: {&quot;type&quot;: &quot;base64&quot;, &quot;media_type&quot;: &quot;image/jpeg&quot;, &quot;data&quot;: data}},
+            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: ask}]}])
+    return &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;)
+
+print(describe(&quot;street.jpg&quot;))</code></pre>
+<p>Compare the two on ten images: where does EasyOCR win (speed, cost,
+works offline), and where does the vision model win (handwriting,
+layout, understanding)? Write the comparison in your project README.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Code</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Load / colour</td>
+<td><code>cv2.imread</code>,
+<code>cv2.cvtColor(img, cv2.COLOR_BGR2RGB)</code></td>
+<td>OpenCV is BGR</td>
+</tr>
+<tr class="even">
+<td>Pick a colour</td>
+<td><code>cv2.inRange(hsv, lo, hi)</code></td>
+<td>Use HSV</td>
+</tr>
+<tr class="odd">
+<td>Blur / edges</td>
+<td><code>GaussianBlur</code>, <code>Canny(img, 50, 150)</code></td>
+<td>Blur before Canny</td>
+</tr>
+<tr class="even">
+<td>Black and white</td>
+<td><code>cv2.threshold(..., THRESH_OTSU)</code></td>
+<td>Adaptive for uneven light</td>
+</tr>
+<tr class="odd">
+<td>Count blobs</td>
+<td><code>cv2.findContours</code> + <code>contourArea</code></td>
+<td>Classic, no training</td>
+</tr>
+<tr class="even">
+<td>Classify</td>
+<td>Pre-trained CNN + new last layer</td>
+<td>Transfer learning</td>
+</tr>
+<tr class="odd">
+<td>Scene type</td>
+<td>Places365 model or CLIP</td>
+<td>Whole-image label</td>
+</tr>
+<tr class="even">
+<td>Detect</td>
+<td><code>YOLO("yolo11n.pt")(img)</code></td>
+<td>IoU, NMS, mAP</td>
+</tr>
+<tr class="odd">
+<td>Segment</td>
+<td><code>yolo11n-seg.pt</code>, U-Net, SAM</td>
+<td>Pixel masks</td>
+</tr>
+<tr class="even">
+<td>Track</td>
+<td><code>model.track(frame, persist=True)</code></td>
+<td>IDs across frames</td>
+</tr>
+<tr class="odd">
+<td>Read text</td>
+<td><code>easyocr.Reader([...]).readtext</code></td>
+<td>Clean the image first</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 14 leaves models aside for a moment and uses AI to
+automate everyday work: email, meetings, documents and posts.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-12-nlp.html"><small>← Previous</small>Module 12 · NLP</a>
+<a href="module-14-ai-workflow-automation.html"><small>Next →</small>Module 14 · AI workflow automation</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

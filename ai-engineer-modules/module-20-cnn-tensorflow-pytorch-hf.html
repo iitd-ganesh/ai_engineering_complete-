@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 20 · CNNs, TensorFlow, PyTorch, Hugging Face</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 20 of the AI Engineer course: CNN convolution, pooling and fully
+connected layers with output-size and parameter calculations,
+applications in image processing, TensorFlow and Keras (tensors,
+GradientTape, building networks), PyTorch (tensors, autograd, nn.Module,
+the training loop), a side-by-side comparison, and Hugging Face (the
+Hub, the transformers library, pipelines, tokenizers, BERT and GPT),
+with two projects: a Telegram chatbot with LLM integration and a
+text-to-speech converter.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 20 · Frameworks</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-cnns-convolutional-neural-networks"
+id="toc-part-1.-cnns-convolutional-neural-networks">Part 1. CNNs:
+convolutional neural networks</a>
+<ul>
+<li><a href="#why-a-normal-network-fails-on-images"
+id="toc-why-a-normal-network-fails-on-images">Why a normal network fails
+on images</a></li>
+<li><a href="#the-convolution-layer" id="toc-the-convolution-layer">The
+convolution layer</a></li>
+<li><a href="#the-pooling-layer" id="toc-the-pooling-layer">The pooling
+layer</a></li>
+<li><a href="#the-fully-connected-layer"
+id="toc-the-fully-connected-layer">The fully connected layer</a></li>
+<li><a href="#what-each-layer-learns"
+id="toc-what-each-layer-learns">What each layer learns</a></li>
+<li><a href="#applications-in-image-processing"
+id="toc-applications-in-image-processing">Applications in image
+processing</a></li>
+</ul></li>
+<li><a href="#part-2.-tensorflow" id="toc-part-2.-tensorflow">Part 2.
+TensorFlow</a>
+<ul>
+<li><a href="#introduction-and-features"
+id="toc-introduction-and-features">Introduction and features</a></li>
+<li><a href="#tensors-basics" id="toc-tensors-basics">Tensors
+basics</a></li>
+<li><a href="#building-neural-networks-in-tensorflow"
+id="toc-building-neural-networks-in-tensorflow">Building neural networks
+in TensorFlow</a></li>
+<li><a href="#applications-in-ai-and-ml"
+id="toc-applications-in-ai-and-ml">Applications in AI and ML</a></li>
+</ul></li>
+<li><a href="#part-3.-pytorch" id="toc-part-3.-pytorch">Part 3.
+PyTorch</a>
+<ul>
+<li><a href="#introduction-and-features-1"
+id="toc-introduction-and-features-1">Introduction and features</a></li>
+<li><a href="#tensors-in-pytorch" id="toc-tensors-in-pytorch">Tensors in
+PyTorch</a></li>
+<li><a href="#autograd-functionality"
+id="toc-autograd-functionality">Autograd functionality</a></li>
+<li><a href="#model-training-with-pytorch"
+id="toc-model-training-with-pytorch">Model training with
+PyTorch</a></li>
+<li><a href="#tensorflow-vs-pytorch"
+id="toc-tensorflow-vs-pytorch">TensorFlow vs PyTorch</a></li>
+</ul></li>
+<li><a href="#part-4.-hugging-face" id="toc-part-4.-hugging-face">Part
+4. Hugging Face</a>
+<ul>
+<li><a href="#introduction" id="toc-introduction">Introduction</a></li>
+<li><a href="#the-transformers-library-and-pipelines"
+id="toc-the-transformers-library-and-pipelines">The transformers library
+and pipelines</a></li>
+<li><a href="#pre-trained-models-bert-gpt-and-friends"
+id="toc-pre-trained-models-bert-gpt-and-friends">Pre-trained models:
+BERT, GPT and friends</a></li>
+<li><a href="#applications-in-nlp"
+id="toc-applications-in-nlp">Applications in NLP</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-1-telegram-chatbot-with-llm-integration"
+id="toc-project-1-telegram-chatbot-with-llm-integration">Project 1:
+Telegram chatbot with LLM integration</a>
+<ul>
+<li><a href="#step-1.-create-the-bot"
+id="toc-step-1.-create-the-bot">Step 1. Create the bot</a></li>
+<li><a href="#step-2.-the-bot" id="toc-step-2.-the-bot">Step 2. The
+bot</a></li>
+<li><a href="#step-3.-add-a-voice-reply"
+id="toc-step-3.-add-a-voice-reply">Step 3. Add a voice reply</a></li>
+</ul></li>
+<li><a href="#project-2-text-to-speech-converter"
+id="toc-project-2-text-to-speech-converter">Project 2: Text-to-speech
+converter</a>
+<ul>
+<li><a href="#how-text-to-speech-works"
+id="toc-how-text-to-speech-works">How text-to-speech works</a></li>
+<li><a href="#step-1.-three-approaches"
+id="toc-step-1.-three-approaches">Step 1. Three approaches</a></li>
+<li><a href="#step-2.-normalise-the-text-first"
+id="toc-step-2.-normalise-the-text-first">Step 2. Normalise the text
+first</a></li>
+<li><a href="#step-3.-app-and-listening-test"
+id="toc-step-3.-app-and-listening-test">Step 3. App and listening
+test</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 20: CNNs, TensorFlow, PyTorch and Hugging
+Face</h1>
+<p class="subtitle">How convolutional networks see, how the two big deep
+learning frameworks work, and how Hugging Face lets you use thousands of
+pre-trained models in a few lines. Then build a Telegram AI bot that can
+talk back.</p>
+<div class="meta"><span>Level 4 · Advanced Gen AI
+ecosystem</span><span>Study time: about 3 weeks</span><span>Projects:
+Telegram chatbot with LLM, Text-to-speech converter</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>This module covers four tools that most AI engineering jobs expect
+you to know. CNNs are the classic architecture for images (Module 13
+used them; here you learn how they work inside). TensorFlow and PyTorch
+are the two frameworks that do the forward pass, backpropagation and
+updates from Module 19 for you, on GPUs. Hugging Face is where the
+pre-trained models live.</p>
+<p>You do not need to master both frameworks. Learn one well (PyTorch is
+the more common choice in research and in new projects; TensorFlow/Keras
+is common in production and on mobile) and be able to read the other.
+The two projects at the end connect everything to real users.</p>
+<h2 id="part-1.-cnns-convolutional-neural-networks">Part 1. CNNs:
+convolutional neural networks</h2>
+<h3 id="why-a-normal-network-fails-on-images">Why a normal network fails
+on images</h3>
+<p>A 224×224 colour image has 150,528 numbers. A dense layer with 1,000
+neurons connected to all of them needs 150 million weights, for one
+layer. Worse, a dense layer treats each pixel position separately, so a
+cat in the top-left corner and a cat in the bottom-right corner look
+like completely different inputs.</p>
+<p>CNNs fix both problems with two ideas: local connections (each neuron
+looks at a small patch) and weight sharing (the same small filter slides
+over the whole image). A 3×3 filter has 9 weights per input channel and
+finds its pattern wherever it appears.</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="CNN architecture" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<rect x="15" y="50" width="100" height="100" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="65" y="105" font-size="13" text-anchor="middle">image</text>
+<g fill="#dbeafe" stroke="#2563eb"><rect x="150" y="55" width="90" height="90"/><rect x="156" y="61" width="90" height="90"/><rect x="162" y="67" width="90" height="90"/></g>
+<g fill="#e0e7ff" stroke="#6366f1"><rect x="280" y="75" width="50" height="50"/><rect x="285" y="80" width="50" height="50"/><rect x="290" y="85" width="50" height="50"/></g>
+<g fill="#dbeafe" stroke="#2563eb"><rect x="370" y="80" width="40" height="40"/><rect x="374" y="84" width="40" height="40"/><rect x="378" y="88" width="40" height="40"/><rect x="382" y="92" width="40" height="40"/><rect x="386" y="96" width="40" height="40"/></g>
+<g fill="#e0e7ff" stroke="#6366f1"><rect x="455" y="95" width="22" height="22"/><rect x="459" y="99" width="22" height="22"/><rect x="463" y="103" width="22" height="22"/><rect x="467" y="107" width="22" height="22"/><rect x="471" y="111" width="22" height="22"/></g>
+<rect x="525" y="40" width="16" height="140" rx="3" fill="#fef3c7" stroke="#d97706"/>
+<g fill="#dcfce7" stroke="#16a34a"><circle cx="590" cy="70" r="9"/><circle cx="590" cy="100" r="9"/><circle cx="590" cy="130" r="9"/><circle cx="590" cy="160" r="9"/></g>
+<g fill="#fce7f3" stroke="#db2777"><rect x="640" y="60" width="80" height="24" rx="4"/><rect x="640" y="92" width="80" height="24" rx="4"/><rect x="640" y="124" width="80" height="24" rx="4"/></g>
+<g font-size="12" text-anchor="middle"><text x="680" y="77">cat
+0.91</text><text x="680" y="109">dog
+0.07</text><text x="680" y="141">car 0.02</text></g>
+<g stroke="#475569" stroke-width="1.6" marker-end="url(#c1)"><path d="M115 100H146"/><path d="M252 110H276"/><path d="M340 110H366"/><path d="M426 115H451"/><path d="M493 115H521"/><path d="M541 110H576"/><path d="M599 110H636"/></g>
+<g font-size="12" text-anchor="middle" fill="#334155"><text x="200" y="185">conv
++ ReLU</text><text x="200" y="200">detect
+edges</text><text x="310" y="160">pool</text><text x="310" y="175">shrink</text><text x="405" y="160">conv
++ ReLU</text><text x="405" y="175">shapes,
+parts</text><text x="475" y="152">pool</text><text x="533" y="200">flatten</text><text x="590" y="190">dense</text><text x="680" y="175">softmax</text></g>
+<text x="270" y="232" font-size="13" fill="#2563eb" text-anchor="middle">feature
+extractor: learns what to look for</text>
+<text x="620" y="232" font-size="13" fill="#db2777" text-anchor="middle">classifier:
+decides</text>
+</svg>
+<figcaption>
+The standard CNN shape: the image gets smaller in width and height but
+deeper in channels (more feature maps) as it moves right.
+</figcaption>
+</figure>
+<h3 id="the-convolution-layer">The convolution layer</h3>
+<p>Module 13 showed one hand-made kernel (Sobel) finding edges. A
+convolution layer has many kernels, often 32 to 512, and learns their
+numbers by backpropagation. Each kernel produces one feature map, a grid
+showing where its pattern appears.</p>
+<p>Four settings control a conv layer:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Meaning</th>
+<th>Typical</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Filters</td>
+<td>How many kernels, so how many feature maps out</td>
+<td>32, 64, 128</td>
+</tr>
+<tr class="even">
+<td>Kernel size</td>
+<td>Size of each kernel</td>
+<td>3×3</td>
+</tr>
+<tr class="odd">
+<td>Stride</td>
+<td>How many pixels the kernel moves each step</td>
+<td>1 (2 to shrink)</td>
+</tr>
+<tr class="even">
+<td>Padding</td>
+<td>Zeros added around the border</td>
+<td>“same” keeps the size</td>
+</tr>
+</tbody>
+</table>
+<p>The output size formula is worth memorising, since shape errors are
+the most common CNN bug:</p>
+<pre class="text"><code>output size = (input − kernel + 2 × padding) / stride + 1
+
+32×32 input, 3×3 kernel, padding 1, stride 1  →  (32 − 3 + 2) / 1 + 1 = 32
+32×32 input, 3×3 kernel, padding 0, stride 2  →  (32 − 3 + 0) / 2 + 1 = 15  (round down)</code></pre>
+<p>Parameter count of a conv layer = (kernel height × kernel width ×
+input channels + 1) × filters. A 3×3 conv from an RGB image to 32
+filters has (3 × 3 × 3 + 1) × 32 = 896 weights, compared with millions
+for a dense layer.</p>
+<h3 id="the-pooling-layer">The pooling layer</h3>
+<p>Pooling shrinks each feature map, usually by half, keeping the
+strongest signal in each small region. It reduces computation and makes
+the network less sensitive to exactly where a feature is.</p>
+<figure>
+<svg viewBox="0 0 740 200" role="img" aria-label="Max pooling example" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-family="ui-monospace,monospace" font-size="15" text-anchor="middle">
+<rect x="40" y="20" width="80" height="80" fill="#dbeafe"/><rect x="120" y="20" width="80" height="80" fill="#dcfce7"/><rect x="40" y="100" width="80" height="80" fill="#fef3c7"/><rect x="120" y="100" width="80" height="80" fill="#fce7f3"/>
+<g stroke="#fff" stroke-width="2"><path d="M80 20V180M160 20V180M40 60H200M40 140H200"/></g>
+<text x="60" y="46">1</text><text x="100" y="46" font-weight="700">5</text><text x="140" y="46">2</text><text x="180" y="46">0</text>
+<text x="60" y="86">3</text><text x="100" y="86">2</text><text x="140" y="86" font-weight="700">4</text><text x="180" y="86">1</text>
+<text x="60" y="126" font-weight="700">7</text><text x="100" y="126">0</text><text x="140" y="126">1</text><text x="180" y="126">2</text>
+<text x="60" y="166">1</text><text x="100" y="166">6</text><text x="140" y="166" font-weight="700">3</text><text x="180" y="166">0</text>
+<rect x="330" y="50" width="60" height="60" fill="#dbeafe"/><rect x="390" y="50" width="60" height="60" fill="#dcfce7"/><rect x="330" y="110" width="60" height="60" fill="#fef3c7"/><rect x="390" y="110" width="60" height="60" fill="#fce7f3"/>
+<text x="360" y="86" font-weight="700">5</text><text x="420" y="86" font-weight="700">4</text><text x="360" y="146" font-weight="700">7</text><text x="420" y="146" font-weight="700">3</text>
+</g>
+<path d="M215 100H315" stroke="#475569" stroke-width="2" marker-end="url(#c2)"/><text x="265" y="90" font-size="13" text-anchor="middle">2×2
+max pool</text> <g font-size="14"><text x="490" y="70">4×4 →
+2×2</text><text x="490" y="100">keep the biggest
+value</text><text x="490" y="122">in each 2×2
+block</text><text x="490" y="155" fill="#475569" font-size="13">no
+weights to learn</text></g>
+</svg>
+<figcaption>
+Max pooling keeps “was this feature present here?” and drops the exact
+position. Average pooling takes the mean instead.
+</figcaption>
+</figure>
+<h3 id="the-fully-connected-layer">The fully connected layer</h3>
+<p>After several conv and pool stages, the feature maps are small but
+rich: each number means something like “there is a whiskered face in
+this region”. They are flattened into one long vector, and one or two
+dense (fully connected) layers combine them into the final decision,
+with softmax at the end. Modern networks often use global average
+pooling instead of flattening, which takes the mean of each feature map
+and needs far fewer weights.</p>
+<h3 id="what-each-layer-learns">What each layer learns</h3>
+<figure>
+<svg viewBox="0 0 740 160" role="img" aria-label="Feature hierarchy" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="20" width="160" height="90" rx="12" fill="#f1f5f9" stroke="#475569"/><path d="M40 50L70 80M80 45V85M100 65H140M115 45L145 85" stroke="#334155" stroke-width="3"/>
+<rect x="195" y="20" width="160" height="90" rx="12" fill="#dbeafe" stroke="#2563eb"/><g fill="none" stroke="#2563eb" stroke-width="2"><circle cx="235" cy="65" r="15"/><path d="M270 50q10 15 20 0t20 0"/><path d="M270 80q10 15 20 0t20 0"/><rect x="320" y="50" width="25" height="30"/></g>
+<rect x="380" y="20" width="160" height="90" rx="12" fill="#dcfce7" stroke="#16a34a"/><g fill="none" stroke="#16a34a" stroke-width="2.5"><circle cx="425" cy="65" r="8"/><circle cx="450" cy="65" r="8"/><path d="M490 50l10 15l10-15"/><path d="M480 85h40"/></g>
+<rect x="565" y="20" width="165" height="90" rx="12" fill="#fce7f3" stroke="#db2777"/><g fill="none" stroke="#db2777" stroke-width="2.5"><circle cx="647" cy="68" r="28"/><path d="M627 45l-6-18 14 10M667 45l6-18-14 10"/><circle cx="637" cy="62" r="3" fill="#db2777"/><circle cx="657" cy="62" r="3" fill="#db2777"/></g>
+</g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#c3)"><path d="M170 65H191"/><path d="M355 65H376"/><path d="M540 65H561"/></g>
+<g font-size="13" text-anchor="middle"><text x="90" y="135" font-weight="700">layer
+1: edges</text><text x="275" y="135" font-weight="700">layer 2:
+textures</text><text x="460" y="135" font-weight="700">layer 3:
+parts</text><text x="647" y="135" font-weight="700">deep: whole
+objects</text> <text x="370" y="155" fill="#475569">Nobody programs
+these; they emerge from training on labelled images.</text></g>
+</svg>
+<figcaption>
+Simple patterns combine into complex ones, layer by layer. This is why
+pre-trained early layers transfer to new tasks (Module 13).
+</figcaption>
+</figure>
+<h3 id="applications-in-image-processing">Applications in image
+processing</h3>
+<p>Classification (Module 13, Project 2), object detection (YOLO’s
+backbone is a CNN), segmentation (U-Net), face recognition, medical
+imaging (X-ray and retina screening), document and handwriting reading,
+quality inspection on factory lines, and style transfer and
+super-resolution, where a CNN learns to transform one image into
+another.</p>
+<h2 id="part-2.-tensorflow">Part 2. TensorFlow</h2>
+<h3 id="introduction-and-features">Introduction and features</h3>
+<p>TensorFlow is Google’s deep learning framework (open-sourced 2015).
+Since version 2 it is used mainly through Keras, its high-level API,
+which makes simple models very short to write.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Feature</th>
+<th>What it gives you</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Keras</td>
+<td><code>Sequential</code>, <code>fit</code>, <code>evaluate</code>,
+callbacks: a model in ten lines</td>
+</tr>
+<tr class="even">
+<td>Eager execution</td>
+<td>Runs line by line like normal Python; <code>tf.function</code>
+compiles for speed</td>
+</tr>
+<tr class="odd">
+<td>TF Lite / LiteRT</td>
+<td>Runs models on Android, iOS and microcontrollers</td>
+</tr>
+<tr class="even">
+<td>TF Serving</td>
+<td>Serves models over HTTP/gRPC in production</td>
+</tr>
+<tr class="odd">
+<td>TensorFlow.js</td>
+<td>Runs models in the browser</td>
+</tr>
+<tr class="even">
+<td>TensorBoard</td>
+<td>Charts of loss, accuracy and model graphs</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tensors-basics">Tensors basics</h3>
+<p>A tensor is an n-dimensional array, like a NumPy array, that can live
+on a GPU and track gradients.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Rank</th>
+<th>Name</th>
+<th>Example</th>
+<th>Shape</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>Scalar</td>
+<td>a temperature</td>
+<td>()</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>Vector</td>
+<td>one house’s features</td>
+<td>(8,)</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>Matrix</td>
+<td>a table of houses</td>
+<td>(1000, 8)</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>3-D tensor</td>
+<td>one colour image</td>
+<td>(224, 224, 3)</td>
+</tr>
+<tr class="odd">
+<td>4</td>
+<td>4-D tensor</td>
+<td>a batch of images</td>
+<td>(32, 224, 224, 3)</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>import tensorflow as tf
+
+a = tf.constant([[1., 2.], [3., 4.]])
+b = tf.ones((2, 2))
+print(a.shape, a.dtype)            # (2, 2) float32
+print(a @ b, tf.reduce_mean(a))    # matrix multiply, mean = 2.5
+print(tf.reshape(a, (4,)))
+
+w = tf.Variable(3.0)               # a trainable value
+with tf.GradientTape() as tape:    # records operations, like Module 19&#39;s tinygrad
+    loss = (w * 2.0 - 10.0) ** 2
+print(tape.gradient(loss, w))      # d/dw of (2w − 10)² = 4(2w − 10) = −16</code></pre>
+<h3 id="building-neural-networks-in-tensorflow">Building neural networks
+in TensorFlow</h3>
+<pre class="python"><code>from tensorflow.keras import layers
+
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.cifar10.load_data()
+x_train, x_test = x_train / 255.0, x_test / 255.0
+
+model = tf.keras.Sequential([
+    layers.Input(shape=(32, 32, 3)),
+    layers.Conv2D(32, 3, padding=&quot;same&quot;, activation=&quot;relu&quot;),
+    layers.MaxPooling2D(),
+    layers.Conv2D(64, 3, padding=&quot;same&quot;, activation=&quot;relu&quot;),
+    layers.MaxPooling2D(),
+    layers.GlobalAveragePooling2D(),
+    layers.Dense(64, activation=&quot;relu&quot;),
+    layers.Dense(10, activation=&quot;softmax&quot;),
+])
+model.summary()                      # check shapes and parameter counts
+model.compile(optimizer=&quot;adam&quot;, loss=&quot;sparse_categorical_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
+model.fit(x_train, y_train, epochs=10, batch_size=64, validation_split=0.1)
+model.evaluate(x_test, y_test)
+model.save(&quot;cifar_cnn.keras&quot;)</code></pre>
+<p><code>model.summary()</code> prints each layer’s output shape and
+parameter count. Check the first conv layer: 896 parameters, as
+calculated in Part 1.</p>
+<h3 id="applications-in-ai-and-ml">Applications in AI and ML</h3>
+<p>TensorFlow is used widely in production at Google and in industry:
+on-device models in Android apps (TF Lite), recommendation systems
+(TensorFlow Recommenders), browser demos (TF.js), and large-scale
+training on TPUs.</p>
+<h2 id="part-3.-pytorch">Part 3. PyTorch</h2>
+<h3 id="introduction-and-features-1">Introduction and features</h3>
+<p>PyTorch is Meta’s framework (2016), now governed by the PyTorch
+Foundation. It feels like ordinary Python: you write the forward pass as
+normal code, and it builds the computation graph as the code runs
+(“define by run”). That makes debugging easy, since you can print any
+tensor or step through with a debugger. Most research papers and most
+open LLMs (Llama, Mistral) are written in PyTorch, and Hugging Face
+models are PyTorch-first.</p>
+<h3 id="tensors-in-pytorch">Tensors in PyTorch</h3>
+<pre class="python"><code>import torch
+
+a = torch.tensor([[1., 2.], [3., 4.]])
+print(a.shape, a.dtype, a.device)           # torch.Size([2, 2]) torch.float32 cpu
+print(a @ torch.ones(2, 2), a.mean())
+x = torch.randn(32, 3, 224, 224)            # PyTorch images: (batch, channels, height, width)
+device = &quot;cuda&quot; if torch.cuda.is_available() else &quot;cpu&quot;
+x = x.to(device)                            # move to GPU if there is one
+n = a.numpy(); back = torch.from_numpy(n)   # NumPy round trip</code></pre>
+<p>Note the different image layouts: TensorFlow uses channels last (N,
+H, W, C); PyTorch uses channels first (N, C, H, W). Mixing them up is a
+classic bug.</p>
+<h3 id="autograd-functionality">Autograd functionality</h3>
+<pre class="python"><code>w = torch.tensor(3.0, requires_grad=True)
+loss = (w * 2.0 - 10.0) ** 2
+loss.backward()                  # backprop: fills w.grad
+print(w.grad)                    # tensor(-16.)</code></pre>
+<p>This is exactly your <code>Value</code> class from Module 19, for
+tensors with millions of numbers, running on GPUs. Every operation on a
+tensor with <code>requires_grad=True</code> is recorded;
+<code>.backward()</code> walks the record in reverse.</p>
+<h3 id="model-training-with-pytorch">Model training with PyTorch</h3>
+<p>In PyTorch you write the training loop yourself. It is longer than
+Keras’s <code>fit</code>, but every step from Module 19 is visible and
+under your control.</p>
+<pre class="python"><code>import torch.nn as nn
+from torch.utils.data import DataLoader
+from torchvision import datasets, transforms
+
+tf_ = transforms.ToTensor()
+train_ds = datasets.CIFAR10(&quot;data&quot;, train=True, download=True, transform=tf_)
+test_ds = datasets.CIFAR10(&quot;data&quot;, train=False, download=True, transform=tf_)
+train_dl = DataLoader(train_ds, batch_size=64, shuffle=True)
+test_dl = DataLoader(test_ds, batch_size=256)
+
+class SmallCNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.features = nn.Sequential(
+            nn.Conv2d(3, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.Conv2d(32, 64, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+            nn.AdaptiveAvgPool2d(1), nn.Flatten())
+        self.head = nn.Sequential(nn.Linear(64, 64), nn.ReLU(), nn.Linear(64, 10))
+    def forward(self, x):
+        return self.head(self.features(x))        # softmax is inside the loss
+
+model = SmallCNN().to(device)
+opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+loss_fn = nn.CrossEntropyLoss()
+
+for epoch in range(10):
+    model.train()
+    for x, y in train_dl:
+        x, y = x.to(device), y.to(device)
+        loss = loss_fn(model(x), y)               # forward + loss
+        opt.zero_grad(); loss.backward(); opt.step()   # backward + update
+    model.eval()
+    correct = 0
+    with torch.no_grad():                         # no gradients needed for testing
+        for x, y in test_dl:
+            correct += (model(x.to(device)).argmax(1) == y.to(device)).sum().item()
+    print(epoch, f&quot;test accuracy {correct / len(test_ds):.3f}&quot;)
+
+torch.save(model.state_dict(), &quot;cifar_cnn.pt&quot;)</code></pre>
+<h3 id="tensorflow-vs-pytorch">TensorFlow vs PyTorch</h3>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="TensorFlow vs PyTorch" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="10" y="10" width="355" height="210" rx="14" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+<rect x="375" y="10" width="355" height="210" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<g font-size="17" font-weight="700" text-anchor="middle"><text x="187" y="40">TensorFlow
++ Keras</text><text x="552" y="40">PyTorch</text></g> <g font-size="13">
+<text x="30" y="72">• short code: model.fit() does the
+loop</text><text x="30" y="98">• strong deployment: mobile,
+browser,</text><text x="42" y="116">TF Serving,
+TPUs</text><text x="30" y="142">• images as (N, H, W,
+C)</text><text x="30" y="168">• Keras 3 can also run on PyTorch or
+JAX</text><text x="30" y="200" fill="#475569">Pick for: quick models,
+Android, browser</text> <text x="395" y="72">• Pythonic, easy to debug
+step by step</text><text x="395" y="98">• you write the training loop
+(or use</text><text x="407" y="116">Lightning / Hugging Face
+Trainer)</text><text x="395" y="142">• images as (N, C, H,
+W)</text><text x="395" y="168">• default for research, LLMs, Hugging
+Face</text><text x="395" y="200" fill="#475569">Pick for: research,
+LLMs, most new projects</text> </g>
+</svg>
+<figcaption>
+The concepts are identical: tensors, layers, autograd, optimisers. Once
+you know one, the other takes a week.
+</figcaption>
+</figure>
+<h2 id="part-4.-hugging-face">Part 4. Hugging Face</h2>
+<h3 id="introduction">Introduction</h3>
+<p>Hugging Face is the main public home of open AI models. Think of it
+as GitHub for models: over a million models, hundreds of thousands of
+datasets, and “Spaces” (small hosted demo apps), plus open-source
+libraries to use them.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Hugging Face ecosystem" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="250" y="10" width="240" height="60" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="370" y="36" font-size="16" font-weight="700">Hugging
+Face Hub</text><text x="370" y="56" font-size="13">huggingface.co</text>
+<rect x="30" y="110" width="200" height="54" rx="12" fill="#dbeafe" stroke="#2563eb"/><text x="130" y="134" font-size="15" font-weight="700">Models</text><text x="130" y="153" font-size="12">BERT,
+Llama, Whisper, ViT…</text>
+<rect x="270" y="110" width="200" height="54" rx="12" fill="#dcfce7" stroke="#16a34a"/><text x="370" y="134" font-size="15" font-weight="700">Datasets</text><text x="370" y="153" font-size="12">IMDB,
+SQuAD, Common Voice…</text>
+<rect x="510" y="110" width="200" height="54" rx="12" fill="#fce7f3" stroke="#db2777"/><text x="610" y="134" font-size="15" font-weight="700">Spaces</text><text x="610" y="153" font-size="12">Gradio
+/ Streamlit demos</text> </g>
+<g stroke="#475569" stroke-width="2"><path d="M300 70L150 108"/><path d="M370 70V108"/><path d="M440 70L590 108"/></g>
+<text x="370" y="195" font-size="13" text-anchor="middle">Libraries:
+transformers · datasets · tokenizers · diffusers · peft (efficient
+fine-tuning) · accelerate</text>
+<text x="370" y="218" font-size="13" fill="#475569" text-anchor="middle">Each
+model page has a “model card”: what it does, how it was trained, its
+limits and its licence.</text>
+</svg>
+<figcaption>
+Always read the model card and the licence before using a model in a
+product. Some models allow only research or non-commercial use.
+</figcaption>
+</figure>
+<h3 id="the-transformers-library-and-pipelines">The transformers library
+and pipelines</h3>
+<p>A pipeline wraps the three steps every model needs: the tokenizer
+turns text into token IDs, the model turns IDs into scores, and
+post-processing turns scores into a readable answer.</p>
+<figure>
+<svg viewBox="0 0 740 160" role="img" aria-label="Inside a pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="13" text-anchor="middle">
+<rect x="10" y="40" width="140" height="56" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="80" y="64" font-weight="700">“I
+loved it”</text><text x="80" y="84">text</text>
+<rect x="190" y="40" width="140" height="56" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="260" y="64" font-weight="700">Tokenizer</text><text x="260" y="84">[101,
+1045, 3866, …]</text>
+<rect x="370" y="40" width="140" height="56" rx="10" fill="#fef3c7" stroke="#d97706"/><text x="440" y="64" font-weight="700">Model</text><text x="440" y="84">scores
+[−4.2, 4.6]</text>
+<rect x="550" y="40" width="180" height="56" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="640" y="64" font-weight="700">Post-process</text><text x="640" y="84">POSITIVE,
+0.9998</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#c4)"><path d="M150 68H186"/><path d="M330 68H366"/><path d="M510 68H546"/></g>
+<text x="370" y="130" font-size="13" fill="#475569" text-anchor="middle">pipeline(“sentiment-analysis”)
+does all three. AutoTokenizer + AutoModel let you do each step
+yourself.</text>
+</svg>
+<figcaption>
+The tokenizer must always match the model, which is why both are loaded
+from the same name.
+</figcaption>
+</figure>
+<pre class="python"><code>from transformers import pipeline
+
+clf = pipeline(&quot;sentiment-analysis&quot;, model=&quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot;)
+print(clf([&quot;I loved this phone&quot;, &quot;Battery died in two hours&quot;]))
+
+ner = pipeline(&quot;ner&quot;, model=&quot;dslim/bert-base-NER&quot;, aggregation_strategy=&quot;simple&quot;)
+print(ner(&quot;Sundar Pichai visited Bengaluru for Google I/O.&quot;))
+
+fill = pipeline(&quot;fill-mask&quot;, model=&quot;google-bert/bert-base-uncased&quot;)
+print(fill(&quot;The capital of India is [MASK].&quot;)[0][&quot;token_str&quot;])
+
+gen = pipeline(&quot;text-generation&quot;, model=&quot;openai-community/gpt2&quot;)
+print(gen(&quot;Machine learning is&quot;, max_new_tokens=25)[0][&quot;generated_text&quot;])
+
+zero = pipeline(&quot;zero-shot-classification&quot;, model=&quot;facebook/bart-large-mnli&quot;)
+print(zero(&quot;My card was charged twice&quot;, candidate_labels=[&quot;billing&quot;, &quot;delivery&quot;, &quot;login&quot;]))</code></pre>
+<p>The same steps by hand, which you need when fine-tuning or doing
+anything custom:</p>
+<pre class="python"><code>import torch
+from transformers import AutoTokenizer, AutoModelForSequenceClassification
+
+name = &quot;distilbert/distilbert-base-uncased-finetuned-sst-2-english&quot;
+tok = AutoTokenizer.from_pretrained(name)
+model = AutoModelForSequenceClassification.from_pretrained(name)
+
+inputs = tok(&quot;I loved it&quot;, return_tensors=&quot;pt&quot;)
+with torch.no_grad():
+    logits = model(**inputs).logits
+probs = logits.softmax(-1)[0]
+print({model.config.id2label[i]: round(p.item(), 4) for i, p in enumerate(probs)})</code></pre>
+<h3 id="pre-trained-models-bert-gpt-and-friends">Pre-trained models:
+BERT, GPT and friends</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Family (Module 16)</th>
+<th>Pre-training task</th>
+<th>Use it for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BERT, DistilBERT, RoBERTa</td>
+<td>Encoder-only</td>
+<td>Fill in masked words</td>
+<td>Classification, NER, embeddings</td>
+</tr>
+<tr class="even">
+<td>GPT-2, Llama, Mistral, Qwen</td>
+<td>Decoder-only</td>
+<td>Predict the next token</td>
+<td>Text generation, chat</td>
+</tr>
+<tr class="odd">
+<td>T5, BART</td>
+<td>Encoder-decoder</td>
+<td>Fix corrupted text</td>
+<td>Summarisation, translation</td>
+</tr>
+<tr class="even">
+<td>Sentence-transformers (e.g. all-MiniLM-L6-v2)</td>
+<td>Encoder-only</td>
+<td>Similar sentences close</td>
+<td>Search and RAG embeddings</td>
+</tr>
+<tr class="odd">
+<td>Whisper</td>
+<td>Encoder-decoder</td>
+<td>Audio → text</td>
+<td>Speech-to-text</td>
+</tr>
+</tbody>
+</table>
+<p>Fine-tuning means continuing training of a pre-trained model on your
+own labelled data, usually for a few epochs with a small learning rate.
+Hugging Face’s <code>Trainer</code> class runs the loop for you, and the
+<code>peft</code> library (LoRA) fine-tunes large models by training
+only small add-on matrices.</p>
+<h3 id="applications-in-nlp">Applications in NLP</h3>
+<p>Sentiment and intent classification, named entity recognition,
+question answering over a passage, summarisation, translation, semantic
+search, and text generation. For most business NLP tasks, try a small
+pre-trained model from the Hub before reaching for an expensive LLM
+call, and compare the two on your own data.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>A 64×64×3 image goes through Conv2D(16 filters, 5×5, padding 0,
+stride 1). What is the output shape and how many parameters?
+</summary>
+Size (64 − 5 + 0) / 1 + 1 = 60, so 60×60×16. Parameters (5 × 5 × 3 + 1)
+× 16 = 1,216.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Why does a CNN need far fewer weights than a dense network on
+images?
+</summary>
+Each filter looks only at a small local patch, and the same filter
+weights are reused at every position (weight sharing).
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Your PyTorch model complains “expected input [N, 3, 32, 32] but got
+[N, 32, 32, 3]”. What happened?
+</summary>
+The images are in channels-last layout (TensorFlow style). Permute them
+with <code>x.permute(0, 3, 1, 2)</code>, or use torchvision transforms,
+which produce channels-first.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Why must you call model.eval() and torch.no_grad() when testing in
+PyTorch?
+</summary>
+<code>eval()</code> switches dropout and batch norm to inference
+behaviour; <code>no_grad()</code> stops recording operations for
+backprop, which saves memory and time.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>You need to sort 1 million support tickets into 8 categories daily.
+A fine-tuned DistilBERT or an LLM API call per ticket?
+</summary>
+Likely DistilBERT: once fine-tuned it is fast and almost free to run at
+that volume. Use an LLM to help label the training data or to handle
+low-confidence tickets.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Conv output size formula?
+</summary>
+(input − kernel + 2 × padding) / stride + 1
+</details>
+<details>
+<summary>
+What does max pooling do?
+</summary>
+Keeps the largest value in each small window, shrinking the feature map.
+</details>
+<details>
+<summary>
+TensorFlow’s tool for recording gradients?
+</summary>
+tf.GradientTape
+</details>
+<details>
+<summary>
+PyTorch’s three lines for one update?
+</summary>
+opt.zero_grad(); loss.backward(); opt.step()
+</details>
+<details>
+<summary>
+What three steps does a Hugging Face pipeline wrap?
+</summary>
+Tokenize, run the model, post-process.
+</details>
+<h2 id="project-1-telegram-chatbot-with-llm-integration">Project 1:
+Telegram chatbot with LLM integration</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build a Telegram bot that chats using an LLM,
+remembers each user’s recent conversation, has commands (/start, /reset,
+/summary), and can reply with a voice message using the text-to-speech
+code from Project 2.</p>
+<p><strong>Skills used.</strong> Telegram Bot API, async Python, LLM API
+calls, per-user memory, error handling.</p>
+</div>
+<figure>
+<svg viewBox="0 0 740 180" role="img" aria-label="Telegram bot architecture" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="50" width="120" height="66" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="70" y="78" font-weight="700" font-size="15">User</text><text x="70" y="98" font-size="13">Telegram
+app</text>
+<rect x="170" y="50" width="140" height="66" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="240" y="78" font-weight="700" font-size="15">Telegram</text><text x="240" y="98" font-size="13">Bot
+API servers</text>
+<rect x="350" y="40" width="200" height="86" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="450" y="66" font-weight="700" font-size="15">Your
+bot (Python)</text><text x="450" y="86" font-size="13">polls for
+updates,</text><text x="450" y="104" font-size="13">keeps memory per
+chat</text>
+<rect x="590" y="20" width="140" height="50" rx="12" fill="#fce7f3" stroke="#db2777"/><text x="660" y="50" font-weight="700" font-size="14">LLM
+API</text>
+<rect x="590" y="96" width="140" height="50" rx="12" fill="#dcfce7" stroke="#16a34a"/><text x="660" y="126" font-weight="700" font-size="14">TTS
+(Project 2)</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#c5)"><path d="M130 83H166"/><path d="M310 83H346"/><path d="M550 65L586 48"/><path d="M550 100L586 118"/></g>
+<text x="370" y="168" font-size="13" fill="#475569" text-anchor="middle">Polling
+needs no public server, so the bot runs on your laptop. In production
+you would switch to a webhook.</text>
+</svg>
+<figcaption>
+Your code sits between Telegram and the AI services.
+</figcaption>
+</figure>
+<h3 id="step-1.-create-the-bot">Step 1. Create the bot</h3>
+<p>In Telegram, open a chat with <span class="citation"
+data-cites="BotFather">@BotFather</span>, send <code>/newbot</code>,
+choose a name, and copy the token it gives you. Keep the token secret:
+anyone with it controls your bot. Store it in an environment
+variable.</p>
+<pre class="bash"><code>pip install &quot;python-telegram-bot&gt;=21&quot; anthropic
+export TELEGRAM_TOKEN=&quot;...&quot;      # and ANTHROPIC_API_KEY, or sign in with: ant auth login</code></pre>
+<h3 id="step-2.-the-bot">Step 2. The bot</h3>
+<pre class="python"><code># bot.py
+import os, logging
+from collections import defaultdict
+import anthropic
+from telegram import Update
+from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters
+
+logging.basicConfig(level=logging.INFO)
+client = anthropic.AsyncAnthropic()
+MODEL = &quot;claude-opus-5-5&quot;
+SYSTEM = (&quot;You are StudyBuddy, a friendly tutor for AI engineering students on Telegram. &quot;
+          &quot;Keep replies under 120 words, use plain text (no markdown tables), and give one example when useful.&quot;)
+history = defaultdict(list)            # chat_id -&gt; list of messages
+
+async def ask_llm(chat_id, text):
+    history[chat_id].append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text})
+    history[chat_id] = history[chat_id][-12:]                      # keep the last 6 exchanges
+    resp = await client.messages.create(model=MODEL, max_tokens=500, system=SYSTEM,
+                                        messages=history[chat_id])
+    reply = &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;)
+    history[chat_id].append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply})
+    return reply
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text(&quot;Hi! Ask me anything about AI. /reset clears our chat, /summary sums it up.&quot;)
+
+async def reset(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    history.pop(update.effective_chat.id, None)
+    await update.message.reply_text(&quot;Memory cleared.&quot;)
+
+async def summary(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    reply = await ask_llm(update.effective_chat.id, &quot;Summarise what we discussed in 3 bullet points.&quot;)
+    await update.message.reply_text(reply)
+
+async def chat(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await context.bot.send_chat_action(update.effective_chat.id, &quot;typing&quot;)
+    try:
+        reply = await ask_llm(update.effective_chat.id, update.message.text)
+    except anthropic.APIError as e:
+        logging.exception(&quot;LLM error&quot;)
+        reply = &quot;Sorry, I couldn&#39;t think just now. Please try again in a minute.&quot;
+    await update.message.reply_text(reply)
+
+app = ApplicationBuilder().token(os.environ[&quot;TELEGRAM_TOKEN&quot;]).build()
+app.add_handler(CommandHandler(&quot;start&quot;, start))
+app.add_handler(CommandHandler(&quot;reset&quot;, reset))
+app.add_handler(CommandHandler(&quot;summary&quot;, summary))
+app.add_handler(MessageHandler(filters.TEXT &amp; ~filters.COMMAND, chat))
+app.run_polling()</code></pre>
+<p>Run <code>python bot.py</code>, open your bot in Telegram and chat.
+The library is asynchronous (<code>async</code>/<code>await</code>), so
+one bot can talk to many users at once without waiting for each LLM
+reply in turn, which is why the code uses
+<code>AsyncAnthropic</code>.</p>
+<h3 id="step-3.-add-a-voice-reply">Step 3. Add a voice reply</h3>
+<pre class="python"><code>from tts import speak            # from Project 2
+
+async def voice(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    text = &quot; &quot;.join(context.args) or &quot;Hello from your study buddy!&quot;
+    reply = await ask_llm(update.effective_chat.id, text)
+    path = speak(reply, &quot;reply.wav&quot;)
+    with open(path, &quot;rb&quot;) as f:
+        await update.message.reply_voice(voice=f, caption=reply[:200])
+
+app.add_handler(CommandHandler(&quot;voice&quot;, voice))     # usage: /voice explain dropout</code></pre>
+<p>Extensions: store history in SQLite so it survives restarts; accept
+voice messages and transcribe them with Whisper (Module 12); add a daily
+quiz with <code>JobQueue</code>; rate-limit each user to control
+cost.</p>
+<h2 id="project-2-text-to-speech-converter">Project 2: Text-to-speech
+converter</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build a tool that turns text into natural
+speech, compare three approaches (offline system voice, a cloud service,
+and an open neural model from Hugging Face), and wrap the best in a
+small app. Support at least English and Hindi.</p>
+<p><strong>Skills used.</strong> TTS concepts, Hugging Face pipelines,
+audio files and sample rates, Streamlit, evaluation by listening
+tests.</p>
+</div>
+<h3 id="how-text-to-speech-works">How text-to-speech works</h3>
+<figure>
+<svg viewBox="0 0 740 190" role="img" aria-label="Neural text-to-speech pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="5" y="40" width="130" height="70" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="70" y="68" font-weight="700" font-size="14">Text</text><text x="70" y="88" font-size="12">“Dr. Rao,
+₹500”</text>
+<rect x="152" y="40" width="135" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="219" y="68" font-weight="700" font-size="14">Normalise</text><text x="219" y="88" font-size="12">“Doctor
+Rao, five</text><text x="219" y="102" font-size="12">hundred
+rupees”</text>
+<rect x="304" y="40" width="130" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="369" y="68" font-weight="700" font-size="14">Phonemes</text><text x="369" y="88" font-size="12">sounds,
+stress</text>
+<rect x="451" y="40" width="135" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="518" y="68" font-weight="700" font-size="14">Acoustic
+model</text><text x="518" y="88" font-size="12">→ spectrogram</text>
+<rect x="603" y="40" width="130" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="668" y="68" font-weight="700" font-size="14">Vocoder</text><text x="668" y="88" font-size="12">→
+waveform</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#c6)"><path d="M135 75H148"/><path d="M287 75H300"/><path d="M434 75H447"/><path d="M586 75H599"/></g>
+<text x="370" y="145" font-size="13" text-anchor="middle" fill="#475569">The
+reverse of speech-to-text (Module 12). Modern models such as VITS do the
+last three steps in one network.</text>
+<text x="370" y="167" font-size="13" text-anchor="middle" fill="#475569">Most
+mistakes come from step 2: numbers, dates, abbreviations and mixed
+languages.</text>
+</svg>
+<figcaption>
+From text to sound. Old systems glued recorded snippets together; neural
+systems generate the sound wave directly.
+</figcaption>
+</figure>
+<h3 id="step-1.-three-approaches">Step 1. Three approaches</h3>
+<pre class="python"><code># tts.py
+import numpy as np, soundfile as sf
+
+def speak_offline(text, path=&quot;offline.wav&quot;):          # pip install pyttsx3; uses the OS voices
+    import pyttsx3
+    engine = pyttsx3.init()
+    engine.setProperty(&quot;rate&quot;, 170)
+    engine.save_to_file(text, path)
+    engine.runAndWait()
+    return path
+
+def speak_gtts(text, lang=&quot;en&quot;, path=&quot;gtts.mp3&quot;):     # pip install gTTS; needs internet
+    from gtts import gTTS
+    gTTS(text=text, lang=lang).save(path)
+    return path
+
+_tts = {}
+def speak(text, path=&quot;neural.wav&quot;, lang=&quot;eng&quot;):       # open neural model, runs locally
+    from transformers import pipeline
+    if lang not in _tts:
+        _tts[lang] = pipeline(&quot;text-to-speech&quot;, model=f&quot;facebook/mms-tts-{lang}&quot;)   # eng, hin, mar, tam…
+    out = _tts[lang](text)
+    sf.write(path, np.squeeze(out[&quot;audio&quot;]), out[&quot;sampling_rate&quot;])
+    return path</code></pre>
+<p><code>facebook/mms-tts-*</code> are small VITS models from Meta’s
+Massively Multilingual Speech project, one per language; check each
+model card’s licence before commercial use. A sampling rate of 16,000
+means 16,000 numbers per second of audio.</p>
+<h3 id="step-2.-normalise-the-text-first">Step 2. Normalise the text
+first</h3>
+<pre class="python"><code>import re
+def normalise(text):
+    text = re.sub(r&quot;₹\s?(\d+)&quot;, r&quot;\1 rupees&quot;, text)
+    text = text.replace(&quot;Dr.&quot;, &quot;Doctor&quot;).replace(&quot;e.g.&quot;, &quot;for example&quot;)
+    text = re.sub(r&quot;(\d+)%&quot;, r&quot;\1 percent&quot;, text)
+    return text</code></pre>
+<h3 id="step-3.-app-and-listening-test">Step 3. App and listening
+test</h3>
+<p>Build a Streamlit app: a text box, a language choice, an engine
+choice, and <code>st.audio(path)</code> to play the result. Then run a
+small listening test: pick 5 sentences (including numbers and a Hinglish
+one), generate them with each engine, and ask 3 friends to rate
+naturalness from 1 to 5 without telling them which engine made which
+clip. Report the average scores, the speed of each engine, and which you
+would ship in the Telegram bot.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Conv layer</td>
+<td>Learned filters, shared weights; output (W − K + 2P) / S + 1</td>
+</tr>
+<tr class="even">
+<td>Conv params</td>
+<td>(K × K × C_in + 1) × filters</td>
+</tr>
+<tr class="odd">
+<td>Pooling</td>
+<td>Shrinks maps; max keeps the strongest signal</td>
+</tr>
+<tr class="even">
+<td>FC layer</td>
+<td>Combines features into the decision; often global average pool
+first</td>
+</tr>
+<tr class="odd">
+<td>CNN learns</td>
+<td>Edges → textures → parts → objects</td>
+</tr>
+<tr class="even">
+<td>TensorFlow</td>
+<td>Keras <code>Sequential</code>, <code>compile</code>,
+<code>fit</code>; <code>GradientTape</code>; (N, H, W, C)</td>
+</tr>
+<tr class="odd">
+<td>PyTorch</td>
+<td><code>nn.Module</code>, write the loop; <code>backward()</code>; (N,
+C, H, W)</td>
+</tr>
+<tr class="even">
+<td>Hugging Face</td>
+<td>Hub of models, datasets, Spaces;
+<code>pipeline(task, model=…)</code></td>
+</tr>
+<tr class="odd">
+<td>Tokenizer</td>
+<td>Always load with the same name as the model</td>
+</tr>
+<tr class="even">
+<td>BERT / GPT / T5</td>
+<td>Understand / generate / transform</td>
+</tr>
+<tr class="odd">
+<td>Telegram bot</td>
+<td>BotFather token, <code>python-telegram-bot</code>, async
+handlers</td>
+</tr>
+<tr class="even">
+<td>TTS</td>
+<td>Normalise → phonemes → spectrogram → waveform</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Level 5 begins with Module 21: what makes an AI system an
+agent, and the classic types of agent.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-19-forward-and-backprop.html"><small>← Previous</small>Module 19 · Forward & backpropagation</a>
+<a href="module-21-agentic-ai.html"><small>Next →</small>Module 21 · Agentic AI & agent types</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

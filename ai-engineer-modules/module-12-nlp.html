@@ -1,0 +1,1574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 12 · Natural language processing</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 12 of the AI Engineer course: what NLP is, its history and uses,
+web scraping, text cleaning, regex, tokenization, sentence processing,
+stemming and lemmatization, frequency distributions, annotators,
+normalization, bag of words, TF-IDF, co-occurrence vectors, Word2Vec,
+Doc2Vec, TextBlob, NLTK, Gensim, RNN, LSTM and BiLSTM, with a
+voice-to-text converter and a smart voice response system.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 12 · NLP</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-getting-and-cleaning-text"
+id="toc-part-1.-getting-and-cleaning-text">Part 1. Getting and cleaning
+text</a>
+<ul>
+<li><a href="#what-nlp-is-and-why-it-matters"
+id="toc-what-nlp-is-and-why-it-matters">What NLP is, and why it
+matters</a></li>
+<li><a href="#a-short-history" id="toc-a-short-history">A short
+history</a></li>
+<li><a href="#web-scraping-collecting-text"
+id="toc-web-scraping-collecting-text">Web scraping: collecting
+text</a></li>
+<li><a href="#text-processing-the-cleaning-steps"
+id="toc-text-processing-the-cleaning-steps">Text processing: the
+cleaning steps</a></li>
+<li><a href="#understanding-regex"
+id="toc-understanding-regex">Understanding regex</a></li>
+</ul></li>
+<li><a href="#part-2.-from-text-to-numbers"
+id="toc-part-2.-from-text-to-numbers">Part 2. From text to numbers</a>
+<ul>
+<li><a href="#string-tokenization" id="toc-string-tokenization">String
+tokenization</a></li>
+<li><a href="#sentence-processing" id="toc-sentence-processing">Sentence
+processing</a></li>
+<li><a href="#stemming-and-lemmatization"
+id="toc-stemming-and-lemmatization">Stemming and lemmatization</a></li>
+<li><a href="#text-normalization" id="toc-text-normalization">Text
+normalization</a></li>
+<li><a href="#word-count-and-frequency-distribution"
+id="toc-word-count-and-frequency-distribution">Word count and frequency
+distribution</a></li>
+<li><a href="#annotator-creation" id="toc-annotator-creation">Annotator
+creation</a></li>
+<li><a href="#turning-words-into-vectors-three-ideas"
+id="toc-turning-words-into-vectors-three-ideas">Turning words into
+vectors: three ideas</a></li>
+</ul></li>
+<li><a href="#part-3.-libraries-and-sequence-models"
+id="toc-part-3.-libraries-and-sequence-models">Part 3. Libraries and
+sequence models</a>
+<ul>
+<li><a href="#nltk-textblob-spacy-and-gensim-which-to-use"
+id="toc-nltk-textblob-spacy-and-gensim-which-to-use">NLTK, TextBlob,
+spaCy and Gensim: which to use</a></li>
+<li><a href="#textblob-in-five-lines"
+id="toc-textblob-in-five-lines">TextBlob in five lines</a></li>
+<li><a href="#doc2vec-a-vector-for-a-whole-document"
+id="toc-doc2vec-a-vector-for-a-whole-document">Doc2Vec: a vector for a
+whole document</a></li>
+<li><a href="#rnn-reading-in-order" id="toc-rnn-reading-in-order">RNN:
+reading in order</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-1-voice-to-text-converter"
+id="toc-project-1-voice-to-text-converter">Project 1: Voice-to-text
+converter</a>
+<ul>
+<li><a href="#how-speech-to-text-works"
+id="toc-how-speech-to-text-works">How speech-to-text works</a></li>
+<li><a href="#step-1.-transcribe-a-file"
+id="toc-step-1.-transcribe-a-file">Step 1. Transcribe a file</a></li>
+<li><a href="#step-2.-add-nlp-on-the-transcript"
+id="toc-step-2.-add-nlp-on-the-transcript">Step 2. Add NLP on the
+transcript</a></li>
+<li><a href="#step-3.-a-streamlit-app"
+id="toc-step-3.-a-streamlit-app">Step 3. A Streamlit app</a></li>
+</ul></li>
+<li><a href="#project-2-smart-voice-response-system"
+id="toc-project-2-smart-voice-response-system">Project 2: Smart voice
+response system</a>
+<ul>
+<li><a href="#step-1.-the-brain" id="toc-step-1.-the-brain">Step 1. The
+brain</a></li>
+<li><a href="#step-2.-the-mouth" id="toc-step-2.-the-mouth">Step 2. The
+mouth</a></li>
+<li><a href="#step-3.-put-it-together"
+id="toc-step-3.-put-it-together">Step 3. Put it together</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 12: Natural language processing (NLP)</h1>
+<p class="subtitle">Teach a computer to read: clean text, split it into
+tokens, turn words into numbers that carry meaning, and build two speech
+projects.</p>
+<div class="meta"><span>Level 3 · Deep learning, NLP &amp; computer
+vision</span><span>Study time: about 3 weeks</span><span>Projects:
+Voice-to-text converter, Smart voice response system</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Language is messy. The same idea can be written a hundred ways, words
+change meaning with context, and people make spelling mistakes. NLP is
+the set of tricks that turns this mess into numbers a model can learn
+from.</p>
+<p>The module follows the syllabus in three parts. Part 1 is about
+getting and cleaning text. Part 2 is about splitting text into pieces
+and turning those pieces into numbers. Part 3 covers the libraries you
+will use (NLTK, TextBlob, Gensim) and the neural networks that read text
+in order (RNN, LSTM, BiLSTM). The two projects then move from text to
+speech.</p>
+<p>Install what you need once:</p>
+<pre class="bash"><code>pip install nltk textblob gensim spacy scikit-learn requests beautifulsoup4
+python -m spacy download en_core_web_sm
+python -m textblob.download_corpora</code></pre>
+<pre class="python"><code>import nltk
+for pkg in [&quot;punkt_tab&quot;, &quot;stopwords&quot;, &quot;wordnet&quot;, &quot;averaged_perceptron_tagger_eng&quot;]:
+    nltk.download(pkg)</code></pre>
+<div class="tip">
+<p>Older tutorials download <code>punkt</code> and
+<code>averaged_perceptron_tagger</code>. Recent NLTK versions (3.9 and
+later) need the <code>punkt_tab</code> and <code>..._eng</code> names
+shown above. If you see a <code>LookupError</code>, the message tells
+you the exact package name to download.</p>
+</div>
+<figure>
+<svg viewBox="0 0 740 200" role="img" aria-label="The NLP pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="5" y="40" width="125" height="70" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="67" y="68" font-weight="700" font-size="15">Collect</text><text x="67" y="90" font-size="13">scrape,
+files, APIs</text>
+<rect x="152" y="40" width="125" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="214" y="68" font-weight="700" font-size="15">Clean</text><text x="214" y="90" font-size="13">regex,
+lowercase</text>
+<rect x="299" y="40" width="125" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="361" y="68" font-weight="700" font-size="15">Tokenize</text><text x="361" y="90" font-size="13">words,
+sentences</text>
+<rect x="446" y="40" width="125" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="508" y="68" font-weight="700" font-size="15">Vectorize</text><text x="508" y="90" font-size="13">TF-IDF,
+Word2Vec</text>
+<rect x="593" y="40" width="140" height="70" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="663" y="68" font-weight="700" font-size="15">Model</text><text x="663" y="90" font-size="13">classify,
+generate</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#n1)"><path d="M130 75H148"/><path d="M277 75H295"/><path d="M424 75H442"/><path d="M571 75H589"/></g>
+<g font-size="13" fill="#475569" text-anchor="middle"><text x="214" y="140">“Loved
+it!!!
+😍”</text><text x="361" y="140">[“loved”,“it”]</text><text x="508" y="140">[0.2,
+0.9, …]</text><text x="663" y="140">positive</text></g>
+<text x="370" y="180" font-size="13" fill="#475569" text-anchor="middle">Part
+1 of this module covers the first two boxes, Part 2 the middle two, Part
+3 the last.</text>
+</svg>
+<figcaption>
+Almost every NLP system follows this pipeline. LLMs hide the middle
+steps inside the model, but they still tokenize and vectorize.
+</figcaption>
+</figure>
+<h2 id="part-1.-getting-and-cleaning-text">Part 1. Getting and cleaning
+text</h2>
+<h3 id="what-nlp-is-and-why-it-matters">What NLP is, and why it
+matters</h3>
+<p>Natural language processing is the part of AI that lets computers
+read, understand and produce human language, in text or speech. It sits
+where linguistics (how language works) meets machine learning (how to
+learn patterns from data).</p>
+<p>Why is it hard? Because language is ambiguous at every level. “I saw
+her duck” has two meanings. “Bank” can be a river bank or a money bank.
+“Not bad” is positive although both words look negative. Sarcasm flips
+meaning completely. A good NLP system has to use context, and most of
+the history of NLP is the story of models getting better at using
+context.</p>
+<p>Where you meet NLP every day:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Use</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Search</td>
+<td>Google understanding “cheap flights to goa next weekend”</td>
+</tr>
+<tr class="even">
+<td>Classification</td>
+<td>Spam filters, sentiment of product reviews, support ticket
+routing</td>
+</tr>
+<tr class="odd">
+<td>Extraction</td>
+<td>Pulling names, dates and amounts out of invoices (named entity
+recognition)</td>
+</tr>
+<tr class="even">
+<td>Translation</td>
+<td>Google Translate, Indic language apps</td>
+</tr>
+<tr class="odd">
+<td>Summarisation</td>
+<td>News digests, meeting notes</td>
+</tr>
+<tr class="even">
+<td>Conversation</td>
+<td>Chatbots, voice assistants, LLM apps</td>
+</tr>
+<tr class="odd">
+<td>Speech</td>
+<td>Voice typing, call centre transcription, read-aloud</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a-short-history">A short history</h3>
+<figure>
+<svg viewBox="0 0 740 190" role="img" aria-label="NLP history timeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<line x1="20" y1="90" x2="720" y2="90" stroke="#94a3b8" stroke-width="4"/>
+<g text-anchor="middle" font-size="13">
+<circle cx="70" cy="90" r="9" fill="#64748b"/><text x="70" y="60" font-weight="700" font-size="15">1950s–80s</text><text x="70" y="120">Rules</text><text x="70" y="138">hand-written</text><text x="70" y="156">grammar</text>
+<circle cx="210" cy="90" r="9" fill="#2563eb"/><text x="210" y="60" font-weight="700" font-size="15">1990s–2000s</text><text x="210" y="120">Statistics</text><text x="210" y="138">counts,
+n-grams,</text><text x="210" y="156">Naive Bayes</text>
+<circle cx="360" cy="90" r="9" fill="#16a34a"/><text x="360" y="60" font-weight="700" font-size="15">2013</text><text x="360" y="120">Word2Vec</text><text x="360" y="138">words
+become</text><text x="360" y="156">meaningful vectors</text>
+<circle cx="500" cy="90" r="9" fill="#d97706"/><text x="500" y="60" font-weight="700" font-size="15">2014–17</text><text x="500" y="120">RNN,
+LSTM</text><text x="500" y="138">read in
+order,</text><text x="500" y="156">seq2seq translation</text>
+<circle cx="650" cy="90" r="9" fill="#db2777"/><text x="650" y="60" font-weight="700" font-size="15">2017–now</text><text x="650" y="120">Transformers</text><text x="650" y="138">BERT,
+GPT, Claude:</text><text x="650" y="156">pre-trained LLMs</text> </g>
+</svg>
+<figcaption>
+Each era kept some ideas from the last. Tokenization and cleaning are
+still step one, even for LLMs.
+</figcaption>
+</figure>
+<ol type="1">
+<li>Rule-based era. Linguists wrote grammar rules by hand. The 1966
+ELIZA chatbot matched patterns like “I feel X” and replied “Why do you
+feel X?”. It worked for demos and broke on anything unexpected.</li>
+<li>Statistical era. Instead of rules, count words in large collections
+of text (a corpus). If “free” and “winner” appear often in spam, a Naive
+Bayes model learns that. Machine translation moved from rules to
+statistics.</li>
+<li>Embeddings. Word2Vec (2013) learned a vector for each word so that
+similar words sit close together. Models could now see that “good” and
+“great” are related.</li>
+<li>Neural sequence models. RNNs and LSTMs read text one word at a time
+and kept a memory, which made translation and speech recognition much
+better.</li>
+<li>Transformers and LLMs. Attention (2017) let models look at the whole
+sentence at once. Pre-training on huge text collections gave BERT, GPT
+and Claude, which you can now adapt to most tasks with a prompt.</li>
+</ol>
+<p>You still learn the older methods because they are fast, cheap,
+explainable and often good enough. A TF-IDF plus logistic regression
+spam filter trains in seconds and runs on a phone.</p>
+<h3 id="web-scraping-collecting-text">Web scraping: collecting text</h3>
+<p>Your model is only as good as your text. Scraping means downloading
+web pages and pulling out the parts you want. You did this in Module 1;
+here is the NLP flavour, which collects article text.</p>
+<pre class="python"><code>import requests
+from bs4 import BeautifulSoup
+
+url = &quot;https://quotes.toscrape.com/&quot;
+html = requests.get(url, timeout=10, headers={&quot;User-Agent&quot;: &quot;study-bot&quot;}).text
+soup = BeautifulSoup(html, &quot;html.parser&quot;)
+
+quotes = [q.get_text(strip=True) for q in soup.select(&quot;span.text&quot;)]
+authors = [a.get_text(strip=True) for a in soup.select(&quot;small.author&quot;)]
+print(len(quotes), quotes[0], &quot;-&quot;, authors[0])</code></pre>
+<div class="warn">
+<p>Scrape responsibly. Read the site’s <code>robots.txt</code> and
+terms, slow down with <code>time.sleep()</code> between requests, and
+never scrape personal data. Practice sites such as quotes.toscrape.com
+and books.toscrape.com exist for this purpose.</p>
+</div>
+<h3 id="text-processing-the-cleaning-steps">Text processing: the
+cleaning steps</h3>
+<p>Raw text has noise: HTML tags, URLs, emojis, mixed case, extra
+spaces, numbers you may not need. Which steps you apply depends on the
+task. Removing “not” as a stopword ruins sentiment analysis, and
+lowercasing hurts named entity recognition (“Apple” the company vs
+“apple” the fruit).</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Before</th>
+<th>After</th>
+<th>Skip it when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Lowercase</td>
+<td>“Great Movie”</td>
+<td>“great movie”</td>
+<td>Case carries meaning (names, NER)</td>
+</tr>
+<tr class="even">
+<td>Remove HTML / URLs</td>
+<td>“see &lt;b&gt;this&lt;/b&gt; http://x.io”</td>
+<td>“see this”</td>
+<td>Never needed</td>
+</tr>
+<tr class="odd">
+<td>Remove punctuation</td>
+<td>“wow!!!”</td>
+<td>“wow”</td>
+<td>Emotion matters (“!!!”, “?”)</td>
+</tr>
+<tr class="even">
+<td>Remove numbers</td>
+<td>“3 stars”</td>
+<td>“stars”</td>
+<td>Numbers matter (prices, ratings)</td>
+</tr>
+<tr class="odd">
+<td>Remove stopwords</td>
+<td>“this is not good”</td>
+<td>“good”</td>
+<td>Negation matters (sentiment!)</td>
+</tr>
+<tr class="even">
+<td>Stem / lemmatize</td>
+<td>“running ran runs”</td>
+<td>“run run run”</td>
+<td>You feed an LLM (it handles forms itself)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="understanding-regex">Understanding regex</h3>
+<p>A regular expression (regex) is a tiny pattern language for finding
+text. It is the most useful cleaning tool you will learn, and you will
+use it for decades.</p>
+<figure>
+<svg viewBox="0 0 740 210" role="img" aria-label="Regex pattern explained" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="370" y="40" font-family="ui-monospace,monospace" font-size="26" text-anchor="middle" font-weight="700"><tspan fill="#2563eb">[\w.]+</tspan><tspan fill="#475569">@</tspan><tspan fill="#16a34a">\w+</tspan><tspan fill="#d97706">\.</tspan><tspan fill="#db2777">[a-z]{2,}</tspan></text>
+<g font-size="13" text-anchor="middle">
+<rect x="20" y="70" width="150" height="62" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="95" y="95" font-weight="700">[\w.]+</text><text x="95" y="115">letters,
+digits, dots</text>
+<rect x="185" y="70" width="90" height="62" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="230" y="95" font-weight="700">@</text><text x="230" y="115">literal
+@</text>
+<rect x="290" y="70" width="130" height="62" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="355" y="95" font-weight="700">\w+</text><text x="355" y="115">domain
+name</text>
+<rect x="435" y="70" width="110" height="62" rx="10" fill="#fef3c7" stroke="#d97706"/><text x="490" y="95" font-weight="700">\.</text><text x="490" y="115">a
+real dot</text>
+<rect x="560" y="70" width="160" height="62" rx="10" fill="#fce7f3" stroke="#db2777"/><text x="640" y="95" font-weight="700">[a-z]{2,}</text><text x="640" y="115">2+
+letters: com, in</text> </g>
+<text x="370" y="170" font-size="15" text-anchor="middle">matches
+<tspan font-family="ui-monospace,monospace" fill="#16a34a">priya.k@gmail.com</tspan>
+and
+<tspan font-family="ui-monospace,monospace" fill="#16a34a">info@site.in</tspan></text>
+<text x="370" y="195" font-size="13" fill="#475569" text-anchor="middle">read
+a pattern left to right, one piece at a time</text>
+</svg>
+<figcaption>
+A regex is built from small pieces. Learn the ten symbols in the table
+below and you can read most patterns.
+</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>Means</th>
+<th>Example</th>
+<th>Matches</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>.</code></td>
+<td>Any one character</td>
+<td><code>c.t</code></td>
+<td>cat, cut</td>
+</tr>
+<tr class="even">
+<td><code>\d</code> <code>\w</code> <code>\s</code></td>
+<td>Digit, word character, whitespace</td>
+<td><code>\d\d</code></td>
+<td>42</td>
+</tr>
+<tr class="odd">
+<td><code>[abc]</code> <code>[^abc]</code></td>
+<td>One of these / none of these</td>
+<td><code>[aeiou]</code></td>
+<td>any vowel</td>
+</tr>
+<tr class="even">
+<td><code>*</code> <code>+</code> <code>?</code></td>
+<td>0 or more, 1 or more, 0 or 1</td>
+<td><code>colou?r</code></td>
+<td>color, colour</td>
+</tr>
+<tr class="odd">
+<td><code>{2,4}</code></td>
+<td>Between 2 and 4 times</td>
+<td><code>\d{10}</code></td>
+<td>a 10-digit phone number</td>
+</tr>
+<tr class="even">
+<td><code>^</code> <code>$</code></td>
+<td>Start / end of the text</td>
+<td><code>^Hi</code></td>
+<td>“Hi there” but not “Oh Hi”</td>
+</tr>
+<tr class="odd">
+<td><code>( )</code></td>
+<td>Group, to capture a part</td>
+<td><code>(\d+) stars</code></td>
+<td>captures “4”</td>
+</tr>
+<tr class="even">
+<td><code>|</code></td>
+<td>Or</td>
+<td><code>cat|dog</code></td>
+<td>cat or dog</td>
+</tr>
+<tr class="odd">
+<td><code>\b</code></td>
+<td>Word boundary</td>
+<td><code>\bis\b</code></td>
+<td>“is” but not “this”</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>import re
+
+text = &quot;Call 98765-43210 or mail priya.k@gmail.com! Visit https://shop.in NOW 😍 &lt;br&gt;&quot;
+
+emails = re.findall(r&quot;[\w.]+@\w+\.[a-z]{2,}&quot;, text)
+phones = re.findall(r&quot;\d{5}-\d{5}&quot;, text)
+
+def clean(t):
+    t = re.sub(r&quot;&lt;[^&gt;]+&gt;&quot;, &quot; &quot;, t)          # HTML tags
+    t = re.sub(r&quot;https?://\S+&quot;, &quot; &quot;, t)      # URLs
+    t = re.sub(r&quot;[^a-zA-Z\s]&quot;, &quot; &quot;, t)       # keep letters only
+    t = re.sub(r&quot;\s+&quot;, &quot; &quot;, t)               # squash spaces
+    return t.lower().strip()
+
+print(emails, phones)
+print(clean(text))   # &#39;call or mail priya k gmail com visit now&#39;</code></pre>
+<div class="try">
+<p>Use a regex tester such as regex101.com: paste your text, type the
+pattern, and it explains each piece and highlights matches live.</p>
+</div>
+<h2 id="part-2.-from-text-to-numbers">Part 2. From text to numbers</h2>
+<h3 id="string-tokenization">String tokenization</h3>
+<p>A model cannot read a sentence. It reads tokens, the units you split
+text into. The choice of unit changes everything downstream.</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Three levels of tokenization" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="20" y="30" font-size="15" font-weight="700">Text: “Unhappiness
+isn’t rare.”</text> <g font-size="14" text-anchor="middle">
+<text x="20" y="75" text-anchor="start" font-weight="700" fill="#2563eb">Word</text>
+<rect x="130" y="55" width="120" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="190" y="76">Unhappiness</text>
+<rect x="258" y="55" width="60" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="288" y="76">is</text>
+<rect x="326" y="55" width="60" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="356" y="76">n’t</text>
+<rect x="394" y="55" width="60" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="424" y="76">rare</text>
+<rect x="462" y="55" width="40" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="482" y="76">.</text>
+<text x="20" y="135" text-anchor="start" font-weight="700" fill="#16a34a">Subword</text>
+<rect x="130" y="115" width="50" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="155" y="136">Un</text>
+<rect x="188" y="115" width="70" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="223" y="136">happi</text>
+<rect x="266" y="115" width="60" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="296" y="136">ness</text>
+<rect x="334" y="115" width="50" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="359" y="136">isn</text>
+<rect x="392" y="115" width="40" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="412" y="136">’t</text>
+<rect x="440" y="115" width="60" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="470" y="136">rare</text>
+<rect x="508" y="115" width="40" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="528" y="136">.</text>
+<text x="20" y="195" text-anchor="start" font-weight="700" fill="#d97706">Character</text>
+</g>
+<g font-size="14" text-anchor="middle" font-family="ui-monospace,monospace">
+<g fill="#fef3c7" stroke="#d97706"><rect x="130" y="175" width="22" height="32" rx="4"/><rect x="156" y="175" width="22" height="32" rx="4"/><rect x="182" y="175" width="22" height="32" rx="4"/><rect x="208" y="175" width="22" height="32" rx="4"/><rect x="234" y="175" width="22" height="32" rx="4"/><rect x="260" y="175" width="22" height="32" rx="4"/><rect x="286" y="175" width="22" height="32" rx="4"/></g>
+<text x="141" y="196">U</text><text x="167" y="196">n</text><text x="193" y="196">h</text><text x="219" y="196">a</text><text x="245" y="196">p</text><text x="271" y="196">p</text><text x="297" y="196">i</text><text x="318" y="196" font-family="system-ui,sans-serif" text-anchor="start">…
+23 tokens</text> </g>
+<g font-size="13" fill="#475569"><text x="580" y="76">big vocabulary,
+unknown</text><text x="580" y="93">words break
+it</text><text x="580" y="136">what LLMs
+use</text><text x="580" y="153">(BPE,
+WordPiece)</text><text x="580" y="196">tiny
+vocabulary,</text><text x="580" y="213">very long sequences</text></g>
+</svg>
+<figcaption>
+Subword tokenization is the middle path: common words stay whole, rare
+words are built from familiar pieces, so no word is ever unknown.
+</figcaption>
+</figure>
+<pre class="python"><code>from nltk.tokenize import word_tokenize, sent_tokenize
+
+text = &quot;Dr. Rao isn&#39;t in. She left at 5 p.m. for Pune.&quot;
+print(sent_tokenize(text))
+# [&#39;Dr. Rao isn&#39;t in.&#39;, &#39;She left at 5 p.m. for Pune.&#39;]
+print(word_tokenize(&quot;Unhappiness isn&#39;t rare.&quot;))
+# [&#39;Unhappiness&#39;, &#39;is&#39;, &quot;n&#39;t&quot;, &#39;rare&#39;, &#39;.&#39;]</code></pre>
+<p>Notice that <code>sent_tokenize</code> did not split after “Dr.” or
+“p.m.”. Splitting on every full stop would. This is why you use a
+trained tokenizer instead of <code>text.split(".")</code>.</p>
+<h3 id="sentence-processing">Sentence processing</h3>
+<p>Once you have sentences and words, you can ask what role each word
+plays. Three standard steps:</p>
+<ol type="1">
+<li>Part-of-speech (POS) tagging labels each word as noun, verb,
+adjective and so on.</li>
+<li>Named entity recognition (NER) finds names of people, organisations,
+places, dates, money.</li>
+<li>Dependency parsing finds which word depends on which, so the model
+knows who did what to whom.</li>
+</ol>
+<pre class="python"><code>import spacy
+nlp = spacy.load(&quot;en_core_web_sm&quot;)
+doc = nlp(&quot;Infosys hired 500 engineers in Bengaluru last March.&quot;)
+
+for t in doc:
+    print(t.text, t.pos_, t.dep_, t.head.text)
+for ent in doc.ents:
+    print(ent.text, ent.label_)
+# Infosys ORG · 500 CARDINAL · Bengaluru GPE · last March DATE</code></pre>
+<h3 id="stemming-and-lemmatization">Stemming and lemmatization</h3>
+<p>“Run”, “runs”, “running” and “ran” are the same idea. Reducing them
+to one form shrinks your vocabulary and helps simple models see that
+they match.</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="Stemming vs lemmatization" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<text x="120" y="30" font-weight="700">Word</text><text x="370" y="30" font-weight="700" fill="#d97706">Stemming
+(chop)</text><text x="610" y="30" font-weight="700" fill="#16a34a">Lemmatization
+(look up)</text>
+<text x="120" y="70">studies</text><text x="370" y="70" fill="#d97706">studi</text><text x="610" y="70" fill="#16a34a">study</text>
+<text x="120" y="110">running</text><text x="370" y="110" fill="#d97706">run</text><text x="610" y="110" fill="#16a34a">run</text>
+<text x="120" y="150">better</text><text x="370" y="150" fill="#d97706">better</text><text x="610" y="150" fill="#16a34a">good
+(as adjective)</text>
+<text x="120" y="190">was</text><text x="370" y="190" fill="#d97706">wa</text><text x="610" y="190" fill="#16a34a">be
+(as verb)</text> </g>
+<g stroke="#94a3b8" stroke-width="1.5" marker-end="url(#n2)"><path d="M175 65H300"/><path d="M175 105H320"/><path d="M175 145H310"/><path d="M175 185H330"/></g>
+<text x="370" y="225" font-size="13" fill="#475569" text-anchor="middle">Stemming
+is fast but can produce
+non-words.</text><text x="370" y="243" font-size="13" fill="#475569" text-anchor="middle">Lemmatization
+returns real dictionary words but needs the part of speech.</text>
+</svg>
+<figcaption>
+Use stemming for quick search indexes, lemmatization when the output
+must be readable or exact.
+</figcaption>
+</figure>
+<pre class="python"><code>from nltk.stem import PorterStemmer, WordNetLemmatizer
+ps, wnl = PorterStemmer(), WordNetLemmatizer()
+
+for w in [&quot;studies&quot;, &quot;running&quot;, &quot;better&quot;, &quot;was&quot;]:
+    print(w, ps.stem(w), wnl.lemmatize(w, pos=&quot;v&quot;), wnl.lemmatize(w, pos=&quot;a&quot;))</code></pre>
+<p>The <code>pos</code> argument matters. Without it, WordNet treats
+every word as a noun and leaves “was” alone.</p>
+<h3 id="text-normalization">Text normalization</h3>
+<p>Normalization is the umbrella word for making different spellings of
+the same thing look identical. Lowercasing, stemming and lemmatization
+are part of it. So are:</p>
+<ul>
+<li>expanding contractions (“can’t” to “cannot”),</li>
+<li>fixing repeated letters in social media text (“soooo goood” to “so
+good”),</li>
+<li>mapping slang and abbreviations (“u” to “you”, “gr8” to
+“great”),</li>
+<li>unifying numbers, dates and units (“5 kms”, “5km”, “five
+kilometres”),</li>
+<li>Unicode cleanup (curly quotes to straight quotes, removing accents
+with <code>unicodedata</code>).</li>
+</ul>
+<pre class="python"><code>import re
+SLANG = {&quot;u&quot;: &quot;you&quot;, &quot;gr8&quot;: &quot;great&quot;, &quot;pls&quot;: &quot;please&quot;, &quot;thx&quot;: &quot;thanks&quot;}
+
+def normalize(t):
+    t = t.lower()
+    t = re.sub(r&quot;(.)\1{2,}&quot;, r&quot;\1&quot;, t)            # sooo -&gt; so
+    return &quot; &quot;.join(SLANG.get(w, w) for w in t.split())
+
+print(normalize(&quot;Thx u r GR8, soooo happy&quot;))   # &#39;thanks you r great, so happy&#39;</code></pre>
+<h3 id="word-count-and-frequency-distribution">Word count and frequency
+distribution</h3>
+<p>Counting is the oldest NLP tool and still the first thing to do with
+a new corpus. It tells you the vocabulary size, the most common words,
+and the junk you forgot to clean.</p>
+<pre class="python"><code>from nltk import FreqDist
+from nltk.corpus import stopwords
+
+reviews = &quot;The food was great. The service was slow but the food was really great.&quot;
+tokens = [w.lower() for w in word_tokenize(reviews) if w.isalpha()]
+stop = set(stopwords.words(&quot;english&quot;))
+content = [w for w in tokens if w not in stop]
+
+print(len(tokens), &quot;words,&quot;, len(set(tokens)), &quot;unique&quot;)
+fd = FreqDist(content)
+print(fd.most_common(3))   # [(&#39;food&#39;, 2), (&#39;great&#39;, 2), (&#39;service&#39;, 1)]
+fd.plot(10)                # bar chart of top words</code></pre>
+<p>Word frequencies in any language follow Zipf’s law: the most common
+word appears about twice as often as the second, three times as often as
+the third, and so on. A handful of words (“the”, “is”, “of”) make up a
+big share of all text, which is why stopword removal shrinks data so
+much.</p>
+<h3 id="annotator-creation">Annotator creation</h3>
+<p>An annotation is a label attached to a piece of text: “this span is a
+PERSON”, “this review is NEGATIVE”, “this word is a VERB”. The word
+annotator is used in two ways, and you should know both.</p>
+<ol type="1">
+<li>A human annotator labels data for training. Tools such as Label
+Studio and doccano give a web page where people highlight spans and pick
+labels. Write clear guidelines with examples, and have two people label
+the same sample so you can measure how much they agree. If people
+disagree, the model will be confused too.</li>
+<li>A software annotator is a pipeline step that adds labels
+automatically. In spaCy every pipeline step (tagger, parser, NER) is an
+annotator, and you can write your own.</li>
+</ol>
+<pre class="python"><code>import spacy
+from spacy.language import Language
+
+nlp = spacy.load(&quot;en_core_web_sm&quot;)
+
+# rule-based annotator: tag course names as an entity
+ruler = nlp.add_pipe(&quot;entity_ruler&quot;, before=&quot;ner&quot;)
+ruler.add_patterns([{&quot;label&quot;: &quot;COURSE&quot;, &quot;pattern&quot;: &quot;AI Engineer&quot;},
+                    {&quot;label&quot;: &quot;COURSE&quot;, &quot;pattern&quot;: [{&quot;LOWER&quot;: &quot;data&quot;}, {&quot;LOWER&quot;: &quot;science&quot;}]}])
+
+# custom annotator: flag documents that mention money
+@Language.component(&quot;money_flag&quot;)
+def money_flag(doc):
+    doc.user_data[&quot;has_money&quot;] = any(e.label_ == &quot;MONEY&quot; for e in doc.ents)
+    return doc
+
+nlp.add_pipe(&quot;money_flag&quot;, last=True)
+doc = nlp(&quot;The AI Engineer course costs $500 and covers data science.&quot;)
+print([(e.text, e.label_) for e in doc.ents], doc.user_data)</code></pre>
+<h3 id="turning-words-into-vectors-three-ideas">Turning words into
+vectors: three ideas</h3>
+<p>Models need numbers. There are three families of methods, and each
+fixes a weakness of the one before.</p>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="Three ways to vectorize words" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="10" y="10" width="230" height="240" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/>
+<text x="125" y="38" font-weight="700" font-size="16">1.
+Counts</text><text x="125" y="58" font-size="13" fill="#475569">bag of
+words, TF-IDF</text>
+<rect x="255" y="10" width="230" height="240" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="370" y="38" font-weight="700" font-size="16">2. Static
+embeddings</text><text x="370" y="58" font-size="13" fill="#475569">Word2Vec,
+GloVe</text>
+<rect x="500" y="10" width="230" height="240" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<text x="615" y="38" font-weight="700" font-size="16">3.
+Contextual</text><text x="615" y="58" font-size="13" fill="#475569">BERT,
+LLM embeddings</text> </g>
+<g font-family="ui-monospace,monospace" font-size="13">
+<text x="30" y="95">good [0 1 0 0 0 …]</text><text x="30" y="117">great
+[0 0 0 1 0 …]</text><text x="30" y="139">bad [1 0 0 0 0 …]</text>
+<text x="272" y="95">good [0.8 0.1
+0.3]</text><text x="272" y="117">great [0.7 0.2
+0.3]</text><text x="272" y="139">bad [-0.6 0.1 0.2]</text>
+<text x="515" y="95">river bank → [0.1
+…]</text><text x="515" y="117">money bank → [0.9
+…]</text><text x="515" y="139">same
+word,</text><text x="515" y="157">different vectors</text> </g>
+<g font-size="13" text-anchor="middle">
+<text x="125" y="185" fill="#16a34a">+ fast, simple,
+explainable</text><text x="125" y="207" fill="#b91c1c">− long, sparse
+vectors</text><text x="125" y="227" fill="#b91c1c">− no idea good ≈
+great</text> <text x="370" y="185" fill="#16a34a">+ similar words are
+close</text><text x="370" y="207" fill="#16a34a">+ short dense
+vectors</text><text x="370" y="227" fill="#b91c1c">− one vector per
+word</text> <text x="615" y="185" fill="#16a34a">+ meaning depends on
+context</text><text x="615" y="207" fill="#16a34a">+ best
+accuracy</text><text x="615" y="227" fill="#b91c1c">− needs a big
+model</text> </g>
+</svg>
+<figcaption>
+Read left to right: each family solves a problem the previous one had.
+</figcaption>
+</figure>
+<h4 id="bag-of-words-and-tf-idf">Bag of words and TF-IDF</h4>
+<p>A bag of words turns each document into a row of counts, one column
+per vocabulary word. Word order is thrown away, which is why it is
+called a bag. TF-IDF improves on raw counts: a word gets a high score if
+it is frequent in this document (term frequency) but rare across all
+documents (inverse document frequency). “The” scores near zero; “refund”
+in a complaint scores high.</p>
+<pre class="python"><code>from sklearn.feature_extraction.text import TfidfVectorizer
+docs = [&quot;refund not received&quot;, &quot;great product, fast delivery&quot;, &quot;delivery late, want refund&quot;]
+vec = TfidfVectorizer()
+X = vec.fit_transform(docs)          # sparse matrix: 3 docs x vocabulary
+print(vec.get_feature_names_out())
+print(X.toarray().round(2))</code></pre>
+<h4 id="co-occurrence-vectors">Co-occurrence vectors</h4>
+<p>Here is the key idea behind every embedding, stated by the linguist
+J.R. Firth in 1957: “You shall know a word by the company it keeps.”
+Words that appear in similar contexts have similar meanings. A
+co-occurrence matrix makes this concrete: for every pair of words, count
+how often they appear within a small window of each other.</p>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="Co-occurrence matrix" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="20" y="28" font-size="14">Corpus: “I like tea” · “I like
+coffee” · “I drink tea” · “I drink coffee” (window = 1)</text>
+<g font-size="14" text-anchor="middle">
+<g font-weight="700"><text x="210" y="70">I</text><text x="270" y="70">like</text><text x="330" y="70">drink</text><text x="390" y="70">tea</text><text x="450" y="70">coffee</text>
+<text x="130" y="100">I</text><text x="130" y="135">like</text><text x="130" y="170">drink</text><text x="130" y="205" fill="#16a34a">tea</text><text x="130" y="240" fill="#16a34a">coffee</text></g>
+<text x="210" y="100">0</text><text x="270" y="100">2</text><text x="330" y="100">2</text><text x="390" y="100">0</text><text x="450" y="100">0</text>
+<text x="210" y="135">2</text><text x="270" y="135">0</text><text x="330" y="135">0</text><text x="390" y="135">1</text><text x="450" y="135">1</text>
+<text x="210" y="170">2</text><text x="270" y="170">0</text><text x="330" y="170">0</text><text x="390" y="170">1</text><text x="450" y="170">1</text>
+<rect x="180" y="186" width="300" height="28" fill="#dcfce7" opacity=".7"/><rect x="180" y="221" width="300" height="28" fill="#dcfce7" opacity=".7"/>
+<text x="210" y="205">0</text><text x="270" y="205">1</text><text x="330" y="205">1</text><text x="390" y="205">0</text><text x="450" y="205">0</text>
+<text x="210" y="240">0</text><text x="270" y="240">1</text><text x="330" y="240">1</text><text x="390" y="240">0</text><text x="450" y="240">0</text>
+</g> <g font-size="13" fill="#475569"><text x="510" y="190">“tea” and
+“coffee” have</text><text x="510" y="208">identical rows, so the
+model</text><text x="510" y="226">treats them as similar
+words,</text><text x="510" y="244">without being told.</text>
+<text x="510" y="120">“like” and “drink”
+also</text><text x="510" y="138">match each other.</text></g>
+</svg>
+<figcaption>
+Each row is a word’s vector. Rows that look alike belong to words used
+in the same way.
+</figcaption>
+</figure>
+<pre class="python"><code>import numpy as np
+corpus = [s.lower().split() for s in [&quot;I like tea&quot;, &quot;I like coffee&quot;, &quot;I drink tea&quot;, &quot;I drink coffee&quot;]]
+vocab = sorted({w for s in corpus for w in s})
+idx = {w: i for i, w in enumerate(vocab)}
+M = np.zeros((len(vocab), len(vocab)), int)
+for s in corpus:
+    for i, w in enumerate(s):
+        for j in range(max(0, i - 1), min(len(s), i + 2)):
+            if i != j:
+                M[idx[w], idx[s[j]]] += 1
+print(vocab); print(M)</code></pre>
+<p>The problem: with a real vocabulary of 50,000 words, the matrix has
+2.5 billion cells, mostly zeros. Methods like SVD and GloVe compress it
+to around 100–300 columns. Word2Vec learns those short vectors
+directly.</p>
+<h4 id="word-embeddings-and-word2vec">Word embeddings and Word2Vec</h4>
+<p>A word embedding is a short, dense vector (often 100–300 numbers) for
+each word, learned so that words used in similar contexts get similar
+vectors. Word2Vec learns them with a small neural network and a fake
+task. There are two versions.</p>
+<figure>
+<svg viewBox="0 0 740 250" role="img" aria-label="CBOW and skip-gram" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<text x="180" y="25" font-size="16" font-weight="700" text-anchor="middle">CBOW:
+context → word</text>
+<text x="560" y="25" font-size="16" font-weight="700" text-anchor="middle">Skip-gram:
+word → context</text> <g font-size="14" text-anchor="middle">
+<rect x="20" y="50" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="65" y="71">the</text>
+<rect x="20" y="95" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="65" y="116">cat</text>
+<rect x="20" y="140" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="65" y="161">on</text>
+<rect x="20" y="185" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="65" y="206">the</text>
+<rect x="150" y="110" width="80" height="50" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="190" y="140">hidden</text>
+<rect x="270" y="118" width="90" height="34" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="315" y="140" font-weight="700">sat
+?</text>
+<rect x="400" y="118" width="90" height="34" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="445" y="140" font-weight="700">sat</text>
+<rect x="520" y="110" width="80" height="50" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="560" y="140">hidden</text>
+<rect x="640" y="50" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="685" y="71">the
+?</text>
+<rect x="640" y="95" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="685" y="116">cat
+?</text>
+<rect x="640" y="140" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="685" y="161">on
+?</text>
+<rect x="640" y="185" width="90" height="32" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="685" y="206">the
+?</text> </g>
+<g stroke="#475569" stroke-width="1.5" fill="none" marker-end="url(#n3)"><path d="M110 66L148 120"/><path d="M110 111L148 128"/><path d="M110 156L148 142"/><path d="M110 201L148 152"/><path d="M230 135H266"/><path d="M490 135H516"/><path d="M600 120L637 70"/><path d="M600 128L637 112"/><path d="M600 142L637 156"/><path d="M600 152L637 198"/></g>
+<text x="370" y="240" font-size="13" fill="#475569" text-anchor="middle">After
+training, the task is thrown away. The hidden-layer weights for each
+word are its embedding.</text>
+</svg>
+<figcaption>
+CBOW is faster and good for frequent words. Skip-gram is slower but
+better for rare words and small datasets.
+</figcaption>
+</figure>
+<p>The fake task is never the point. To predict “sat” from “the cat … on
+the”, the network has to put words that fit the same gaps (“sat”,
+“slept”, “lay”) in similar places. That arrangement of words in space is
+the thing you keep.</p>
+<figure>
+<svg viewBox="0 0 740 270" role="img" aria-label="Word vector arithmetic" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker><marker id="n5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#db2777"/></marker></defs>
+<rect x="10" y="10" width="420" height="250" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<g font-size="15" font-weight="700">
+<circle cx="90" cy="200" r="6" fill="#2563eb"/><text x="70" y="228">man</text>
+<circle cx="230" cy="200" r="6" fill="#2563eb"/><text x="210" y="228">woman</text>
+<circle cx="110" cy="70" r="6" fill="#db2777"/><text x="60" y="55">king</text>
+<circle cx="250" cy="70" r="6" fill="#db2777"/><text x="240" y="55">queen</text>
+<circle cx="330" cy="150" r="5" fill="#94a3b8"/><text x="340" y="155" font-weight="400" font-size="13" fill="#64748b">apple</text>
+<circle cx="370" cy="190" r="5" fill="#94a3b8"/><text x="350" y="215" font-weight="400" font-size="13" fill="#64748b">mango</text>
+</g>
+<g stroke-width="2.5" fill="none"><path d="M96 200H222" stroke="#2563eb" marker-end="url(#n4)"/><path d="M116 70H242" stroke="#db2777" marker-end="url(#n5)"/></g>
+<text x="160" y="190" font-size="12" fill="#2563eb" text-anchor="middle">“female”
+direction</text>
+<text x="180" y="92" font-size="12" fill="#db2777" text-anchor="middle">same
+direction</text>
+<g font-size="15"><text x="460" y="60" font-weight="700">Vector
+arithmetic</text>
+<text x="460" y="95" font-family="ui-monospace,monospace" font-size="14">king
+− man +
+woman</text><text x="460" y="118" font-family="ui-monospace,monospace" font-size="14">≈
+queen</text>
+<text x="460" y="160" font-family="ui-monospace,monospace" font-size="14">Delhi
+− India +
+Japan</text><text x="460" y="183" font-family="ui-monospace,monospace" font-size="14">≈
+Tokyo</text> <text x="460" y="225" font-size="13" fill="#475569">Fruit
+words cluster
+far</text><text x="460" y="243" font-size="13" fill="#475569">away from
+royalty words.</text></g>
+</svg>
+<figcaption>
+Real embeddings have 100 to 300 dimensions; this picture squashes them
+into two. Relationships like gender or capital-of become directions in
+the space.
+</figcaption>
+</figure>
+<p>Similarity between two word vectors is measured with cosine
+similarity: the cosine of the angle between them. 1 means same
+direction, 0 means unrelated, −1 means opposite.</p>
+<pre class="python"><code>from gensim.models import Word2Vec
+from nltk.tokenize import word_tokenize
+
+sentences = [word_tokenize(s.lower()) for s in open(&quot;reviews.txt&quot;, encoding=&quot;utf-8&quot;)]
+model = Word2Vec(sentences, vector_size=100, window=5, min_count=2, sg=1, epochs=10)
+
+print(model.wv[&quot;delivery&quot;][:5])               # first 5 numbers of the vector
+print(model.wv.most_similar(&quot;delivery&quot;, topn=5))
+print(model.wv.similarity(&quot;good&quot;, &quot;great&quot;))
+model.save(&quot;w2v.model&quot;)</code></pre>
+<p><code>sg=1</code> means skip-gram, <code>sg=0</code> means CBOW. With
+a tiny corpus the neighbours will be noisy. For real use, load
+pre-trained vectors:</p>
+<pre class="python"><code>import gensim.downloader as api
+wv = api.load(&quot;glove-wiki-gigaword-100&quot;)       # about 130 MB download
+print(wv.most_similar(positive=[&quot;king&quot;, &quot;woman&quot;], negative=[&quot;man&quot;], topn=1))</code></pre>
+<h2 id="part-3.-libraries-and-sequence-models">Part 3. Libraries and
+sequence models</h2>
+<h3 id="nltk-textblob-spacy-and-gensim-which-to-use">NLTK, TextBlob,
+spaCy and Gensim: which to use</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Library</th>
+<th>Best for</th>
+<th>Style</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NLTK</td>
+<td>Learning; tokenizers, stemmers, corpora, WordNet</td>
+<td>Toolbox of many small pieces</td>
+</tr>
+<tr class="even">
+<td>TextBlob</td>
+<td>Quick results: sentiment, spelling, noun phrases</td>
+<td>Very simple API built on NLTK</td>
+</tr>
+<tr class="odd">
+<td>spaCy</td>
+<td>Production pipelines: fast tokenizing, POS, NER, parsing</td>
+<td>One <code>nlp()</code> call does it all</td>
+</tr>
+<tr class="even">
+<td>Gensim</td>
+<td>Topic models, Word2Vec, Doc2Vec on large corpora</td>
+<td>Streams data, memory-friendly</td>
+</tr>
+<tr class="odd">
+<td>Hugging Face</td>
+<td>Transformers (BERT, etc.); see Module 20</td>
+<td>Pre-trained models</td>
+</tr>
+</tbody>
+</table>
+<h3 id="textblob-in-five-lines">TextBlob in five lines</h3>
+<p>TextBlob gives you a working sentiment score without training
+anything. Polarity runs from −1 (negative) to +1 (positive);
+subjectivity runs from 0 (fact) to 1 (opinion). It uses a dictionary of
+word scores, so it is fast and explainable, but it misses sarcasm and
+domain words.</p>
+<pre class="python"><code>from textblob import TextBlob
+
+b = TextBlob(&quot;The camera is amazing but the battery is terrible.&quot;)
+print(b.sentiment)                    # polarity ~0.1, subjectivity ~0.95
+for s in b.sentences:
+    print(s, s.sentiment.polarity)    # amazing: positive, terrible: negative
+print(TextBlob(&quot;I havv goood speling&quot;).correct())
+print(b.noun_phrases)                 # [&#39;camera&#39;, &#39;battery&#39;]</code></pre>
+<p>Splitting into sentences first is a useful trick: “amazing but
+terrible” averages to neutral, while the two sentences tell you exactly
+what customers like and dislike.</p>
+<h3 id="doc2vec-a-vector-for-a-whole-document">Doc2Vec: a vector for a
+whole document</h3>
+<p>Word2Vec gives one vector per word. To compare whole reviews,
+articles or resumes, you need a vector per document. Averaging word
+vectors is a quick baseline. Doc2Vec does better: during training it
+adds a “paragraph token” for every document, which learns a vector that
+captures what that document is about.</p>
+<pre class="python"><code>from gensim.models.doc2vec import Doc2Vec, TaggedDocument
+
+texts = [&quot;python developer with pandas and sql&quot;,
+         &quot;data analyst skilled in excel and sql&quot;,
+         &quot;chef with ten years in italian cuisine&quot;,
+         &quot;machine learning engineer, python, pytorch&quot;]
+docs = [TaggedDocument(word_tokenize(t.lower()), [i]) for i, t in enumerate(texts)]
+model = Doc2Vec(docs, vector_size=50, min_count=1, epochs=100)
+
+query = model.infer_vector(word_tokenize(&quot;looking for a python ml engineer&quot;))
+print(model.dv.most_similar([query], topn=2))   # likely docs 3 and 0</code></pre>
+<p>This is the idea behind “find similar documents” features. Modern
+systems use transformer embeddings for the same job (Module 24 uses them
+for RAG), but the concept is identical: documents become points, and
+nearby points are similar.</p>
+<h3 id="rnn-reading-in-order">RNN: reading in order</h3>
+<p>Bag of words and averaged vectors lose word order. “Dog bites man”
+and “man bites dog” look identical. A recurrent neural network reads one
+token at a time and carries a hidden state, a running summary of
+everything read so far.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="RNN, LSTM and BiLSTM compared" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker><marker id="n7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#db2777"/></marker></defs>
+<text x="20" y="25" font-size="15" font-weight="700">BiLSTM on “the
+movie was not good”</text> <g font-size="14" text-anchor="middle">
+<g fill="#dbeafe" stroke="#2563eb" stroke-width="2"><rect x="40" y="50" width="90" height="40" rx="8"/><rect x="180" y="50" width="90" height="40" rx="8"/><rect x="320" y="50" width="90" height="40" rx="8"/><rect x="460" y="50" width="90" height="40" rx="8"/><rect x="600" y="50" width="90" height="40" rx="8"/></g>
+<g fill="#fce7f3" stroke="#db2777" stroke-width="2"><rect x="40" y="110" width="90" height="40" rx="8"/><rect x="180" y="110" width="90" height="40" rx="8"/><rect x="320" y="110" width="90" height="40" rx="8"/><rect x="460" y="110" width="90" height="40" rx="8"/><rect x="600" y="110" width="90" height="40" rx="8"/></g>
+<text x="85" y="75">LSTM →</text><text x="225" y="75">LSTM
+→</text><text x="365" y="75">LSTM →</text><text x="505" y="75">LSTM
+→</text><text x="645" y="75">LSTM →</text> <text x="85" y="135">←
+LSTM</text><text x="225" y="135">← LSTM</text><text x="365" y="135">←
+LSTM</text><text x="505" y="135">← LSTM</text><text x="645" y="135">←
+LSTM</text>
+<text x="85" y="185">the</text><text x="225" y="185">movie</text><text x="365" y="185">was</text><text x="505" y="185" font-weight="700">not</text><text x="645" y="185" font-weight="700">good</text>
+</g>
+<g stroke="#2563eb" stroke-width="2" marker-end="url(#n6)"><path d="M130 70H176"/><path d="M270 70H316"/><path d="M410 70H456"/><path d="M550 70H596"/></g>
+<g stroke="#db2777" stroke-width="2" marker-end="url(#n7)"><path d="M180 130H134"/><path d="M320 130H274"/><path d="M460 130H414"/><path d="M600 130H554"/></g>
+<text x="370" y="215" font-size="13" fill="#475569" text-anchor="middle">Forward
+pass reads left to right, backward pass right to left. At “good”, the
+model knows “not” came before.</text>
+</svg>
+<figcaption>
+A BiLSTM is two LSTMs, one reading each way, with their outputs joined
+at every word.
+</figcaption>
+</figure>
+<p>The three sequence models in one paragraph each (Modules 17 and 18 go
+deeper):</p>
+<ul>
+<li>RNN. One hidden state, updated at every step with the same weights.
+Simple, but its memory fades fast because of vanishing gradients, so it
+struggles with long sentences.</li>
+<li>LSTM. Adds a separate cell state and three gates (forget, input,
+output) that learn what to keep, add and reveal. It can remember “not”
+across many words.</li>
+<li>BiLSTM. Two LSTMs, one forward and one backward, so every word sees
+both its left and right context. Very good for tagging tasks (NER, POS)
+and classification, where you have the whole sentence at once. Not
+usable for generating text word by word, because the future is not known
+yet.</li>
+</ul>
+<pre class="python"><code>import tensorflow as tf
+from tensorflow.keras import layers
+
+vocab_size, max_len = 20000, 200
+model = tf.keras.Sequential([
+    layers.Input(shape=(max_len,)),
+    layers.Embedding(vocab_size, 128),               # learn word vectors
+    layers.Bidirectional(layers.LSTM(64)),           # read both ways
+    layers.Dropout(0.3),
+    layers.Dense(1, activation=&quot;sigmoid&quot;),           # positive / negative
+])
+model.compile(&quot;adam&quot;, &quot;binary_crossentropy&quot;, metrics=[&quot;accuracy&quot;])
+
+(xtr, ytr), (xte, yte) = tf.keras.datasets.imdb.load_data(num_words=vocab_size)
+xtr = tf.keras.utils.pad_sequences(xtr, maxlen=max_len)
+xte = tf.keras.utils.pad_sequences(xte, maxlen=max_len)
+model.fit(xtr, ytr, validation_split=0.2, epochs=3, batch_size=64)
+print(model.evaluate(xte, yte))   # around 0.85–0.88 accuracy</code></pre>
+<div class="remember">
+<p>Compare this with TF-IDF plus logistic regression on the same IMDB
+data (about 0.88 too). On short, simple text a classic model often
+matches a neural one. Always build the simple baseline first, then see
+if the extra complexity earns its keep.</p>
+</div>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>You remove stopwords before sentiment analysis and accuracy drops.
+Why?
+</summary>
+Standard stopword lists include negations such as “not”, “no” and “nor”.
+Removing them turns “not good” into “good”. Keep negations, or skip
+stopword removal for sentiment.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Write a regex that matches Indian PIN codes (6 digits, first digit
+not 0).
+</summary>
+<code>\b[1-9]\d{5}\b</code>. The <code>\b</code> stops it matching the
+middle of a longer number.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Lemmatize “better” with WordNet and you get “better”. What went
+wrong?
+</summary>
+The default part of speech is noun. Pass <code>pos="a"</code>
+(adjective) to get “good”. In practice, run POS tagging first and pass
+each word’s tag.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Why can TF-IDF not tell that “cheap” and “inexpensive” mean the
+same?
+</summary>
+Each word is its own column, and the columns are independent. Nothing
+links them. Embeddings fix this because words used in similar contexts
+get similar vectors.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>When would you choose a BiLSTM over a plain LSTM, and when can you
+not use one?
+</summary>
+Choose it when the whole input is available up front (classification,
+NER), because each word benefits from right-hand context. You cannot use
+it for live, word-by-word generation or streaming, where future words do
+not exist yet.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="6" type="1">
+<li>A Word2Vec model trained on 500 tweets gives strange neighbours.
+What would you do?
+</summary>
+500 tweets is far too little data. Load pre-trained vectors (GloVe,
+fastText) or use a pre-trained transformer embedding model, and only
+fine-tune if you have a large domain corpus.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What does IDF do in TF-IDF?
+</summary>
+It lowers the weight of words that appear in many documents (like “the”)
+and raises words that are rare across the corpus.
+</details>
+<details>
+<summary>
+Stemming vs lemmatization in one line?
+</summary>
+Stemming chops endings by rules (may give non-words); lemmatization
+looks up the dictionary form using the part of speech.
+</details>
+<details>
+<summary>
+What is the “company it keeps” idea?
+</summary>
+Words that appear in similar contexts have similar meanings. All word
+embeddings are built on it.
+</details>
+<details>
+<summary>
+Skip-gram predicts what?
+</summary>
+The surrounding context words, given the centre word.
+</details>
+<details>
+<summary>
+Why do LLMs use subword tokens?
+</summary>
+To keep the vocabulary small while never meeting an unknown word: rare
+words are built from known pieces.
+</details>
+<h2 id="project-1-voice-to-text-converter">Project 1: Voice-to-text
+converter</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build an app that turns speech into text:
+upload an audio file (a lecture, a meeting, a voice note) and get a
+transcript with timestamps, a word count and the top keywords.
+Optionally record live from the microphone.</p>
+<p><strong>Skills used.</strong> Speech-to-text with Whisper, text
+cleaning, frequency distribution, Streamlit.</p>
+</div>
+<h3 id="how-speech-to-text-works">How speech-to-text works</h3>
+<figure>
+<svg viewBox="0 0 740 180" role="img" aria-label="Speech to text pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<path d="M20 80q10-40 20 0t20 0 20 0 20-30 20 30 20 0 20 0" stroke="#2563eb" stroke-width="2.5" fill="none"/>
+<text x="80" y="130" font-size="13" text-anchor="middle">sound
+wave</text> <g text-anchor="middle">
+<rect x="185" y="45" width="140" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="255" y="75" font-weight="700" font-size="15">Spectrogram</text><text x="255" y="96" font-size="13">sound
+as a picture</text>
+<rect x="365" y="45" width="140" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="435" y="75" font-weight="700" font-size="15">Encoder</text><text x="435" y="96" font-size="13">transformer</text>
+<rect x="545" y="45" width="180" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="635" y="75" font-weight="700" font-size="15">Decoder</text><text x="635" y="96" font-size="13">writes
+text tokens</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#n8)"><path d="M150 80H181"/><path d="M325 80H361"/><path d="M505 80H541"/></g>
+<text x="635" y="145" font-size="14" text-anchor="middle" font-family="ui-monospace,monospace">“[00:03]
+Good morning…”</text>
+<text x="370" y="172" font-size="13" fill="#475569" text-anchor="middle">Whisper
+is this design, trained on hundreds of thousands of hours of audio in
+many languages.</text>
+</svg>
+<figcaption>
+Audio becomes an image-like spectrogram; a transformer reads it and
+writes text, like translation from sound to words.
+</figcaption>
+</figure>
+<h3 id="step-1.-transcribe-a-file">Step 1. Transcribe a file</h3>
+<p><code>faster-whisper</code> runs the open Whisper models locally on a
+CPU. The <code>small</code> model is a good balance of speed and
+accuracy; <code>base</code> is faster, <code>medium</code> more
+accurate. It also handles Hindi and many Indian languages.</p>
+<pre class="bash"><code>pip install faster-whisper streamlit nltk</code></pre>
+<pre class="python"><code># transcribe.py
+from faster_whisper import WhisperModel
+
+model = WhisperModel(&quot;small&quot;, device=&quot;cpu&quot;, compute_type=&quot;int8&quot;)   # INT8 = smaller, faster (Module 11)
+
+def transcribe(path, language=None):
+    segments, info = model.transcribe(path, language=language, vad_filter=True)
+    rows = [{&quot;start&quot;: round(s.start, 1), &quot;end&quot;: round(s.end, 1), &quot;text&quot;: s.text.strip()}
+            for s in segments]
+    return rows, info.language
+
+if __name__ == &quot;__main__&quot;:
+    rows, lang = transcribe(&quot;meeting.mp3&quot;)
+    print(&quot;Detected language:&quot;, lang)
+    for r in rows:
+        print(f&quot;[{r[&#39;start&#39;]:&gt;6}s] {r[&#39;text&#39;]}&quot;)</code></pre>
+<p><code>vad_filter=True</code> uses voice activity detection to skip
+silence, which speeds things up and avoids made-up text during long
+pauses.</p>
+<h3 id="step-2.-add-nlp-on-the-transcript">Step 2. Add NLP on the
+transcript</h3>
+<pre class="python"><code># analyse.py
+from nltk import FreqDist, word_tokenize
+from nltk.corpus import stopwords
+
+def analyse(text):
+    words = [w.lower() for w in word_tokenize(text) if w.isalpha()]
+    stop = set(stopwords.words(&quot;english&quot;))
+    keywords = FreqDist(w for w in words if w not in stop and len(w) &gt; 2).most_common(10)
+    return {&quot;words&quot;: len(words), &quot;unique&quot;: len(set(words)),
+            &quot;minutes_to_read&quot;: round(len(words) / 200, 1), &quot;keywords&quot;: keywords}</code></pre>
+<h3 id="step-3.-a-streamlit-app">Step 3. A Streamlit app</h3>
+<pre class="python"><code># app.py   run with: streamlit run app.py
+import tempfile, streamlit as st
+from transcribe import transcribe
+from analyse import analyse
+
+st.title(&quot;Voice-to-text converter&quot;)
+f = st.file_uploader(&quot;Upload audio&quot;, type=[&quot;mp3&quot;, &quot;wav&quot;, &quot;m4a&quot;])
+lang = st.selectbox(&quot;Language&quot;, [&quot;auto&quot;, &quot;en&quot;, &quot;hi&quot;, &quot;mr&quot;, &quot;ta&quot;])
+
+if f:
+    st.audio(f)
+    with tempfile.NamedTemporaryFile(suffix=f.name[-4:], delete=False) as tmp:
+        tmp.write(f.getvalue())
+    with st.spinner(&quot;Transcribing…&quot;):
+        rows, detected = transcribe(tmp.name, None if lang == &quot;auto&quot; else lang)
+    text = &quot; &quot;.join(r[&quot;text&quot;] for r in rows)
+    st.caption(f&quot;Detected language: {detected}&quot;)
+    st.dataframe(rows, use_container_width=True)
+    st.json(analyse(text))
+    st.download_button(&quot;Download transcript&quot;, text, &quot;transcript.txt&quot;)</code></pre>
+<p>Extensions: live microphone input with <code>st.audio_input</code>;
+speaker labels (diarization) with <code>pyannote.audio</code>; measure
+accuracy with word error rate (WER) using the <code>jiwer</code> package
+on a clip you transcribed by hand.</p>
+<h2 id="project-2-smart-voice-response-system">Project 2: Smart voice
+response system</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build a speech-to-speech assistant: the user
+speaks, the system understands, decides on a reply (an answer, or a
+translation into another language), and speaks the reply back.</p>
+<p><strong>Skills used.</strong> Speech-to-text, an LLM call for
+understanding and replying, text-to-speech, keeping conversation
+history.</p>
+</div>
+<figure>
+<svg viewBox="0 0 740 220" role="img" aria-label="Speech to speech loop" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="n9" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="60" width="120" height="70" rx="35" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="70" y="90" font-weight="700" font-size="15">User</text><text x="70" y="110" font-size="13">speaks</text>
+<rect x="170" y="60" width="140" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="240" y="90" font-weight="700" font-size="15">Ears:
+STT</text><text x="240" y="110" font-size="13">Whisper</text>
+<rect x="350" y="60" width="160" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="430" y="90" font-weight="700" font-size="15">Brain:
+LLM</text><text x="430" y="110" font-size="13">answer or
+translate</text>
+<rect x="550" y="60" width="140" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="620" y="90" font-weight="700" font-size="15">Mouth:
+TTS</text><text x="620" y="110" font-size="13">gTTS / pyttsx3</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#n9)"><path d="M130 95H166"/><path d="M310 95H346"/><path d="M510 95H546"/><path d="M620 130V175H70V134"/></g>
+<text x="345" y="195" font-size="13" fill="#475569" text-anchor="middle">spoken
+reply; history is kept so follow-up questions make sense</text>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="328" y="50">text</text><text x="528" y="50">text</text><text x="148" y="50">audio</text></g>
+</svg>
+<figcaption>
+Every voice assistant has these three parts. You can swap any one of
+them without touching the others.
+</figcaption>
+</figure>
+<h3 id="step-1.-the-brain">Step 1. The brain</h3>
+<p>This uses the Claude API (set <code>ANTHROPIC_API_KEY</code> or sign
+in with <code>ant auth login</code>, as in Module 3). The system prompt
+picks the mode: assistant or translator.</p>
+<pre class="python"><code># brain.py
+import anthropic
+client = anthropic.Anthropic()
+MODEL = &quot;claude-opus-5-5&quot;
+
+MODES = {
+    &quot;assistant&quot;: &quot;You are a friendly voice assistant. Answer in 1-3 short spoken sentences. &quot;
+                 &quot;No lists, no markdown, no emojis: your reply will be read aloud.&quot;,
+    &quot;translate&quot;: &quot;Translate the user&#39;s words into {lang}. Reply with the translation only.&quot;,
+}
+
+def reply(history, user_text, mode=&quot;assistant&quot;, lang=&quot;Hindi&quot;):
+    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_text})
+    resp = client.messages.create(model=MODEL, max_tokens=300,
+                                  system=MODES[mode].format(lang=lang),
+                                  messages=history[-10:])      # last 5 exchanges
+    text = &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;)
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: text})
+    return text</code></pre>
+<p>Writing “your reply will be read aloud” in the prompt matters:
+without it, LLMs often answer with bullet points and headings, which
+sound strange when spoken.</p>
+<h3 id="step-2.-the-mouth">Step 2. The mouth</h3>
+<pre class="python"><code># mouth.py
+from gtts import gTTS     # pip install gTTS  (needs internet; pyttsx3 works offline)
+
+LANG_CODES = {&quot;English&quot;: &quot;en&quot;, &quot;Hindi&quot;: &quot;hi&quot;, &quot;Marathi&quot;: &quot;mr&quot;, &quot;Tamil&quot;: &quot;ta&quot;}
+
+def speak(text, language=&quot;English&quot;, path=&quot;reply.mp3&quot;):
+    gTTS(text=text, lang=LANG_CODES.get(language, &quot;en&quot;)).save(path)
+    return path</code></pre>
+<h3 id="step-3.-put-it-together">Step 3. Put it together</h3>
+<pre class="python"><code># app.py   run with: streamlit run app.py
+import tempfile, streamlit as st
+from transcribe import transcribe      # from Project 1
+from brain import reply
+from mouth import speak
+
+st.title(&quot;Smart voice response system&quot;)
+mode = st.radio(&quot;Mode&quot;, [&quot;assistant&quot;, &quot;translate&quot;], horizontal=True)
+target = st.selectbox(&quot;Speak back in&quot;, [&quot;English&quot;, &quot;Hindi&quot;, &quot;Marathi&quot;, &quot;Tamil&quot;])
+if &quot;history&quot; not in st.session_state:
+    st.session_state.history = []
+
+audio = st.audio_input(&quot;Press to talk&quot;)
+if audio:
+    with tempfile.NamedTemporaryFile(suffix=&quot;.wav&quot;, delete=False) as tmp:
+        tmp.write(audio.getvalue())
+    rows, _ = transcribe(tmp.name)
+    heard = &quot; &quot;.join(r[&quot;text&quot;] for r in rows)
+    st.write(&quot;You said:&quot;, heard)
+    answer = reply(st.session_state.history, heard, mode, target)
+    st.write(&quot;Reply:&quot;, answer)
+    st.audio(speak(answer, target if mode == &quot;translate&quot; else &quot;English&quot;), autoplay=True)</code></pre>
+<p>Things to measure and improve: total delay from end of speech to
+start of reply (aim for under 3 seconds; the <code>base</code> Whisper
+model and a short <code>max_tokens</code> help), what happens with
+background noise, and how the system handles mixed Hindi-English
+speech.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Tool</th>
+<th>One line</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Clean text</td>
+<td><code>re.sub</code></td>
+<td>Remove tags, URLs, symbols, extra spaces</td>
+</tr>
+<tr class="even">
+<td>Split sentences / words</td>
+<td><code>sent_tokenize</code>, <code>word_tokenize</code></td>
+<td>Use a trained tokenizer, not <code>split(".")</code></td>
+</tr>
+<tr class="odd">
+<td>POS, NER, parsing</td>
+<td>spaCy <code>nlp(text)</code></td>
+<td><code>token.pos_</code>, <code>doc.ents</code></td>
+</tr>
+<tr class="even">
+<td>Base forms</td>
+<td><code>PorterStemmer</code>, <code>WordNetLemmatizer</code></td>
+<td>Pass <code>pos=</code> to the lemmatizer</td>
+</tr>
+<tr class="odd">
+<td>Word counts</td>
+<td><code>FreqDist(tokens).most_common(10)</code></td>
+<td>First look at any corpus</td>
+</tr>
+<tr class="even">
+<td>Counts to features</td>
+<td><code>TfidfVectorizer</code></td>
+<td>Strong, fast baseline</td>
+</tr>
+<tr class="odd">
+<td>Word meaning</td>
+<td><code>Word2Vec(sentences, sg=1)</code></td>
+<td>Similar context, similar vector</td>
+</tr>
+<tr class="even">
+<td>Document meaning</td>
+<td><code>Doc2Vec</code>, transformer embeddings</td>
+<td>Similar documents are close</td>
+</tr>
+<tr class="odd">
+<td>Quick sentiment</td>
+<td><code>TextBlob(t).sentiment</code></td>
+<td>Polarity −1 to +1</td>
+</tr>
+<tr class="even">
+<td>Word order</td>
+<td>LSTM / BiLSTM</td>
+<td>BiLSTM when the whole text is known</td>
+</tr>
+<tr class="odd">
+<td>Speech to text</td>
+<td><code>faster-whisper</code></td>
+<td><code>model.transcribe(path)</code></td>
+</tr>
+<tr class="even">
+<td>Text to speech</td>
+<td><code>gTTS</code>, <code>pyttsx3</code></td>
+<td><code>gTTS(text, lang="hi").save(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 13 does for images what this module did for text.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-11-deep-learning-for-ai-engineers.html"><small>← Previous</small>Module 11 · Deep learning for AI engineers</a>
+<a href="module-13-computer-vision.html"><small>Next →</small>Module 13 · Computer vision</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

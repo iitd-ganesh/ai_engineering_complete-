@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 23 · LangChain, LangGraph and Ollama</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 23 of the AI Engineer course: what LLM frameworks are for,
+LangChain core components (models, prompts, output parsers, chains,
+tools, agents and memory), RAG basics, tool calling, LangGraph state
+graphs with conditional branching and multi-agent designs, production
+benefits, and Ollama for running Llama, Mistral, Qwen and other models
+locally (setup, commands, Modelfiles, local vs cloud, model selection
+and deployment), with a local study assistant project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 23 · LangChain &amp;
+Ollama</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-introduction-to-langchain"
+id="toc-part-1.-introduction-to-langchain">Part 1. Introduction to
+LangChain</a>
+<ul>
+<li><a href="#what-an-llm-framework-does"
+id="toc-what-an-llm-framework-does">What an LLM framework does</a></li>
+<li><a href="#use-cases" id="toc-use-cases">Use cases</a></li>
+</ul></li>
+<li><a href="#part-2.-core-components-of-langchain"
+id="toc-part-2.-core-components-of-langchain">Part 2. Core components of
+LangChain</a>
+<ul>
+<li><a href="#models" id="toc-models">Models</a></li>
+<li><a href="#prompts" id="toc-prompts">Prompts</a></li>
+<li><a href="#chains-sequential-workflows"
+id="toc-chains-sequential-workflows">Chains: sequential
+workflows</a></li>
+<li><a href="#output-parsers-and-structured-output"
+id="toc-output-parsers-and-structured-output">Output parsers and
+structured output</a></li>
+<li><a href="#conditional-workflows"
+id="toc-conditional-workflows">Conditional workflows</a></li>
+<li><a href="#agents-tool-using-systems"
+id="toc-agents-tool-using-systems">Agents: tool-using systems</a></li>
+<li><a href="#memory-short-term-and-long-term"
+id="toc-memory-short-term-and-long-term">Memory: short-term and
+long-term</a></li>
+</ul></li>
+<li><a href="#part-3.-integrating-llms-with-tools-and-data"
+id="toc-part-3.-integrating-llms-with-tools-and-data">Part 3.
+Integrating LLMs with tools and data</a>
+<ul>
+<li><a href="#connecting-apis-databases-and-services"
+id="toc-connecting-apis-databases-and-services">Connecting APIs,
+databases and services</a></li>
+<li><a href="#rag-basics-in-langchain"
+id="toc-rag-basics-in-langchain">RAG basics in LangChain</a></li>
+<li><a href="#tool-calling-and-function-execution"
+id="toc-tool-calling-and-function-execution">Tool calling and function
+execution</a></li>
+<li><a href="#workflow-orchestration"
+id="toc-workflow-orchestration">Workflow orchestration</a></li>
+</ul></li>
+<li><a href="#part-4.-langgraph-for-advanced-workflows"
+id="toc-part-4.-langgraph-for-advanced-workflows">Part 4. LangGraph for
+advanced workflows</a>
+<ul>
+<li><a href="#why-graphs" id="toc-why-graphs">Why graphs?</a></li>
+<li><a href="#a-branching-graph-in-code"
+id="toc-a-branching-graph-in-code">A branching graph in code</a></li>
+<li><a href="#multi-step-reasoning-loops-and-human-approval"
+id="toc-multi-step-reasoning-loops-and-human-approval">Multi-step
+reasoning, loops and human approval</a></li>
+<li><a href="#building-multi-agent-systems"
+id="toc-building-multi-agent-systems">Building multi-agent
+systems</a></li>
+</ul></li>
+<li><a href="#part-5.-production-benefits-of-langchain"
+id="toc-part-5.-production-benefits-of-langchain">Part 5. Production
+benefits of LangChain</a></li>
+<li><a href="#part-6.-ollama-running-llms-locally"
+id="toc-part-6.-ollama-running-llms-locally">Part 6. Ollama: running
+LLMs locally</a>
+<ul>
+<li><a href="#what-ollama-is" id="toc-what-ollama-is">What Ollama
+is</a></li>
+<li><a href="#setup-and-basic-commands"
+id="toc-setup-and-basic-commands">Setup and basic commands</a></li>
+<li><a href="#customisation-with-a-modelfile"
+id="toc-customisation-with-a-modelfile">Customisation with a
+Modelfile</a></li>
+<li><a href="#local-vs-cloud-llms" id="toc-local-vs-cloud-llms">Local vs
+cloud LLMs</a></li>
+<li><a href="#supported-models-and-how-to-choose"
+id="toc-supported-models-and-how-to-choose">Supported models and how to
+choose</a></li>
+<li><a href="#deployment-options" id="toc-deployment-options">Deployment
+options</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-local-study-assistant"
+id="toc-project-local-study-assistant">Project: Local study
+assistant</a>
+<ul>
+<li><a href="#step-1.-notes-retriever"
+id="toc-step-1.-notes-retriever">Step 1. Notes retriever</a></li>
+<li><a href="#step-2.-three-paths" id="toc-step-2.-three-paths">Step 2.
+Three paths</a></li>
+<li><a href="#step-3.-the-graph" id="toc-step-3.-the-graph">Step 3. The
+graph</a></li>
+<li><a href="#step-4.-interface-and-evaluation"
+id="toc-step-4.-interface-and-evaluation">Step 4. Interface and
+evaluation</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 23: LangChain, LangGraph and Ollama</h1>
+<p class="subtitle">Build LLM apps from ready-made parts: prompts,
+models, parsers, chains, tools, memory and agents with LangChain;
+stateful, branching workflows with LangGraph; and private, free models
+on your own laptop with Ollama.</p>
+<div class="meta"><span>Level 5 · Advanced agentic AI</span><span>Study
+time: about 2 weeks</span><span>Project: Local study assistant with
+LangChain, LangGraph and Ollama</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Until now you have called LLM APIs directly. That is the best way to
+learn, and for small apps it is often all you need. As apps grow, the
+same pieces keep appearing: prompt templates, parsing the output,
+calling tools, remembering the conversation, switching between model
+providers, and wiring steps together. Frameworks give you those pieces
+ready-made.</p>
+<p>This module covers three tools that work together. Ollama runs open
+models on your own computer, so you can follow the whole module for free
+and offline. LangChain provides the building blocks. LangGraph arranges
+them into workflows with state, branches and loops.</p>
+<div class="warn">
+<p>These libraries change quickly. The code here uses LangChain 1.x and
+current LangGraph. If an import fails, check the official docs
+(docs.langchain.com) for the current name; the concepts stay the
+same.</p>
+</div>
+<pre class="bash"><code># 1. Install Ollama from ollama.com, then in a terminal:
+ollama pull llama3.2            # a 3B model, about 2 GB
+ollama pull nomic-embed-text    # an embedding model for RAG
+# 2. Python packages
+pip install -U langchain langgraph langchain-ollama</code></pre>
+<h2 id="part-1.-introduction-to-langchain">Part 1. Introduction to
+LangChain</h2>
+<h3 id="what-an-llm-framework-does">What an LLM framework does</h3>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="LangChain building blocks" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="30" width="130" height="60" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="75" y="56" font-size="15" font-weight="700">Prompt</text><text x="75" y="76" font-size="12">template
++ variables</text>
+<rect x="170" y="30" width="130" height="60" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="235" y="56" font-size="15" font-weight="700">Model</text><text x="235" y="76" font-size="12">any
+provider</text>
+<rect x="330" y="30" width="130" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="395" y="56" font-size="15" font-weight="700">Parser</text><text x="395" y="76" font-size="12">text
+→ data</text>
+<rect x="490" y="30" width="240" height="60" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="610" y="56" font-size="15" font-weight="700">Your
+app</text><text x="610" y="76" font-size="12">answer, JSON,
+action</text>
+<rect x="90" y="150" width="130" height="56" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="155" y="175" font-size="15" font-weight="700">Tools</text><text x="155" y="194" font-size="12">APIs,
+DB, search</text>
+<rect x="250" y="150" width="130" height="56" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="315" y="175" font-size="15" font-weight="700">Memory</text><text x="315" y="194" font-size="12">conversation,
+facts</text>
+<rect x="410" y="150" width="130" height="56" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="475" y="175" font-size="15" font-weight="700">Retriever</text><text x="475" y="194" font-size="12">documents
+(RAG)</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#g1)"><path d="M140 60H166"/><path d="M300 60H326"/><path d="M460 60H486"/></g>
+<g stroke="#db2777" stroke-width="1.6" fill="none" stroke-dasharray="4 3"><path d="M155 150L225 94"/><path d="M315 150L245 94"/><path d="M475 150L255 94"/></g>
+<text x="640" y="170" font-size="13" fill="#475569" text-anchor="middle">plugged
+into
+the</text><text x="640" y="188" font-size="13" fill="#475569" text-anchor="middle">model
+when needed</text>
+<text x="370" y="240" font-size="13" fill="#475569" text-anchor="middle">A
+chain links the top row. An agent lets the model decide when to use the
+bottom row.</text>
+</svg>
+<figcaption>
+LangChain’s pieces. Each has a standard interface, so you can swap one
+(say, Ollama for Claude) without touching the rest.
+</figcaption>
+</figure>
+<p>The role of a framework in AI system design:</p>
+<ol type="1">
+<li>Standard interfaces: one way to call 50+ model providers, vector
+stores and tools.</li>
+<li>Ready-made patterns: agents, RAG, memory, structured output,
+retries.</li>
+<li>Composition: small parts that connect into bigger workflows.</li>
+<li>Tooling: tracing and evaluation (LangSmith) to see what happened
+inside a run.</li>
+</ol>
+<p>The trade-off: another layer to learn, and abstractions that can hide
+what is sent to the model. A good habit is to know how to do each step
+with the raw API (as in earlier modules) so you can debug the framework
+when it surprises you.</p>
+<h3 id="use-cases">Use cases</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Use case</th>
+<th>LangChain parts used</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Chatbot with memory</td>
+<td>Prompt, model, memory (checkpointer)</td>
+</tr>
+<tr class="even">
+<td>Automation agent</td>
+<td>Agent, tools, structured output</td>
+</tr>
+<tr class="odd">
+<td>RAG system over documents</td>
+<td>Loaders, splitter, embeddings, vector store, retriever</td>
+</tr>
+<tr class="even">
+<td>Data extraction pipeline</td>
+<td>Prompt, model, structured output, batch calls</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-2.-core-components-of-langchain">Part 2. Core components of
+LangChain</h2>
+<h3 id="models">Models</h3>
+<pre class="python"><code>from langchain_ollama import ChatOllama
+llm = ChatOllama(model=&quot;llama3.2&quot;, temperature=0.2)
+
+reply = llm.invoke(&quot;Explain overfitting in one sentence.&quot;)
+print(reply.content)</code></pre>
+<p>Swapping provider is one line. <code>init_chat_model</code> takes a
+“provider:model” string:</p>
+<pre class="python"><code>from langchain.chat_models import init_chat_model
+llm = init_chat_model(&quot;ollama:llama3.2&quot;)                 # local
+# llm = init_chat_model(&quot;anthropic:claude-opus-5-5&quot;)     # cloud (pip install langchain-anthropic, set ANTHROPIC_API_KEY)</code></pre>
+<h3 id="prompts">Prompts</h3>
+<p>A prompt template is a prompt with blanks to fill in. Templates keep
+prompts in one place, make them testable, and stop you building prompts
+by string concatenation.</p>
+<pre class="python"><code>from langchain_core.prompts import ChatPromptTemplate
+
+prompt = ChatPromptTemplate.from_messages([
+    (&quot;system&quot;, &quot;You are a patient tutor. Explain at the level of a {level} student, in under 80 words.&quot;),
+    (&quot;human&quot;, &quot;{question}&quot;),
+])
+print(prompt.invoke({&quot;level&quot;: &quot;first-year&quot;, &quot;question&quot;: &quot;What is a gradient?&quot;}).to_messages())</code></pre>
+<h3 id="chains-sequential-workflows">Chains: sequential workflows</h3>
+<p>A chain connects components so the output of one becomes the input of
+the next. LangChain uses the <code>|</code> (pipe) operator for this,
+like pipes in a Unix shell.</p>
+<pre class="python"><code>from langchain_core.output_parsers import StrOutputParser
+
+explain = prompt | llm | StrOutputParser()
+print(explain.invoke({&quot;level&quot;: &quot;school&quot;, &quot;question&quot;: &quot;What is a neural network?&quot;}))
+
+# chains compose: explain, then turn the explanation into a quiz question
+quiz_prompt = ChatPromptTemplate.from_template(&quot;Write one multiple-choice question testing this:\n{text}&quot;)
+explain_then_quiz = explain | (lambda text: {&quot;text&quot;: text}) | quiz_prompt | llm | StrOutputParser()
+print(explain_then_quiz.invoke({&quot;level&quot;: &quot;school&quot;, &quot;question&quot;: &quot;What is a neural network?&quot;}))</code></pre>
+<p>Every chain gets the same methods for free: <code>.invoke()</code>
+for one input, <code>.batch()</code> for many in parallel,
+<code>.stream()</code> to get tokens as they are generated.</p>
+<h3 id="output-parsers-and-structured-output">Output parsers and
+structured output</h3>
+<p>A model returns text, but your code wants data. Structured output
+asks the model to fill in a schema and gives you back a Python
+object.</p>
+<pre class="python"><code>from pydantic import BaseModel, Field
+
+class Flashcard(BaseModel):
+    term: str = Field(description=&quot;the concept&quot;)
+    definition: str = Field(description=&quot;one-sentence definition&quot;)
+    difficulty: int = Field(description=&quot;1 easy to 5 hard&quot;)
+
+card_maker = llm.with_structured_output(Flashcard)
+card = card_maker.invoke(&quot;Make a flashcard about backpropagation.&quot;)
+print(card.term, &quot;|&quot;, card.definition, &quot;|&quot;, card.difficulty)</code></pre>
+<p>Small local models are less reliable at structured output than large
+cloud models. Validate the result, and retry or fall back when it
+fails.</p>
+<h3 id="conditional-workflows">Conditional workflows</h3>
+<p>A simple branch can be ordinary Python inside a chain. When branching
+gets complex, with loops or several decision points, move to LangGraph
+(Part 4).</p>
+<pre class="python"><code>def route(inputs):
+    q = inputs[&quot;question&quot;].lower()
+    chosen = code_chain if any(w in q for w in (&quot;python&quot;, &quot;error&quot;, &quot;code&quot;)) else explain
+    return chosen.invoke(inputs)</code></pre>
+<h3 id="agents-tool-using-systems">Agents: tool-using systems</h3>
+<p>An agent is a model in a loop that can call tools (Module 21). In
+LangChain 1.x, <code>create_agent</code> builds that loop for you. Tools
+can be plain Python functions: the function name, type hints and
+docstring tell the model what the tool does and how to call it.</p>
+<pre class="python"><code>from datetime import date
+from langchain.agents import create_agent
+
+def days_until(iso_date: str) -&gt; int:
+    &quot;&quot;&quot;Number of days from today until the given date (YYYY-MM-DD).&quot;&quot;&quot;
+    return (date.fromisoformat(iso_date) - date.today()).days
+
+def study_hours(topics: int, hours_per_topic: float) -&gt; float:
+    &quot;&quot;&quot;Total study hours needed for a number of topics.&quot;&quot;&quot;
+    return topics * hours_per_topic
+
+agent = create_agent(
+    model=&quot;ollama:llama3.1&quot;,                    # a model that supports tool calling
+    tools=[days_until, study_hours],
+    system_prompt=&quot;You are a study planner. Use tools for any date or number calculation.&quot;,
+)
+result = agent.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;,
+          &quot;content&quot;: &quot;My exam is on 2027-03-15. I have 12 topics at 4 hours each. How many hours per day?&quot;}]})
+print(result[&quot;messages&quot;][-1].content)</code></pre>
+<p><code>result["messages"]</code> holds the whole run: the user
+message, each tool call the model made, each tool result, and the final
+answer. Print them all once to see the agent loop at work.</p>
+<h3 id="memory-short-term-and-long-term">Memory: short-term and
+long-term</h3>
+<figure>
+<svg viewBox="0 0 740 200" role="img" aria-label="Short-term and long-term memory" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="10" y="10" width="350" height="180" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="185" y="40" font-size="16" font-weight="700">Short-term
+memory</text>
+<rect x="380" y="10" width="350" height="180" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="555" y="40" font-size="16" font-weight="700">Long-term
+memory</text> </g> <g font-size="13"><text x="30" y="70">• this
+conversation’s messages</text><text x="30" y="95">• stored per thread_id
+by a checkpointer</text><text x="30" y="120">• InMemorySaver (testing),
+SQLite or</text><text x="42" y="138">Postgres savers
+(production)</text><text x="30" y="170" fill="#475569">“What did I just
+ask?”</text> <text x="400" y="70">• facts that last across
+conversations</text><text x="400" y="95">• user name, preferences, past
+results</text><text x="400" y="120">• a store or database the agent
+reads</text><text x="412" y="138">and writes through
+tools</text><text x="400" y="170" fill="#475569">“You prefer examples in
+Python.”</text></g>
+</svg>
+<figcaption>
+Short-term memory makes a conversation coherent. Long-term memory makes
+the assistant personal.
+</figcaption>
+</figure>
+<pre class="python"><code>from langgraph.checkpoint.memory import InMemorySaver
+
+chat = create_agent(model=&quot;ollama:llama3.2&quot;, tools=[], checkpointer=InMemorySaver(),
+                    system_prompt=&quot;You are a friendly study buddy.&quot;)
+cfg = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;priya-1&quot;}}
+chat.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi, I&#39;m Priya and I&#39;m learning CNNs.&quot;}]}, cfg)
+r = chat.invoke({&quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What am I learning?&quot;}]}, cfg)
+print(r[&quot;messages&quot;][-1].content)       # remembers: CNNs</code></pre>
+<p>Change the <code>thread_id</code> and the agent starts a fresh
+conversation. One thread per user session is the usual pattern.</p>
+<h2 id="part-3.-integrating-llms-with-tools-and-data">Part 3.
+Integrating LLMs with tools and data</h2>
+<h3 id="connecting-apis-databases-and-services">Connecting APIs,
+databases and services</h3>
+<p>Any Python function can be a tool, so anything Python can reach, an
+agent can reach: a REST API with <code>requests</code>, a SQL database,
+a spreadsheet, a calendar. Three rules for good tools:</p>
+<ol type="1">
+<li>Clear names and docstrings: the model chooses tools only by reading
+them.</li>
+<li>Narrow inputs: <code>get_order(order_id: str)</code> is safer than
+<code>run_sql(query: str)</code>.</li>
+<li>Helpful errors: return “Order not found, ask the user to check the
+number” rather than raising an exception the model never sees.</li>
+</ol>
+<h3 id="rag-basics-in-langchain">RAG basics in LangChain</h3>
+<p>Module 15 explained RAG and Module 24 builds a full system. Here is
+the LangChain shape, fully local:</p>
+<pre class="python"><code>from langchain_ollama import OllamaEmbeddings
+from langchain_core.vectorstores import InMemoryVectorStore
+from langchain_text_splitters import RecursiveCharacterTextSplitter   # pip install langchain-text-splitters
+
+notes = open(&quot;my_notes.txt&quot;, encoding=&quot;utf-8&quot;).read()
+chunks = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100).split_text(notes)
+store = InMemoryVectorStore.from_texts(chunks, OllamaEmbeddings(model=&quot;nomic-embed-text&quot;))
+retriever = store.as_retriever(search_kwargs={&quot;k&quot;: 3})
+
+rag_prompt = ChatPromptTemplate.from_template(
+    &quot;Answer using only the notes below. If they do not contain the answer, say so.\n\n&quot;
+    &quot;Notes:\n{context}\n\nQuestion: {question}&quot;)
+
+def answer(question):
+    docs = retriever.invoke(question)
+    context = &quot;\n---\n&quot;.join(d.page_content for d in docs)
+    return (rag_prompt | llm | StrOutputParser()).invoke({&quot;context&quot;: context, &quot;question&quot;: question})</code></pre>
+<h3 id="tool-calling-and-function-execution">Tool calling and function
+execution</h3>
+<p>Under the hood, tool calling works the same as in Module 21. The
+model does not run anything: it outputs a tool name and arguments;
+LangChain runs your function and sends the result back.</p>
+<pre class="python"><code>llm_tools = ChatOllama(model=&quot;llama3.1&quot;).bind_tools([days_until])
+msg = llm_tools.invoke(&quot;How many days until 2027-01-01?&quot;)
+print(msg.tool_calls)     # [{&#39;name&#39;: &#39;days_until&#39;, &#39;args&#39;: {&#39;iso_date&#39;: &#39;2027-01-01&#39;}, &#39;id&#39;: ...}]</code></pre>
+<h3 id="workflow-orchestration">Workflow orchestration</h3>
+<p>A typical production app combines all of these: a chain to clean and
+classify input, a retriever for knowledge, an agent with tools for
+actions, memory per user, and tracing to watch it. When the flow has
+several decision points and loops, LangGraph is the better tool for
+orchestrating it.</p>
+<h2 id="part-4.-langgraph-for-advanced-workflows">Part 4. LangGraph for
+advanced workflows</h2>
+<h3 id="why-graphs">Why graphs?</h3>
+<p>A chain is a straight line. Real workflows branch (“if billing, go
+here”), loop (“try again until the test passes”), pause for a human
+(“approve before sending”), and keep state across all of it. LangGraph
+models a workflow as a graph:</p>
+<ul>
+<li>State: a shared dictionary that every step can read and update.</li>
+<li>Nodes: Python functions (steps), which may call an LLM.</li>
+<li>Edges: which node runs next; conditional edges choose based on the
+state.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 740 270" role="img" aria-label="A LangGraph workflow with branching and a loop" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<circle cx="45" cy="120" r="26" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="45" y="125" font-size="12" font-weight="700">START</text>
+<rect x="110" y="95" width="120" height="50" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="170" y="117" font-size="14" font-weight="700">classify</text><text x="170" y="134" font-size="11">LLM
+node</text>
+<rect x="300" y="25" width="130" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="365" y="47" font-size="14" font-weight="700">explain</text><text x="365" y="64" font-size="11">concept
+question</text>
+<rect x="300" y="165" width="130" height="50" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="365" y="187" font-size="14" font-weight="700">write_code</text><text x="365" y="204" font-size="11">coding
+question</text>
+<rect x="500" y="165" width="120" height="50" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="560" y="187" font-size="14" font-weight="700">check</text><text x="560" y="204" font-size="11">run
+the code</text>
+<circle cx="690" cy="120" r="26" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="690" y="125" font-size="12" font-weight="700">END</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#g2)"><path d="M71 120H106"/><path d="M230 110L296 55"/><path d="M230 130L296 185"/><path d="M430 190H496"/><path d="M430 50Q600 50 670 98"/><path d="M620 180L668 135"/><path d="M560 215Q560 255 365 250Q300 248 330 219"/></g>
+<g font-size="12" fill="#475569"><text x="235" y="72">concept</text><text x="235" y="178">code</text><text x="625" y="168">passes</text><text x="440" y="246">fails:
+try again (max 3)</text></g>
+<text x="370" y="18" font-size="13" fill="#475569" text-anchor="middle">state
+= {question, category, draft, attempts, answer}, shared by every
+node</text>
+</svg>
+<figcaption>
+Conditional edges after “classify” and “check” decide where to go next.
+The loop back from “check” is something a plain chain cannot do.
+</figcaption>
+</figure>
+<h3 id="a-branching-graph-in-code">A branching graph in code</h3>
+<pre class="python"><code>from typing import TypedDict, Literal
+from langgraph.graph import StateGraph, START, END
+from langchain_ollama import ChatOllama
+
+llm = ChatOllama(model=&quot;llama3.2&quot;, temperature=0)
+
+class State(TypedDict, total=False):
+    question: str
+    category: str
+    answer: str
+
+def classify(state: State):
+    label = llm.invoke(&quot;Is this a &#39;concept&#39; question or a &#39;code&#39; question? Reply with one word.\n&quot;
+                       + state[&quot;question&quot;]).content.strip().lower()
+    return {&quot;category&quot;: &quot;code&quot; if &quot;code&quot; in label else &quot;concept&quot;}
+
+def explain(state: State):
+    return {&quot;answer&quot;: llm.invoke(&quot;Explain simply, with an analogy:\n&quot; + state[&quot;question&quot;]).content}
+
+def write_code(state: State):
+    return {&quot;answer&quot;: llm.invoke(&quot;Answer with short, commented Python code:\n&quot; + state[&quot;question&quot;]).content}
+
+def route(state: State) -&gt; Literal[&quot;explain&quot;, &quot;write_code&quot;]:
+    return &quot;write_code&quot; if state[&quot;category&quot;] == &quot;code&quot; else &quot;explain&quot;
+
+g = StateGraph(State)
+g.add_node(&quot;classify&quot;, classify)
+g.add_node(&quot;explain&quot;, explain)
+g.add_node(&quot;write_code&quot;, write_code)
+g.add_edge(START, &quot;classify&quot;)
+g.add_conditional_edges(&quot;classify&quot;, route)
+g.add_edge(&quot;explain&quot;, END)
+g.add_edge(&quot;write_code&quot;, END)
+app = g.compile()
+
+out = app.invoke({&quot;question&quot;: &quot;How do I reverse a list in Python?&quot;})
+print(out[&quot;category&quot;], &quot;\n&quot;, out[&quot;answer&quot;])</code></pre>
+<p>Each node returns only the keys it changes; LangGraph merges them
+into the state. <code>app.get_graph().draw_mermaid()</code> prints a
+diagram of your graph, which is a quick way to check the wiring.</p>
+<h3 id="multi-step-reasoning-loops-and-human-approval">Multi-step
+reasoning, loops and human approval</h3>
+<ul>
+<li>Loops: a conditional edge can point back to an earlier node (retry,
+refine, or “keep researching until enough sources”). Keep a counter in
+the state to stop endless loops.</li>
+<li>Persistence: compile with a checkpointer
+(<code>g.compile(checkpointer=InMemorySaver())</code>) and the state is
+saved after each step, so a run can be resumed or inspected.</li>
+<li>Human in the loop: LangGraph can pause before a node (for example
+“send_email”) and wait for a person to approve, then continue from the
+saved state.</li>
+</ul>
+<h3 id="building-multi-agent-systems">Building multi-agent systems</h3>
+<p>In LangGraph, a multi-agent system is a graph whose nodes are agents.
+The common designs:</p>
+<figure>
+<svg viewBox="0 0 740 200" role="img" aria-label="Multi-agent graph patterns" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="125" y="22">Supervisor</text><text x="370" y="22">Pipeline</text><text x="615" y="22">Reviewer
+loop</text></g> <g stroke-width="2" text-anchor="middle" font-size="12">
+<rect x="80" y="40" width="90" height="34" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="125" y="62">supervisor</text>
+<rect x="20" y="120" width="70" height="30" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="55" y="140">research</text>
+<rect x="95" y="120" width="60" height="30" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="125" y="140">math</text>
+<rect x="160" y="120" width="70" height="30" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="195" y="140">writer</text>
+<rect x="265" y="80" width="60" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="295" y="101">plan</text>
+<rect x="340" y="80" width="60" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="370" y="101">do</text>
+<rect x="415" y="80" width="60" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="445" y="101">report</text>
+<rect x="540" y="80" width="70" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="575" y="101">writer</text>
+<rect x="640" y="80" width="80" height="34" rx="8" fill="#fce7f3" stroke="#db2777"/><text x="680" y="101">reviewer</text>
+</g>
+<g stroke="#475569" stroke-width="1.6" fill="none"><path d="M110 74L60 120"/><path d="M125 74V120"/><path d="M140 74L190 120"/><path d="M325 97H340"/><path d="M400 97H415"/><path d="M610 92H640"/><path d="M680 114Q680 150 610 150Q560 150 570 114"/></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="125" y="180">one
+agent decides who works next</text><text x="370" y="150">fixed order of
+specialists</text><text x="640" y="172">revise until approved</text></g>
+</svg>
+<figcaption>
+Start with the simplest that works. Module 15’s support bot was a
+supervisor design written by hand; LangGraph gives it state, persistence
+and tracing.
+</figcaption>
+</figure>
+<h2 id="part-5.-production-benefits-of-langchain">Part 5. Production
+benefits of LangChain</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Benefit</th>
+<th>What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Modular architecture</td>
+<td>Swap the model, vector store or tool without rewriting the app</td>
+</tr>
+<tr class="even">
+<td>Faster prototyping</td>
+<td>Agents, RAG and memory in tens of lines</td>
+</tr>
+<tr class="odd">
+<td>Integration flexibility</td>
+<td>Hundreds of ready connectors: models, databases, loaders, tools</td>
+</tr>
+<tr class="even">
+<td>Scalability</td>
+<td><code>.batch()</code> and async methods; LangGraph persistence for
+long-running work</td>
+</tr>
+<tr class="odd">
+<td>Monitoring and debugging</td>
+<td>LangSmith traces every step, input, output, token count and
+latency</td>
+</tr>
+<tr class="even">
+<td>Optimisation</td>
+<td>Compare prompts and models on a dataset with LangSmith
+evaluations</td>
+</tr>
+</tbody>
+</table>
+<p>Keep the costs in mind too: dependency updates can break code, and
+every abstraction is one more thing to understand when something goes
+wrong. Many teams use LangGraph for orchestration and call model APIs
+directly inside the nodes.</p>
+<h2 id="part-6.-ollama-running-llms-locally">Part 6. Ollama: running
+LLMs locally</h2>
+<h3 id="what-ollama-is">What Ollama is</h3>
+<p>Ollama downloads open-weight models and runs them on your own machine
+with one command. It handles the hard parts: quantised model files
+(Module 11’s INT8 idea, usually 4-bit here), using your GPU or Apple
+Silicon if present, and a local API server at
+<code>http://localhost:11434</code>.</p>
+<h3 id="setup-and-basic-commands">Setup and basic commands</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ollama pull llama3.2</code></td>
+<td>Download a model</td>
+</tr>
+<tr class="even">
+<td><code>ollama run llama3.2</code></td>
+<td>Chat in the terminal (type <code>/bye</code> to exit)</td>
+</tr>
+<tr class="odd">
+<td><code>ollama list</code></td>
+<td>Models you have downloaded</td>
+</tr>
+<tr class="even">
+<td><code>ollama ps</code></td>
+<td>Models loaded in memory right now</td>
+</tr>
+<tr class="odd">
+<td><code>ollama rm llama3.2</code></td>
+<td>Delete a model</td>
+</tr>
+<tr class="even">
+<td><code>ollama serve</code></td>
+<td>Start the API server (the desktop app does this automatically)</td>
+</tr>
+<tr class="odd">
+<td><code>ollama create tutor -f Modelfile</code></td>
+<td>Build a customised model</td>
+</tr>
+</tbody>
+</table>
+<p>Use it from Python with the official client, or through LangChain as
+above:</p>
+<pre class="python"><code>import ollama                     # pip install ollama
+resp = ollama.chat(model=&quot;llama3.2&quot;, messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Give me 3 tips to learn PyTorch.&quot;}])
+print(resp.message.content)</code></pre>
+<p>Or from any language with plain HTTP:</p>
+<pre class="bash"><code>curl http://localhost:11434/api/chat -d &#39;{&quot;model&quot;: &quot;llama3.2&quot;, &quot;stream&quot;: false,
+  &quot;messages&quot;: [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello&quot;}]}&#39;</code></pre>
+<h3 id="customisation-with-a-modelfile">Customisation with a
+Modelfile</h3>
+<pre class="text"><code>FROM llama3.2
+PARAMETER temperature 0.3
+PARAMETER num_ctx 8192
+SYSTEM &quot;You are TutorBot. Explain AI concepts simply, with one Indian everyday example each time.&quot;</code></pre>
+<p><code>ollama create tutor -f Modelfile</code> then
+<code>ollama run tutor</code>. The base model is unchanged; your
+settings and system prompt are layered on top.</p>
+<h3 id="local-vs-cloud-llms">Local vs cloud LLMs</h3>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="Local vs cloud LLMs" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="10" y="10" width="355" height="240" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<rect x="375" y="10" width="355" height="240" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<g font-size="17" font-weight="700" text-anchor="middle"><text x="187" y="40">Local
+(Ollama)</text><text x="552" y="40">Cloud API (Claude, GPT,
+Gemini)</text></g> <g font-size="13">
+<text x="30" y="72" fill="#166534">+ data never leaves your
+machine</text><text x="30" y="96" fill="#166534">+ works offline, no
+network delay</text><text x="30" y="120" fill="#166534">+ no per-token
+cost after hardware</text><text x="30" y="144" fill="#166534">+ full
+control: model, version, settings</text>
+<text x="30" y="178" fill="#b91c1c">− smaller models: weaker
+reasoning</text><text x="30" y="202" fill="#b91c1c">− needs RAM / GPU;
+slow on old laptops</text><text x="30" y="226" fill="#b91c1c">− you
+handle updates and scaling</text> <text x="395" y="72" fill="#1e40af">+
+strongest models available</text><text x="395" y="96" fill="#1e40af">+
+no hardware to manage, scales
+easily</text><text x="395" y="120" fill="#1e40af">+ long context,
+vision, reliable tools</text><text x="395" y="144" fill="#1e40af">+
+always up to date</text> <text x="395" y="178" fill="#b91c1c">− data
+goes to a provider (check
+terms)</text><text x="395" y="202" fill="#b91c1c">− pay per token; needs
+internet</text><text x="395" y="226" fill="#b91c1c">− rate limits,
+provider changes</text> </g>
+</svg>
+<figcaption>
+Many teams use both: local models for private or high-volume simple
+tasks, cloud models for hard reasoning. With LangChain, switching is one
+line.
+</figcaption>
+</figure>
+<p>Features and benefits, in short: privacy and data security (sensitive
+documents stay on your machine, useful for hospitals, law firms and
+personal notes), offline access and low latency, customisation and
+control, and cost efficiency for heavy, repetitive workloads.</p>
+<h3 id="supported-models-and-how-to-choose">Supported models and how to
+choose</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model family</th>
+<th>Sizes</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Llama 3.1 / 3.2 / 3.3 (Meta)</td>
+<td>1B, 3B, 8B, 70B</td>
+<td>General chat; 3.1 and later support tool calling</td>
+</tr>
+<tr class="even">
+<td>Mistral, Mistral Nemo</td>
+<td>7B, 12B</td>
+<td>Fast general use</td>
+</tr>
+<tr class="odd">
+<td>Qwen (Alibaba)</td>
+<td>0.5B to 72B</td>
+<td>Strong at code, maths and many languages</td>
+</tr>
+<tr class="even">
+<td>Gemma (Google)</td>
+<td>1B to 27B</td>
+<td>Efficient, good quality for size</td>
+</tr>
+<tr class="odd">
+<td>Phi (Microsoft)</td>
+<td>3.8B to 14B</td>
+<td>Small but capable reasoning</td>
+</tr>
+<tr class="even">
+<td>DeepSeek-R1 distills</td>
+<td>1.5B to 70B</td>
+<td>Step-by-step reasoning</td>
+</tr>
+<tr class="odd">
+<td>nomic-embed-text, mxbai-embed-large</td>
+<td>Embedding models</td>
+<td>RAG and search</td>
+</tr>
+</tbody>
+</table>
+<p>Model selection strategy:</p>
+<ol type="1">
+<li>Check your memory. Rough guide for 4-bit models: parameters in
+billions × 0.6 ≈ GB of RAM needed. A 3B model needs about 2 GB, an 8B
+about 5 GB, a 70B about 40 GB.</li>
+<li>Start small (llama3.2 3B) and move up only if quality is not good
+enough on your own test questions.</li>
+<li>Need tools? Pick a model whose page on ollama.com lists tool
+support.</li>
+<li>Need Hindi or other languages? Test a few models on real examples;
+quality varies a lot.</li>
+<li>Check each model’s licence for commercial use.</li>
+</ol>
+<h3 id="deployment-options">Deployment options</h3>
+<ul>
+<li>Your laptop: development, personal assistants, private document
+chat.</li>
+<li>A server or cloud VM with a GPU: run <code>ollama serve</code>, set
+<code>OLLAMA_HOST=0.0.0.0</code> to accept network connections, and put
+it behind a firewall or reverse proxy with authentication. Never expose
+port 11434 to the open internet.</li>
+<li>Docker: the official <code>ollama/ollama</code> image, with a volume
+for downloaded models.</li>
+<li>For heavy production traffic, dedicated serving engines (vLLM, TGI)
+handle many users more efficiently; Ollama is best for development and
+small deployments.</li>
+</ul>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>What does the | operator do in prompt | llm | StrOutputParser()?
+</summary>
+It connects components into a chain: the filled-in prompt goes to the
+model, and the model’s message goes to the parser, which returns plain
+text.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Your agent never calls your tool even when it should. Name two
+likely causes.
+</summary>
+The tool’s name or docstring does not make clear when to use it, or the
+model does not support tool calling (for example a small model without
+tool support). Improve the docstring, and use a model listed with tool
+support.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>When would you move from a LangChain chain to a LangGraph graph?
+</summary>
+When the workflow needs branches at several points, loops (retry or
+refine), shared state across steps, pausing for human approval, or
+several cooperating agents.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>A hospital wants a chatbot over patient discharge notes. Local or
+cloud model, and why?
+</summary>
+Probably local (or a cloud provider under a strict data agreement),
+because patient data is sensitive. Ollama keeps the data on hospital
+machines. Quality must be tested carefully, since smaller models make
+more mistakes.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>About how much RAM does an 8B model at 4-bit need?
+</summary>
+About 5 GB (8 × 0.6), plus some extra for the context window.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Name four core LangChain components.
+</summary>
+Models, prompts, output parsers, tools (also chains, agents, memory,
+retrievers).
+</details>
+<details>
+<summary>
+What gives a LangChain agent short-term memory?
+</summary>
+A checkpointer, with a thread_id per conversation.
+</details>
+<details>
+<summary>
+Three parts of a LangGraph graph?
+</summary>
+State, nodes, edges.
+</details>
+<details>
+<summary>
+Ollama’s default local API address?
+</summary>
+http://localhost:11434
+</details>
+<details>
+<summary>
+What is a Modelfile?
+</summary>
+A recipe for a customised Ollama model: base model, parameters and
+system prompt.
+</details>
+<h2 id="project-local-study-assistant">Project: Local study
+assistant</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build a study assistant that runs entirely on
+your laptop: it answers concept questions from your own notes (RAG),
+plans study time with tools, writes and checks small Python snippets,
+and remembers the conversation. LangGraph routes each question to the
+right path.</p>
+<p><strong>Skills used.</strong> Ollama, LangChain prompts, retriever
+and tools, <code>create_agent</code>, LangGraph state and conditional
+edges, memory, Streamlit.</p>
+</div>
+<figure>
+<svg viewBox="0 0 740 210" role="img" aria-label="Study assistant graph" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="g3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="80" width="110" height="50" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="65" y="110" font-size="14" font-weight="700">question</text>
+<rect x="160" y="80" width="110" height="50" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="215" y="110" font-size="14" font-weight="700">router</text>
+<rect x="320" y="10" width="170" height="50" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="405" y="32" font-size="14" font-weight="700">notes_rag</text><text x="405" y="50" font-size="11">retriever
++ LLM</text>
+<rect x="320" y="80" width="170" height="50" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="405" y="102" font-size="14" font-weight="700">planner_agent</text><text x="405" y="120" font-size="11">create_agent
++ date tools</text>
+<rect x="320" y="150" width="170" height="50" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="405" y="172" font-size="14" font-weight="700">coder</text><text x="405" y="190" font-size="11">write
+→ run → retry</text>
+<rect x="560" y="80" width="170" height="50" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="645" y="102" font-size="14" font-weight="700">answer</text><text x="645" y="120" font-size="11">+
+saved to memory</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#g3)"><path d="M120 105H156"/><path d="M270 95L316 40"/><path d="M270 105H316"/><path d="M270 115L316 170"/><path d="M490 35L556 95"/><path d="M490 105H556"/><path d="M490 175L556 115"/></g>
+</svg>
+<figcaption>
+The project graph: one router, three specialist paths, one shared state.
+</figcaption>
+</figure>
+<h3 id="step-1.-notes-retriever">Step 1. Notes retriever</h3>
+<p>Put your study notes (exported from these modules, or your own) into
+<code>notes/</code> as <code>.txt</code> or <code>.md</code> files.
+Build the retriever from Part 3 over all of them, and keep the file name
+in each chunk’s metadata so answers can say which note they came
+from.</p>
+<h3 id="step-2.-three-paths">Step 2. Three paths</h3>
+<ol type="1">
+<li><code>notes_rag</code>: retrieve 3 chunks, answer only from them,
+and list the source files.</li>
+<li><code>planner_agent</code>: <code>create_agent</code> with
+<code>days_until</code>, <code>study_hours</code> and a
+<code>list_topics()</code> tool that reads your notes folder.</li>
+<li><code>coder</code>: ask the model for a Python snippet, run it in a
+subprocess with a 5-second timeout, and if it errors, send the error
+back to the model to fix. Stop after 3 attempts. Run only code you would
+be happy to run yourself, in a folder with nothing important in it.</li>
+</ol>
+<h3 id="step-3.-the-graph">Step 3. The graph</h3>
+<p>Use the branching example from Part 4 as the skeleton: a
+<code>router</code> node that labels the question <code>notes</code>,
+<code>plan</code> or <code>code</code>, a conditional edge to the three
+nodes, and edges to <code>END</code>. Compile with
+<code>InMemorySaver()</code> and pass a <code>thread_id</code>, so
+follow-up questions work.</p>
+<h3 id="step-4.-interface-and-evaluation">Step 4. Interface and
+evaluation</h3>
+<p>Wrap the graph in a Streamlit chat page (see Module 15 for the
+pattern). Then write 15 test questions, 5 per path, and record: was it
+routed correctly, was the answer right, how long did it take. Run the
+same test with two Ollama models (for example <code>llama3.2</code> and
+<code>qwen2.5:7b</code>) and, if you have an API key, with a cloud model
+via <code>init_chat_model</code>. Report quality vs speed vs cost.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Local model</td>
+<td><code>ChatOllama(model="llama3.2")</code></td>
+</tr>
+<tr class="even">
+<td>Any provider</td>
+<td><code>init_chat_model("ollama:llama3.2")</code></td>
+</tr>
+<tr class="odd">
+<td>Prompt template</td>
+<td><code>ChatPromptTemplate.from_messages([("system", …), ("human", "{q}")])</code></td>
+</tr>
+<tr class="even">
+<td>Chain</td>
+<td><code>prompt | llm | StrOutputParser()</code></td>
+</tr>
+<tr class="odd">
+<td>Structured output</td>
+<td><code>llm.with_structured_output(PydanticModel)</code></td>
+</tr>
+<tr class="even">
+<td>Agent</td>
+<td><code>create_agent(model, tools=[fn], system_prompt=…)</code></td>
+</tr>
+<tr class="odd">
+<td>Memory</td>
+<td><code>checkpointer=InMemorySaver()</code> +
+<code>thread_id</code></td>
+</tr>
+<tr class="even">
+<td>Retriever</td>
+<td><code>InMemoryVectorStore.from_texts(...).as_retriever()</code></td>
+</tr>
+<tr class="odd">
+<td>Graph</td>
+<td><code>StateGraph(State)</code>, <code>add_node</code>,
+<code>add_edge</code>, <code>add_conditional_edges</code>,
+<code>compile()</code></td>
+</tr>
+<tr class="even">
+<td>Ollama CLI</td>
+<td><code>pull</code>, <code>run</code>, <code>list</code>,
+<code>ps</code>, <code>rm</code>, <code>create</code></td>
+</tr>
+<tr class="odd">
+<td>Ollama API</td>
+<td><code>http://localhost:11434/api/chat</code></td>
+</tr>
+<tr class="even">
+<td>RAM rule</td>
+<td>billions of parameters × 0.6 ≈ GB at 4-bit</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 24 goes deep on RAG with a production vector database
+(DataStax Astra DB) and builds the same pipelines visually in
+Langflow.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-22-decision-making.html"><small>← Previous</small>Module 22 · Decision making, RL & LLMs</a>
+<a href="module-24-rag-datastax-langflow.html"><small>Next →</small>Module 24 · RAG, DataStax & Langflow</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

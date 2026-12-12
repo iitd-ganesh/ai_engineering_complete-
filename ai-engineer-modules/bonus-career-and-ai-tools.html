@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bonus · Career preparation and AI tools</title>
+<meta name="claude:search" content="Career preparation for AI Engineer
+course students: how applicant tracking systems read resumes, an
+ATS-friendly resume structure with strong project bullets, portfolio
+building with GitHub and live demos, the stages of an AI engineer
+interview with a question bank, mock interview tips, AI mock interviews
+with ready-to-use prompts, and a guide to more than 20 AI tools
+including ChatGPT, Claude, Gemini, NotebookLM, Perplexity, Grok, Gamma,
+Midjourney, Leonardo, Freepik, Krea, Google AI Studio and Notion AI.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Bonus · Career &amp; AI
+tools</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-page" id="toc-how-to-use-this-page">How to
+use this page</a></li>
+<li><a href="#part-1.-an-ats-friendly-resume"
+id="toc-part-1.-an-ats-friendly-resume">Part 1. An ATS-friendly
+resume</a>
+<ul>
+<li><a href="#what-an-ats-does" id="toc-what-an-ats-does">What an ATS
+does</a></li>
+<li><a href="#format-rules" id="toc-format-rules">Format rules</a></li>
+<li><a href="#structure-for-an-ai-engineer-fresher"
+id="toc-structure-for-an-ai-engineer-fresher">Structure for an AI
+engineer fresher</a></li>
+<li><a href="#writing-bullets-that-get-interviews"
+id="toc-writing-bullets-that-get-interviews">Writing bullets that get
+interviews</a></li>
+<li><a href="#keywords-matching-a-job-post"
+id="toc-keywords-matching-a-job-post">Keywords: matching a job
+post</a></li>
+</ul></li>
+<li><a href="#part-2.-portfolio-building"
+id="toc-part-2.-portfolio-building">Part 2. Portfolio building</a>
+<ul>
+<li><a href="#why-a-portfolio-matters-for-freshers"
+id="toc-why-a-portfolio-matters-for-freshers">Why a portfolio matters
+for freshers</a></li>
+<li><a href="#choose-three-flagship-projects"
+id="toc-choose-three-flagship-projects">Choose three flagship
+projects</a></li>
+<li><a href="#a-project-readme-that-gets-read"
+id="toc-a-project-readme-that-gets-read">A project README that gets
+read</a></li>
+<li><a href="#github-hygiene" id="toc-github-hygiene">GitHub
+hygiene</a></li>
+</ul></li>
+<li><a href="#part-3.-interview-preparation"
+id="toc-part-3.-interview-preparation">Part 3. Interview preparation</a>
+<ul>
+<li><a href="#what-an-ai-engineer-interview-looks-like"
+id="toc-what-an-ai-engineer-interview-looks-like">What an AI engineer
+interview looks like</a></li>
+<li><a href="#know-your-own-projects-completely"
+id="toc-know-your-own-projects-completely">Know your own projects
+completely</a></li>
+<li><a href="#question-bank" id="toc-question-bank">Question
+bank</a></li>
+<li><a href="#mock-interview-tips" id="toc-mock-interview-tips">Mock
+interview tips</a></li>
+<li><a href="#ai-mock-interviews" id="toc-ai-mock-interviews">AI mock
+interviews</a></li>
+<li><a href="#a-30-day-job-search-plan"
+id="toc-a-30-day-job-search-plan">A 30-day job search plan</a></li>
+</ul></li>
+<li><a href="#part-4.-20-ai-tools-worth-knowing"
+id="toc-part-4.-20-ai-tools-worth-knowing">Part 4. 20+ AI tools worth
+knowing</a>
+<ul>
+<li><a href="#how-to-think-about-ai-tools"
+id="toc-how-to-think-about-ai-tools">How to think about AI
+tools</a></li>
+<li><a href="#the-tools-one-by-one" id="toc-the-tools-one-by-one">The
+tools, one by one</a></li>
+<li><a href="#using-ai-tools-responsibly-in-your-career"
+id="toc-using-ai-tools-responsibly-in-your-career">Using AI tools
+responsibly in your career</a></li>
+</ul></li>
+<li><a href="#project-your-job-ready-portfolio"
+id="toc-project-your-job-ready-portfolio">Project: Your job-ready
+portfolio</a></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Bonus: Career preparation and AI tools</h1>
+<p class="subtitle">Turn the course into a job: an ATS-friendly resume,
+a portfolio that proves your skills, preparation for AI engineer
+interviews, practice with AI mock interviews, and a guided tour of 20+
+AI tools worth knowing.</p>
+<div class="meta"><span>Bonus · Career</span><span>Study time: about 1
+week, alongside the last modules</span><span>Project: Your job-ready
+portfolio</span></div>
+</header>
+<h2 id="how-to-use-this-page">How to use this page</h2>
+<p>The technical modules taught you to build things. This page is about
+getting someone to pay you to build them. Work through it in the last
+weeks of the course, while your projects are fresh. By the end you
+should have four things: a one-page resume, a GitHub profile with three
+polished projects, a short list of practised interview answers, and a
+habit of doing a mock interview every week.</p>
+<p>The last part is a tour of AI tools. You will use several of them in
+your job search itself: to research companies, practise interviews and
+make a portfolio presentation.</p>
+<h2 id="part-1.-an-ats-friendly-resume">Part 1. An ATS-friendly
+resume</h2>
+<h3 id="what-an-ats-does">What an ATS does</h3>
+<p>Most companies, especially large ones and those hiring many freshers,
+receive far more applications than a recruiter can read. An applicant
+tracking system (ATS) collects the applications, turns each resume into
+plain text, pulls out fields such as name, skills, education and job
+titles, and lets the recruiter search and filter. Workday, Greenhouse,
+Lever, Zoho Recruit and SAP SuccessFactors are common examples.</p>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="How an applicant tracking system processes a resume" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="z1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="60" width="120" height="80" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="70" y="92" font-size="14" font-weight="700">Your
+resume</text><text x="70" y="112" font-size="12">PDF or DOCX</text>
+<rect x="160" y="60" width="130" height="80" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="225" y="92" font-size="14" font-weight="700">Parse</text><text x="225" y="112" font-size="12">file
+→ plain text</text>
+<rect x="320" y="60" width="130" height="80" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="385" y="92" font-size="14" font-weight="700">Extract
+fields</text><text x="385" y="112" font-size="12">skills, titles,
+dates</text>
+<rect x="480" y="60" width="120" height="80" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="540" y="92" font-size="14" font-weight="700">Search</text><text x="540" y="112" font-size="12">“Python
+AND RAG”</text>
+<rect x="630" y="60" width="100" height="80" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="680" y="92" font-size="14" font-weight="700">Recruiter</text><text x="680" y="112" font-size="12">6
+to 30 sec</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#z1)"><path d="M130 100H156"/><path d="M290 100H316"/><path d="M450 100H476"/><path d="M600 100H626"/></g>
+<g font-size="12" fill="#b91c1c" text-anchor="middle">
+<text x="225" y="170">fails on: text in
+images,</text><text x="225" y="186">tables, two columns</text>
+<text x="385" y="170">fails on: odd
+headings</text><text x="385" y="186">like “My journey”</text>
+<text x="540" y="170">fails on: missing
+the</text><text x="540" y="186">job’s exact keywords</text> </g>
+<text x="370" y="235" font-size="13" fill="#334155" text-anchor="middle">Pass
+the machine first, then impress the human in a quick skim.</text>
+</svg>
+<figcaption>
+How an ATS handles your resume, and where a badly formatted resume drops
+out.
+</figcaption>
+</figure>
+<p>There are many myths about an “ATS score” that rejects you
+automatically. In practice, many systems mostly parse and rank, and a
+recruiter does the filtering by searching. Either way, the same two
+rules apply: the text must come out clean, and the words a recruiter
+would search for must be in it.</p>
+<h3 id="format-rules">Format rules</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Do</th>
+<th>Avoid</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One column, simple layout</td>
+<td>Two-column templates, sidebars, text boxes</td>
+</tr>
+<tr class="even">
+<td>Standard headings: Summary, Skills, Projects, Experience, Education,
+Certifications</td>
+<td>Creative headings (“What I bring”)</td>
+</tr>
+<tr class="odd">
+<td>A common font (Calibri, Arial, Garamond) at 10 to 12 pt</td>
+<td>Icons, skill bars, star ratings, photos</td>
+</tr>
+<tr class="even">
+<td>Dates in one format: “Jun 2025 – Dec 2025”</td>
+<td>Text inside images or headers and footers</td>
+</tr>
+<tr class="odd">
+<td>Save as PDF made from Word or Google Docs (or DOCX if asked)</td>
+<td>Scanned PDFs or resumes designed in image editors</td>
+</tr>
+<tr class="even">
+<td>One page for freshers; two pages only with real experience</td>
+<td>Long paragraphs</td>
+</tr>
+<tr class="odd">
+<td>File name <code>Firstname_Lastname_AI_Engineer.pdf</code></td>
+<td><code>resume_final_v3 (2).pdf</code></td>
+</tr>
+</tbody>
+</table>
+<p>Test your resume the way an ATS sees it: open the PDF, select all,
+copy, and paste into a plain text editor. If the order is jumbled or
+words are missing, simplify the layout.</p>
+<h3 id="structure-for-an-ai-engineer-fresher">Structure for an AI
+engineer fresher</h3>
+<figure>
+<svg viewBox="0 0 740 420" role="img" aria-label="Resume layout for a fresher AI engineer" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="150" y="10" width="300" height="400" rx="6" fill="#ffffff" stroke="#334155" stroke-width="2"/>
+<g font-size="11" fill="#334155">
+<rect x="170" y="25" width="260" height="34" rx="4" fill="#e2e8f0"/><text x="300" y="40" text-anchor="middle" font-weight="700">Name
+· AI Engineer</text><text x="300" y="53" text-anchor="middle">phone ·
+email · city · LinkedIn · GitHub</text>
+<rect x="170" y="67" width="260" height="34" rx="4" fill="#f1f5f9"/><text x="178" y="82" font-weight="700">Summary</text><text x="178" y="95">2
+lines: who you are, what you build</text>
+<rect x="170" y="109" width="260" height="44" rx="4" fill="#dbeafe"/><text x="178" y="124" font-weight="700">Skills</text><text x="178" y="137">Languages
+· ML/DL · GenAI · Tools</text><text x="178" y="148">grouped, matching
+the job post</text>
+<rect x="170" y="161" width="260" height="120" rx="4" fill="#dcfce7"/><text x="178" y="176" font-weight="700">Projects
+(the core for freshers)</text> <text x="178" y="193">Project 1 · tech ·
+GitHub · live link</text><text x="186" y="207">• built X using Y, result
+Z</text><text x="186" y="220">• one more measurable bullet</text>
+<text x="178" y="240">Project 2 · same
+pattern</text><text x="178" y="260">Project 3 · same pattern</text>
+<rect x="170" y="289" width="260" height="38" rx="4" fill="#fef3c7"/><text x="178" y="304" font-weight="700">Experience
+/ internships</text><text x="178" y="317">if any, same bullet
+style</text>
+<rect x="170" y="335" width="260" height="30" rx="4" fill="#f1f5f9"/><text x="178" y="354" font-weight="700">Education</text>
+<rect x="170" y="373" width="260" height="28" rx="4" fill="#f1f5f9"/><text x="178" y="391" font-weight="700">Certifications
+· achievements</text> </g> <g font-size="12" fill="#475569">
+<text x="470" y="45">only links you are
+happy</text><text x="470" y="60">for a stranger to open</text>
+<text x="470" y="135">copy exact terms from
+the</text><text x="470" y="150">job post if you have them</text>
+<text x="470" y="215">most space goes
+here:</text><text x="470" y="230">this is your evidence</text>
+<text x="10" y="300" >keep reverse</text><text x="10" y="315">date
+order</text> <text x="10" y="352">degree,
+college,</text><text x="10" y="367">year, CGPA if good</text> </g>
+<g stroke="#94a3b8" stroke-width="1.5"><path d="M432 45H466"/><path d="M432 135H466"/><path d="M432 220H466"/><path d="M110 305H168"/><path d="M120 357H168"/></g>
+</svg>
+<figcaption>
+A one-page, single-column layout. For freshers, projects carry most of
+the weight, so they get most of the space.
+</figcaption>
+</figure>
+<h3 id="writing-bullets-that-get-interviews">Writing bullets that get
+interviews</h3>
+<p>Most weak resumes describe duties (“worked on a chatbot”). Strong
+ones show what you built, with what, and what happened. A reliable
+formula is:</p>
+<blockquote>
+<p>action verb + what you built + the tools you used + a result with a
+number</p>
+</blockquote>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Weak</th>
+<th>Strong</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Made a chatbot using LangChain</td>
+<td>Built a RAG course assistant over 120 pages of notes with LangChain,
+Astra DB and Claude; answered 26 of 30 test questions correctly with
+cited sources</td>
+</tr>
+<tr class="even">
+<td>Did image classification project</td>
+<td>Fine-tuned MobileNetV2 on 54,000 PlantVillage leaf images (38
+classes); 96% validation accuracy, and measured a drop to 71% on 40 real
+field photos</td>
+</tr>
+<tr class="odd">
+<td>Worked on data analysis</td>
+<td>Analysed 3 years of IPL ball-by-ball data with Pandas and SQL; built
+a Power BI dashboard on player strike rates used in a class
+presentation</td>
+</tr>
+<tr class="even">
+<td>Learned deployment</td>
+<td>Deployed a FastAPI agent in Docker on Google Cloud Run with per-user
+rate limits and request tracing</td>
+</tr>
+</tbody>
+</table>
+<p>Use numbers you actually measured. An interviewer will ask how you
+got the 96%, and “I ran the evaluation script on a held-out 20% split”
+is a great answer. An invented number falls apart in one question.</p>
+<div class="warn">
+<p>Never list a skill you cannot discuss for five minutes. If
+“Kubernetes” is on your resume, expect a Kubernetes question.</p>
+</div>
+<h3 id="keywords-matching-a-job-post">Keywords: matching a job post</h3>
+<ol type="1">
+<li>Paste the job description into a document and highlight every skill,
+tool and responsibility.</li>
+<li>For each one you genuinely have, use the same words on your resume.
+If the post says “LLM fine-tuning” and you wrote “training language
+models”, change it.</li>
+<li>Put the most important terms in both the skills section and a
+project bullet, so they appear with evidence.</li>
+<li>Keep a master resume with everything, and make a tailored copy for
+each application. It takes 10 minutes and noticeably improves response
+rates.</li>
+</ol>
+<p>A typical skills block for this course:</p>
+<pre class="text"><code>Languages:     Python, SQL
+ML &amp; DL:       scikit-learn, TensorFlow/Keras, PyTorch, CNN, RNN/LSTM, Transformers
+Generative AI: LLM APIs (Claude, OpenAI, Gemini), prompt engineering, RAG, LangChain,
+               LangGraph, AI agents, Hugging Face, Ollama
+Data:          Pandas, NumPy, Power BI, Excel, Matplotlib
+Tools:         Git/GitHub, Docker, FastAPI, Streamlit, Astra DB, Langflow, n8n</code></pre>
+<h2 id="part-2.-portfolio-building">Part 2. Portfolio building</h2>
+<h3 id="why-a-portfolio-matters-for-freshers">Why a portfolio matters
+for freshers</h3>
+<p>A resume makes claims. A portfolio proves them. For a fresher with no
+job history, a recruiter’s real question is “can this person build
+something that works?”, and a live demo answers it in 30 seconds.</p>
+<figure>
+<svg viewBox="0 0 740 280" role="img" aria-label="Layers of a strong portfolio" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="20" y="20" width="220" height="230" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="130" y="50" font-size="16" font-weight="700">GitHub</text>
+<text x="130" y="78" font-size="12">profile
+README</text><text x="130" y="98" font-size="12">6 pinned
+repositories</text><text x="130" y="118" font-size="12">clean README per
+project</text><text x="130" y="138" font-size="12">regular
+commits</text>
+<text x="130" y="180" font-size="12" font-weight="700">Proves: you write
+code</text>
+<rect x="260" y="20" width="220" height="230" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="370" y="50" font-size="16" font-weight="700">Live
+demos</text> <text x="370" y="78" font-size="12">Hugging Face
+Spaces</text><text x="370" y="98" font-size="12">Streamlit Community
+Cloud</text><text x="370" y="118" font-size="12">a Telegram bot to
+try</text><text x="370" y="138" font-size="12">2-minute video
+walkthrough</text>
+<text x="370" y="180" font-size="12" font-weight="700">Proves: it
+actually works</text>
+<rect x="500" y="20" width="220" height="230" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="610" y="50" font-size="16" font-weight="700">Writing</text>
+<text x="610" y="78" font-size="12">LinkedIn
+posts</text><text x="610" y="98" font-size="12">a short blog per
+project</text><text x="610" y="118" font-size="12">what failed and
+why</text><text x="610" y="138" font-size="12">one-page portfolio
+site</text>
+<text x="610" y="180" font-size="12" font-weight="700">Proves: you can
+explain</text> </g>
+<text x="370" y="272" font-size="13" fill="#334155" text-anchor="middle">Three
+strong, finished projects beat fifteen tutorial copies.</text>
+</svg>
+<figcaption>
+The three layers of a portfolio. Each one answers a different question a
+hiring manager has.
+</figcaption>
+</figure>
+<h3 id="choose-three-flagship-projects">Choose three flagship
+projects</h3>
+<p>From this course, pick three that show range and finish them
+properly:</p>
+<ol type="1">
+<li>One classic ML or data project (for example the IPL analysis, a
+prediction model with a clear evaluation).</li>
+<li>One deep learning project (the plant disease classifier, object
+tracking, or the LSTM forecaster).</li>
+<li>One generative AI or agent project (the RAG course assistant, the
+personal assistant agent, or the multi-agent support bot).</li>
+</ol>
+<p>Then add one personal twist to each, so it is not identical to every
+other student’s. Use data from your city, your college, a family
+business, or a language you speak. “A RAG assistant over Maharashtra
+crop advisories in Marathi” is memorable; “a PDF chatbot” is not.</p>
+<h3 id="a-project-readme-that-gets-read">A project README that gets
+read</h3>
+<pre class="markdown"><code># Leaf Doctor: plant disease detection agent
+
+Send a photo of a leaf, get the likely disease and safe treatment steps.
+**Live demo:** &lt;link&gt;   **Video (2 min):** &lt;link&gt;
+
+![screenshot](docs/screenshot.png)
+
+## What it does
+- Classifies 38 crop/disease classes with a fine-tuned MobileNetV2
+- Asks for a retake when confidence is below 0.7
+- Explains treatment only from a checked knowledge file, in Hindi or English
+
+## Results
+| Test set | Accuracy |
+|---|---|
+| PlantVillage held-out (10,860 images) | 96% |
+| 40 real field photos I took | 71% |
+
+## How it works
+(architecture diagram) · (two or three sentences)
+
+## Run it
+pip install -r requirements.txt &amp;&amp; streamlit run app.py
+
+## What I learned / what I would do next</code></pre>
+<p>Keep the top of the README short: a recruiter reads the first screen
+and the results table. The README itself counts as a writing sample.</p>
+<h3 id="github-hygiene">GitHub hygiene</h3>
+<ul>
+<li>A profile README with one line about you, your three flagship
+projects and how to contact you.</li>
+<li>No API keys in any commit. If one slipped in, revoke it at the
+provider immediately; deleting the file is not enough because it stays
+in Git history.</li>
+<li>A <code>requirements.txt</code>, a <code>.gitignore</code>, and no
+500 MB model files (use Git LFS or download links).</li>
+<li>Meaningful commit messages (“add retake prompt for low confidence”)
+instead of “update”.</li>
+</ul>
+<h2 id="part-3.-interview-preparation">Part 3. Interview
+preparation</h2>
+<h3 id="what-an-ai-engineer-interview-looks-like">What an AI engineer
+interview looks like</h3>
+<p>The exact process varies by company, but most include some of these
+rounds.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Typical interview rounds" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="z2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="5" y="40" width="130" height="90" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="70" y="66" font-size="14" font-weight="700">1.
+Screening</text><text x="70" y="88" font-size="11">recruiter call
+or</text><text x="70" y="104" font-size="11">online test
+(MCQ,</text><text x="70" y="120" font-size="11">aptitude, coding)</text>
+<rect x="155" y="40" width="130" height="90" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="220" y="66" font-size="14" font-weight="700">2.
+Coding</text><text x="220" y="88" font-size="11">Python,
+data</text><text x="220" y="104" font-size="11">structures,
+Pandas,</text><text x="220" y="120" font-size="11">SQL queries</text>
+<rect x="305" y="40" width="130" height="90" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="370" y="66" font-size="14" font-weight="700">3.
+ML and GenAI</text><text x="370" y="88" font-size="11">concepts,
+your</text><text x="370" y="104" font-size="11">projects in
+depth,</text><text x="370" y="120" font-size="11">trade-offs</text>
+<rect x="455" y="40" width="130" height="90" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="520" y="66" font-size="14" font-weight="700">4.
+Design</text><text x="520" y="88" font-size="11">“design a
+RAG</text><text x="520" y="104" font-size="11">system
+for…”,</text><text x="520" y="120" font-size="11">or a take-home</text>
+<rect x="605" y="40" width="130" height="90" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="670" y="66" font-size="14" font-weight="700">5.
+HR / fit</text><text x="670" y="88" font-size="11">motivation,
+team</text><text x="670" y="104" font-size="11">stories,
+salary,</text><text x="670" y="120" font-size="11">notice period</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#z2)"><path d="M135 85H151"/><path d="M285 85H301"/><path d="M435 85H451"/><path d="M585 85H601"/></g>
+<text x="370" y="175" font-size="13" fill="#334155" text-anchor="middle">Startups
+often merge rounds 2 to 4 into one long technical conversation.</text>
+<text x="370" y="197" font-size="13" fill="#334155" text-anchor="middle">Service
+companies often start with an online aptitude and coding test.</text>
+</svg>
+<figcaption>
+Common interview stages. Prepare for each one separately; they test
+different things.
+</figcaption>
+</figure>
+<h3 id="know-your-own-projects-completely">Know your own projects
+completely</h3>
+<p>The most common technical round for freshers is “walk me through a
+project on your resume”. Prepare a two-minute story for each flagship
+project, then expect follow-ups:</p>
+<ul>
+<li>Why did you choose this model or approach, and what else did you
+consider?</li>
+<li>How did you evaluate it? What was the baseline?</li>
+<li>What went wrong, and how did you find and fix it?</li>
+<li>How would it change with 100 times more users or data?</li>
+<li>If you had two more weeks, what would you improve?</li>
+</ul>
+<p>Practise saying it out loud. Knowing a project and explaining it
+under pressure are different skills.</p>
+<h3 id="question-bank">Question bank</h3>
+<details>
+<summary>
+Explain overfitting and two ways to reduce it.
+</summary>
+The model learns the training data, including its noise, and does worse
+on new data. You see it when training accuracy keeps rising while
+validation accuracy falls. Fixes: more data or data augmentation,
+regularisation (L2, dropout), a simpler model, early stopping.
+</details>
+<details>
+<summary>
+Precision vs recall: which matters more for a disease screening model?
+</summary>
+Usually recall: missing a sick patient (false negative) is worse than a
+false alarm that a doctor then checks. For a spam filter it is the other
+way round, since sending a real email to spam is costly.
+</details>
+<details>
+<summary>
+What is attention in a transformer, in simple words?
+</summary>
+Each word looks at every other word and decides how much each one
+matters for its own meaning. “Bank” pays attention to “river” or “loan”
+to know which bank it is. The model learns these weights during
+training.
+</details>
+<details>
+<summary>
+What is RAG, and why use it instead of fine-tuning?
+</summary>
+Retrieval-augmented generation finds relevant passages from your
+documents and puts them in the prompt, so the model answers from them.
+It is cheaper than fine-tuning, updates instantly when documents change,
+and can cite sources. Fine-tuning suits changing the model’s style or
+teaching a format, not adding facts that change.
+</details>
+<details>
+<summary>
+How would you reduce hallucinations in an LLM app?
+</summary>
+Ground answers in retrieved sources and ask the model to cite them; tell
+it to say “I don’t know” when the sources are silent; improve retrieval
+quality; use structured outputs; check answers with a second pass; and
+measure on a test set.
+</details>
+<details>
+<summary>
+What is the difference between a chain and an agent?
+</summary>
+A chain runs fixed steps in a fixed order that you wrote. An agent lets
+the LLM choose which tool to call next, in a loop, until it decides it
+is done.
+</details>
+<details>
+<summary>
+Design: a WhatsApp bot answering questions from a college’s 300-page
+handbook.
+</summary>
+Ingest: parse the PDF, chunk at 500 to 800 tokens with overlap, embed,
+store in a vector database with page numbers. Query: embed the question,
+retrieve top 4, prompt the LLM to answer only from them and cite pages.
+Interface: a webhook (Twilio or the WhatsApp Business API) calling a
+FastAPI service. Add conversation memory by phone number, rate limits,
+logging, a “talk to the office” fallback, and an evaluation set of 50
+real student questions.
+</details>
+<details>
+<summary>
+SQL: find the second highest salary from an employees table.
+</summary>
+<code>SELECT MAX(salary) FROM employees WHERE salary &lt; (SELECT MAX(salary) FROM employees);</code>
+or, with window functions,
+<code>DENSE_RANK() OVER (ORDER BY salary DESC)</code> and filter rank =
+2.
+</details>
+<details>
+<summary>
+Tell me about a time something you built did not work.
+</summary>
+Use the STAR pattern: Situation (the project), Task (what you needed),
+Action (how you debugged it, step by step), Result (what changed, with a
+number if possible), and one line on what you learned. A real failure
+story told honestly is far stronger than “I never had problems”.
+</details>
+<details>
+<summary>
+Why do you want to work here?
+</summary>
+Name something specific: a product you used, a blog post by their team,
+a problem they solve that connects to your project. “Your team’s work on
+vernacular voice bots connects to my plant disease agent, which already
+replies in Hindi” beats “it is a great company”.
+</details>
+<h3 id="mock-interview-tips">Mock interview tips</h3>
+<p>Before:</p>
+<ul>
+<li>Research the company: product, customers, recent news, tech stack
+from their job posts and engineering blog.</li>
+<li>Re-read the job description and your own resume; every line on it is
+fair game.</li>
+<li>For online interviews, test camera, microphone and internet 30
+minutes early. Sit facing a window or a lamp, with a plain
+background.</li>
+<li>Keep a glass of water, a notebook and your project links open.</li>
+</ul>
+<p>During:</p>
+<ul>
+<li>Think aloud in technical questions. Interviewers grade your
+reasoning, not only the final answer.</li>
+<li>If you do not know, say so, then reason from what you do know: “I
+haven’t used Kubernetes, but I’ve deployed with Docker, and I understand
+it manages many containers. I’d expect it to handle…”</li>
+<li>Ask a clarifying question before designing anything: “How many
+users? Which languages? Is cost a concern?”</li>
+<li>Answer in about one to two minutes, then stop and let them ask
+follow-ups.</li>
+<li>Keep a calm pace. Pausing for three seconds to think looks
+confident, not slow.</li>
+</ul>
+<p>After:</p>
+<ul>
+<li>Write down every question you were asked within an hour, and how you
+answered.</li>
+<li>Improve one weak answer before the next interview.</li>
+<li>Send a short thank-you note if you have the recruiter’s email.</li>
+</ul>
+<div class="tip">
+<p>Record yourself on video answering “tell me about yourself” and one
+project walkthrough. Watching it once is uncomfortable and more useful
+than ten silent rehearsals: you will notice filler words, speed and eye
+contact immediately.</p>
+</div>
+<h3 id="ai-mock-interviews">AI mock interviews</h3>
+<p>AI tools let you practise any time. Voice modes in ChatGPT, Gemini
+and Claude (on mobile apps) let you speak your answers, and dedicated
+interview-practice apps add analysis of pace and filler words. Some
+platforms also analyse video for eye contact and expression; treat that
+feedback as a rough guide, not a verdict.</p>
+<p>A good AI mock interview needs a good prompt. Paste your resume and
+the job description, then use something like this:</p>
+<pre class="text"><code>You are an experienced interviewer hiring a fresher AI Engineer at a mid-size Indian
+product company. Below are my resume and the job description.
+
+Run a realistic 25-minute technical interview:
+- Ask one question at a time and wait for my answer.
+- Start with &quot;tell me about yourself&quot;, then go deep into one project on my resume
+  with at least three follow-up questions.
+- Then ask 3 ML/GenAI concept questions and 1 small system design question
+  matching the job description.
+- Do not give feedback during the interview.
+
+At the end, give feedback in a table: question, what was good, what was missing,
+a stronger sample answer, and a score out of 5. Then list my top 3 areas to improve.
+
+RESUME:
+...
+JOB DESCRIPTION:
+...</code></pre>
+<p>Variations worth trying: “act as a strict interviewer who challenges
+every claim”, “ask only SQL and Pandas questions with increasing
+difficulty”, or “ask HR questions and point out where my answers sound
+memorised”.</p>
+<div class="warn">
+<p>Use AI mocks for practice volume, and human mocks (with your trainer,
+classmates or seniors) for realistic pressure. An AI interviewer is
+patient and polite in a way that real interviews are not. Never use an
+AI tool to answer questions for you during a real interview: it is
+dishonest, it is often detected, and it gets offers withdrawn.</p>
+</div>
+<h3 id="a-30-day-job-search-plan">A 30-day job search plan</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Week</th>
+<th>Goals</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Finish the resume and test it with copy-paste. Polish two flagship
+READMEs. Update LinkedIn headline and About.</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Deploy two live demos. Record a 2-minute video for one. Practise
+project walkthroughs aloud. One AI mock interview.</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Apply to 5 to 10 well-matched roles a day with tailored resumes.
+Message alumni at target companies. One human mock interview.</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Keep applying. Revise the question bank. Write one LinkedIn post
+about a project. Review every interview and fix one weak answer.</td>
+</tr>
+</tbody>
+</table>
+<p>Track applications in a simple sheet: company, role, date applied,
+link, contact, status, next step. Searching for a first job takes time,
+often months, so the routine matters more than any single
+application.</p>
+<h2 id="part-4.-20-ai-tools-worth-knowing">Part 4. 20+ AI tools worth
+knowing</h2>
+<h3 id="how-to-think-about-ai-tools">How to think about AI tools</h3>
+<p>New AI tools launch every week, and features, prices and free limits
+change constantly. The skill that lasts is knowing which kind of tool
+fits which job, and checking each tool’s current terms yourself.</p>
+<figure>
+<svg viewBox="0 0 740 330" role="img" aria-label="Map of AI tools by category" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="10" y="10" width="235" height="150" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="127" y="38" font-size="15" font-weight="700">Assistants</text><text x="127" y="62" font-size="12">ChatGPT
+· Claude · Gemini</text><text x="127" y="80" font-size="12">Grok ·
+Microsoft Copilot</text><text x="127" y="98" font-size="12">Meta AI ·
+DeepSeek</text><text x="127" y="136" font-size="11" fill="#475569">write,
+explain, code, plan</text>
+<rect x="253" y="10" width="235" height="150" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="370" y="38" font-size="15" font-weight="700">Research
+and study</text><text x="370" y="62" font-size="12">Perplexity ·
+NotebookLM</text><text x="370" y="80" font-size="12">Consensus ·
+Elicit</text><text x="370" y="98" font-size="12">Deep research
+modes</text><text x="370" y="136" font-size="11" fill="#475569">answers
+with sources</text>
+<rect x="496" y="10" width="235" height="150" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="613" y="38" font-size="15" font-weight="700">Productivity</text><text x="613" y="62" font-size="12">Gamma
+· Notion AI</text><text x="613" y="80" font-size="12">Canva · Napkin
+AI</text><text x="613" y="98" font-size="12">Otter ·
+Fireflies</text><text x="613" y="136" font-size="11" fill="#475569">slides,
+docs, notes, meetings</text>
+<rect x="10" y="170" width="235" height="150" rx="14" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="127" y="198" font-size="15" font-weight="700">Images
+and design</text><text x="127" y="222" font-size="12">Midjourney ·
+Leonardo</text><text x="127" y="240" font-size="12">Freepik ·
+Krea</text><text x="127" y="258" font-size="12">Ideogram · Adobe
+Firefly</text><text x="127" y="296" font-size="11" fill="#475569">pictures
+from text</text>
+<rect x="253" y="170" width="235" height="150" rx="14" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="370" y="198" font-size="15" font-weight="700">Video
+and audio</text><text x="370" y="222" font-size="12">Veo · Runway ·
+Kling</text><text x="370" y="240" font-size="12">ElevenLabs ·
+Suno</text><text x="370" y="258" font-size="12">HeyGen ·
+Synthesia</text><text x="370" y="296" font-size="11" fill="#475569">clips,
+voices, music</text>
+<rect x="496" y="170" width="235" height="150" rx="14" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="613" y="198" font-size="15" font-weight="700">Builder
+tools</text><text x="613" y="222" font-size="12">Google AI Studio ·
+Hugging Face</text><text x="613" y="240" font-size="12">GitHub Copilot ·
+Cursor</text><text x="613" y="258" font-size="12">Claude Code · n8n ·
+Langflow</text><text x="613" y="296" font-size="11" fill="#475569">build
+AI into products</text> </g>
+</svg>
+<figcaption>
+Six families of AI tools. As an AI engineer you will mostly live in the
+top row and the builder tools, but you should know what the others can
+do.
+</figcaption>
+</figure>
+<h3 id="the-tools-one-by-one">The tools, one by one</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Tool</th>
+<th>Made by</th>
+<th>What it is good at</th>
+<th>Try this</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ChatGPT</td>
+<td>OpenAI</td>
+<td>General assistant: writing, coding, analysis of uploaded files,
+image generation, voice conversation</td>
+<td>Upload a CSV and ask for a cleaned version plus three charts</td>
+</tr>
+<tr class="even">
+<td>Claude</td>
+<td>Anthropic</td>
+<td>Long documents, careful writing and reasoning, strong coding help;
+Artifacts make small apps and documents you can share</td>
+<td>Paste a job description and your resume and ask for a gap
+analysis</td>
+</tr>
+<tr class="odd">
+<td>Gemini</td>
+<td>Google</td>
+<td>Multimodal assistant tied into Google apps (Gmail, Docs, Drive);
+handles text, images, audio and video</td>
+<td>Ask it to summarise a long YouTube lecture from its link</td>
+</tr>
+<tr class="even">
+<td>Grok</td>
+<td>xAI</td>
+<td>Assistant built into X (Twitter), with access to recent posts on
+X</td>
+<td>Ask what people on X are saying about a new AI model this week</td>
+</tr>
+<tr class="odd">
+<td>Microsoft Copilot</td>
+<td>Microsoft</td>
+<td>Assistant inside Windows, Edge and Microsoft 365 (Word, Excel,
+PowerPoint)</td>
+<td>Ask Copilot in Excel to explain a formula you inherited</td>
+</tr>
+<tr class="even">
+<td>Perplexity</td>
+<td>Perplexity AI</td>
+<td>Search engine that answers with numbered sources</td>
+<td>Research a company before an interview and open every cited
+source</td>
+</tr>
+<tr class="odd">
+<td>NotebookLM</td>
+<td>Google</td>
+<td>Study assistant over your own sources: summaries, Q&amp;A with
+citations, audio and video overviews, mind maps, quizzes</td>
+<td>Upload this course’s module pages and generate a quiz for
+revision</td>
+</tr>
+<tr class="even">
+<td>Consensus</td>
+<td>Consensus</td>
+<td>Searches peer-reviewed research papers and summarises findings</td>
+<td>Find papers on RAG evaluation for a project report</td>
+</tr>
+<tr class="odd">
+<td>Gamma</td>
+<td>Gamma</td>
+<td>Presentations, documents and simple web pages from a prompt or
+outline</td>
+<td>Turn your project README into a 6-slide portfolio deck</td>
+</tr>
+<tr class="even">
+<td>Notion AI</td>
+<td>Notion</td>
+<td>Writing, summarising and Q&amp;A inside your Notion workspace</td>
+<td>Keep your job tracker in Notion and ask it which applications need
+follow-up</td>
+</tr>
+<tr class="odd">
+<td>Canva (Magic Studio)</td>
+<td>Canva</td>
+<td>Design tool with AI writing, image and background tools</td>
+<td>Make a clean project thumbnail for GitHub and LinkedIn</td>
+</tr>
+<tr class="even">
+<td>Napkin AI</td>
+<td>Napkin</td>
+<td>Turns text into diagrams and simple infographics</td>
+<td>Paste your system design notes and get a diagram to edit</td>
+</tr>
+<tr class="odd">
+<td>Midjourney</td>
+<td>Midjourney</td>
+<td>High-quality artistic images from text prompts</td>
+<td>Create a cover image for a blog post about your project</td>
+</tr>
+<tr class="even">
+<td>Leonardo AI</td>
+<td>Leonardo (part of Canva)</td>
+<td>Images for games, concept art and design, with fine control over
+style</td>
+<td>Generate a consistent set of icons for an app idea</td>
+</tr>
+<tr class="odd">
+<td>Freepik</td>
+<td>Freepik</td>
+<td>Stock photos, vectors and an AI suite for generating and editing
+images</td>
+<td>Find or generate illustrations for a presentation</td>
+</tr>
+<tr class="even">
+<td>Krea</td>
+<td>Krea</td>
+<td>Real-time image generation, upscaling and video tools for
+creators</td>
+<td>Sketch roughly and watch it render live into an image</td>
+</tr>
+<tr class="odd">
+<td>Adobe Firefly</td>
+<td>Adobe</td>
+<td>Image generation and editing built into Photoshop and Express</td>
+<td>Extend or clean up a photo for your portfolio site</td>
+</tr>
+<tr class="even">
+<td>Veo</td>
+<td>Google</td>
+<td>Text-to-video and image-to-video model, available through Gemini and
+Google’s creative tools</td>
+<td>Make a short intro clip for your project video</td>
+</tr>
+<tr class="odd">
+<td>Runway</td>
+<td>Runway</td>
+<td>Video generation and AI video editing</td>
+<td>Remove a background or generate b-roll for a demo video</td>
+</tr>
+<tr class="even">
+<td>ElevenLabs</td>
+<td>ElevenLabs</td>
+<td>Realistic text-to-speech and voice in many languages</td>
+<td>Add a Hindi voice-over to a project demo</td>
+</tr>
+<tr class="odd">
+<td>Google AI Studio</td>
+<td>Google</td>
+<td>Developer playground for Gemini models; get an API key and test
+prompts</td>
+<td>Prototype a prompt, then click “get code” to use it in Python</td>
+</tr>
+<tr class="even">
+<td>Hugging Face</td>
+<td>Hugging Face</td>
+<td>Open models, datasets and free Spaces to host demos</td>
+<td>Host your Streamlit or Gradio demo on Spaces</td>
+</tr>
+<tr class="odd">
+<td>GitHub Copilot</td>
+<td>GitHub / Microsoft</td>
+<td>AI pair programmer inside VS Code and other editors</td>
+<td>Ask it to write tests for one of your project’s functions</td>
+</tr>
+<tr class="even">
+<td>Cursor</td>
+<td>Anysphere</td>
+<td>Code editor built around AI chat and edits across files</td>
+<td>Ask it to explain an unfamiliar open-source repository</td>
+</tr>
+<tr class="odd">
+<td>Claude Code</td>
+<td>Anthropic</td>
+<td>Coding agent that works in your terminal, IDE or browser on a whole
+repository</td>
+<td>Ask it to add a FastAPI endpoint and tests to a project</td>
+</tr>
+</tbody>
+</table>
+<div class="remember">
+<p>About Sora: the syllabus lists OpenAI’s Sora video generator. OpenAI
+announced in March 2026 that it was shutting down the Sora app and API,
+so use Veo, Runway or Kling for AI video instead. This is a good example
+of why you should check a tool’s current status before building on
+it.</p>
+</div>
+<div class="tip">
+<p>Grok and Groq are different things. Grok is xAI’s chatbot. Groq is a
+company that runs open models on custom chips with very fast responses;
+developers use its API when speed matters. Mixing them up in an
+interview is an easy way to lose a point.</p>
+</div>
+<h3 id="using-ai-tools-responsibly-in-your-career">Using AI tools
+responsibly in your career</h3>
+<ul>
+<li>Check facts. Assistants still make confident mistakes, especially
+about numbers, dates, citations and recent events.</li>
+<li>Protect private data. Do not paste company code, customer data or
+other people’s personal details into consumer tools unless your employer
+has approved them.</li>
+<li>Respect copyright and licences. Check the terms before using
+generated images or music commercially, and never present AI-generated
+work as hand-made when that matters (for example in a design
+portfolio).</li>
+<li>Be honest about AI help. Using AI to write a first draft of your
+resume is fine; claiming skills or results the AI made up is not.</li>
+</ul>
+<h2 id="project-your-job-ready-portfolio">Project: Your job-ready
+portfolio</h2>
+<div class="project">
+<p><strong>Goal.</strong> Finish the course with everything you need to
+apply: a tested resume, a GitHub profile with three flagship projects
+and live demos, a portfolio presentation, and recorded practice
+interviews.</p>
+<p><strong>Skills used.</strong> Writing, project documentation,
+deployment, AI tools (Gamma, NotebookLM, an assistant for mock
+interviews), self-review.</p>
+</div>
+<ol type="1">
+<li>Resume. Write a one-page resume using the structure in Part 1. Do
+the copy-paste test. Ask an AI assistant to act as a recruiter for a
+specific job post and list missing keywords and weak bullets, then fix
+them yourself.</li>
+<li>Three flagship projects. For each: a README following the template,
+a results table with numbers you measured, and a live demo or a 2-minute
+video.</li>
+<li>GitHub profile. A profile README, six pinned repositories, no
+secrets in history.</li>
+<li>Portfolio deck. Use Gamma (or Google Slides) to make a 6 to 8 slide
+deck: about you, three projects (problem, approach, result, link),
+skills, contact. Use it when someone asks “tell me about your work” on a
+video call.</li>
+<li>Revision notebook. Load your notes and these module pages into
+NotebookLM and generate a quiz for each module. Note every question you
+get wrong.</li>
+<li>Interview practice. Do two AI mock interviews with the prompt above
+and one with a classmate or your trainer. Record yourself once. Write a
+one-page reflection: three answers you improved and how.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Topic</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ATS</td>
+<td>Parses your resume into text and fields; recruiters search it by
+keywords</td>
+</tr>
+<tr class="even">
+<td>Format</td>
+<td>One column, standard headings, no tables or images, PDF from Word or
+Docs</td>
+</tr>
+<tr class="odd">
+<td>Copy-paste test</td>
+<td>Select all in the PDF, paste in a text editor, check order and
+content</td>
+</tr>
+<tr class="even">
+<td>Bullet formula</td>
+<td>Action verb + what you built + tools + measured result</td>
+</tr>
+<tr class="odd">
+<td>Keywords</td>
+<td>Use the job post’s exact words for skills you really have</td>
+</tr>
+<tr class="even">
+<td>Portfolio</td>
+<td>GitHub + live demos + writing; three finished projects with a
+personal twist</td>
+</tr>
+<tr class="odd">
+<td>README</td>
+<td>Demo link and results table on the first screen</td>
+</tr>
+<tr class="even">
+<td>Project questions</td>
+<td>Why this approach, how evaluated, what failed, how it scales, what
+next</td>
+</tr>
+<tr class="odd">
+<td>Behavioural answers</td>
+<td>STAR: situation, task, action, result</td>
+</tr>
+<tr class="even">
+<td>Interview habits</td>
+<td>Think aloud, clarify before designing, say what you don’t know and
+reason on</td>
+</tr>
+<tr class="odd">
+<td>AI mock interview</td>
+<td>Resume + JD + “one question at a time, feedback only at the
+end”</td>
+</tr>
+<tr class="even">
+<td>AI tools</td>
+<td>Know the family each belongs to, check current features and terms
+yourself</td>
+</tr>
+</tbody>
+</table>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-25-bots-and-agents.html"><small>← Previous</small>Module 25 · Bots & agents</a>
+<a href="index.html"><small>→</small>All modules</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

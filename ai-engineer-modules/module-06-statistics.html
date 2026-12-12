@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 6 · Statistics and probability</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 6 of the AI Engineer course: types of statistics and data, levels
+of measurement, central tendency, dispersion, skewness, covariance and
+correlation, probability distributions (Bernoulli, binomial, Poisson,
+normal, uniform), z-scores, central limit theorem, estimation,
+hypothesis testing, p-values, z-test, t-test, type I and II errors,
+confidence intervals, Bayes theorem, chi-square, F-test and ANOVA, all
+with Python, plus an A/B testing project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 6 · Statistics</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#unit-1.-introduction" id="toc-unit-1.-introduction">Unit
+1. Introduction</a>
+<ul>
+<li><a href="#what-statistics-is-and-its-two-types"
+id="toc-what-statistics-is-and-its-two-types">What statistics is, and
+its two types</a></li>
+<li><a href="#types-of-data" id="toc-types-of-data">Types of
+data</a></li>
+<li><a href="#levels-of-measurement"
+id="toc-levels-of-measurement">Levels of measurement</a></li>
+</ul></li>
+<li><a href="#unit-2.-describing-data"
+id="toc-unit-2.-describing-data">Unit 2. Describing data</a>
+<ul>
+<li><a href="#central-tendency-where-is-the-middle"
+id="toc-central-tendency-where-is-the-middle">Central tendency: where is
+the middle?</a></li>
+<li><a href="#dispersion-how-spread-out"
+id="toc-dispersion-how-spread-out">Dispersion: how spread out?</a></li>
+<li><a href="#random-variables-and-sets"
+id="toc-random-variables-and-sets">Random variables and sets</a></li>
+<li><a href="#histograms-and-skewness"
+id="toc-histograms-and-skewness">Histograms and skewness</a></li>
+<li><a href="#covariance-and-correlation"
+id="toc-covariance-and-correlation">Covariance and correlation</a></li>
+</ul></li>
+<li><a href="#unit-3.-probability-distributions"
+id="toc-unit-3.-probability-distributions">Unit 3. Probability
+distributions</a>
+<ul>
+<li><a href="#pmf-pdf-and-cdf" id="toc-pmf-pdf-and-cdf">PMF, PDF and
+CDF</a></li>
+<li><a href="#the-distributions-you-need"
+id="toc-the-distributions-you-need">The distributions you need</a></li>
+<li><a href="#the-normal-distribution-and-the-68-95-99.7-rule"
+id="toc-the-normal-distribution-and-the-68-95-99.7-rule">The normal
+distribution and the 68-95-99.7 rule</a></li>
+</ul></li>
+<li><a href="#unit-4.-z-scores-and-the-central-limit-theorem"
+id="toc-unit-4.-z-scores-and-the-central-limit-theorem">Unit 4. Z-scores
+and the central limit theorem</a>
+<ul>
+<li><a href="#z-score" id="toc-z-score">Z-score</a></li>
+<li><a href="#central-limit-theorem-clt"
+id="toc-central-limit-theorem-clt">Central limit theorem (CLT)</a></li>
+</ul></li>
+<li><a href="#unit-5.-estimation-and-hypothesis-testing"
+id="toc-unit-5.-estimation-and-hypothesis-testing">Unit 5. Estimation
+and hypothesis testing</a>
+<ul>
+<li><a href="#estimates" id="toc-estimates">Estimates</a></li>
+<li><a href="#the-hypothesis-testing-recipe"
+id="toc-the-hypothesis-testing-recipe">The hypothesis testing
+recipe</a></li>
+<li><a href="#what-a-p-value-really-means"
+id="toc-what-a-p-value-really-means">What a p-value really
+means</a></li>
+<li><a href="#z-test" id="toc-z-test">Z-test</a></li>
+<li><a href="#students-t-distribution-and-t-tests"
+id="toc-students-t-distribution-and-t-tests">Student’s t-distribution
+and t-tests</a></li>
+<li><a href="#when-to-use-a-t-test-vs-a-z-test"
+id="toc-when-to-use-a-t-test-vs-a-z-test">When to use a t-test vs a
+z-test</a></li>
+</ul></li>
+<li><a href="#unit-6.-errors-confidence-intervals-and-bayes"
+id="toc-unit-6.-errors-confidence-intervals-and-bayes">Unit 6. Errors,
+confidence intervals and Bayes</a>
+<ul>
+<li><a href="#type-i-and-type-ii-errors"
+id="toc-type-i-and-type-ii-errors">Type I and type II errors</a></li>
+<li><a href="#confidence-interval-and-margin-of-error"
+id="toc-confidence-interval-and-margin-of-error">Confidence interval and
+margin of error</a></li>
+<li><a href="#bayes-theorem" id="toc-bayes-theorem">Bayes’
+theorem</a></li>
+</ul></li>
+<li><a href="#unit-7.-chi-square-tests"
+id="toc-unit-7.-chi-square-tests">Unit 7. Chi-square tests</a></li>
+<li><a href="#unit-8.-f-distribution-and-the-f-test"
+id="toc-unit-8.-f-distribution-and-the-f-test">Unit 8. F-distribution
+and the F-test</a></li>
+<li><a href="#unit-9.-anova" id="toc-unit-9.-anova">Unit 9. ANOVA</a>
+<ul>
+<li><a href="#how-it-partitions-variance"
+id="toc-how-it-partitions-variance">How it partitions variance</a></li>
+<li><a href="#assumptions" id="toc-assumptions">Assumptions</a></li>
+<li><a href="#types" id="toc-types">Types</a></li>
+</ul></li>
+<li><a href="#choosing-the-right-test"
+id="toc-choosing-the-right-test">Choosing the right test</a></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-ab-test-of-a-new-checkout-page"
+id="toc-project-ab-test-of-a-new-checkout-page">Project: A/B test of a
+new checkout page</a>
+<ul>
+<li><a href="#step-1.-create-the-experiment-data"
+id="toc-step-1.-create-the-experiment-data">Step 1. Create the
+experiment data</a></li>
+<li><a href="#step-2.-describe" id="toc-step-2.-describe">Step 2.
+Describe</a></li>
+<li><a href="#step-3.-test-the-conversion-rate"
+id="toc-step-3.-test-the-conversion-rate">Step 3. Test the conversion
+rate</a></li>
+<li><a href="#step-4.-test-the-order-value-among-buyers"
+id="toc-step-4.-test-the-order-value-among-buyers">Step 4. Test the
+order value among buyers</a></li>
+<li><a href="#step-5.-segment-check-and-sample-size"
+id="toc-step-5.-segment-check-and-sample-size">Step 5. Segment check and
+sample size</a></li>
+<li><a href="#step-6.-write-the-decision-memo"
+id="toc-step-6.-write-the-decision-memo">Step 6. Write the decision
+memo</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 6: Statistics for AI engineers</h1>
+<p class="subtitle">Describe data with numbers, understand probability
+distributions, and test whether a difference is real or just luck. Then
+run a full A/B test analysis.</p>
+<div class="meta"><span>Level 2 · Applied ML
+engineering</span><span>Study time: about 3 weeks</span><span>Project:
+A/B test analysis of a checkout page</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Statistics is the maths of learning from data when there is
+randomness. Machine learning is built on it: a model’s accuracy is a
+statistic, a train/test split is sampling, a loss function is often a
+probability. You also need statistics every time someone asks “is this
+improvement real?”</p>
+<p>This module follows the nine syllabus units in order. Every idea
+comes with a small Python example using NumPy, Pandas, SciPy and
+Seaborn. Install SciPy if you do not have it:
+<code>pip install scipy</code>.</p>
+<pre class="python"><code>import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from scipy import stats
+rng = np.random.default_rng(42)     # reproducible random numbers</code></pre>
+<div class="tip">
+<p>Do not try to memorise formulas. Understand what each idea is for,
+run the code, and keep the cheat sheet at the end for formulas.</p>
+</div>
+<h2 id="unit-1.-introduction">Unit 1. Introduction</h2>
+<h3 id="what-statistics-is-and-its-two-types">What statistics is, and
+its two types</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>What it does</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Descriptive statistics</td>
+<td>Summarises the data you have, with numbers and charts.</td>
+<td>“The average delivery time last month was 2.3 days.”</td>
+</tr>
+<tr class="even">
+<td>Inferential statistics</td>
+<td>Uses a sample to draw conclusions about a bigger population, with a
+stated uncertainty.</td>
+<td>“Based on 500 surveyed customers, 62% ± 4% of all customers prefer
+the new app.”</td>
+</tr>
+</tbody>
+</table>
+<p>A population is everyone or everything you care about (all
+customers). A sample is the part you actually measure (500 customers). A
+parameter describes the population (true mean, written μ); a statistic
+describes the sample (sample mean, x̄).</p>
+<h3 id="types-of-data">Types of data</h3>
+<figure>
+<svg viewBox="0 0 720 240" role="img" aria-label="Types of data tree" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g stroke="#475569" stroke-width="2" fill="none"><path d="M360 55V75H180V100M360 75H540V100M180 140V160H90V180M180 160H270V180M540 140V160H450V180M540 160H630V180"/></g>
+<g text-anchor="middle">
+<rect x="280" y="15" width="160" height="40" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="360" y="41" font-weight="700" font-size="16">Data</text>
+<rect x="75" y="100" width="210" height="40" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="180" y="126" font-weight="700" font-size="15">Qualitative
+(categorical)</text>
+<rect x="435" y="100" width="210" height="40" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="540" y="126" font-weight="700" font-size="15">Quantitative
+(numeric)</text>
+<rect x="20" y="180" width="140" height="50" rx="10" fill="#eff6ff" stroke="#2563eb"/><text x="90" y="201" font-weight="700" font-size="14">Nominal</text><text x="90" y="220" font-size="12">city,
+blood group</text>
+<rect x="200" y="180" width="140" height="50" rx="10" fill="#eff6ff" stroke="#2563eb"/><text x="270" y="201" font-weight="700" font-size="14">Ordinal</text><text x="270" y="220" font-size="12">rating,
+T-shirt size</text>
+<rect x="380" y="180" width="140" height="50" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="450" y="201" font-weight="700" font-size="14">Discrete</text><text x="450" y="220" font-size="12">children,
+goals</text>
+<rect x="560" y="180" width="140" height="50" rx="10" fill="#f0fdf4" stroke="#16a34a"/><text x="630" y="201" font-weight="700" font-size="14">Continuous</text><text x="630" y="220" font-size="12">height,
+time, price</text> </g>
+</svg>
+<figcaption>
+Categorical data names a group; numeric data measures an amount.
+Discrete values are counted, continuous values are measured.
+</figcaption>
+</figure>
+<h3 id="levels-of-measurement">Levels of measurement</h3>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Level</th>
+<th>You can…</th>
+<th>Example</th>
+<th>True zero?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nominal</td>
+<td>name and count</td>
+<td>eye colour, city</td>
+<td>no</td>
+</tr>
+<tr class="even">
+<td>Ordinal</td>
+<td>also order</td>
+<td>education level, 1 to 5 stars</td>
+<td>no</td>
+</tr>
+<tr class="odd">
+<td>Interval</td>
+<td>also add and subtract (equal gaps)</td>
+<td>temperature in °C, year</td>
+<td>no (0 °C is not “no heat”)</td>
+</tr>
+<tr class="even">
+<td>Ratio</td>
+<td>also multiply and divide</td>
+<td>height, salary, age</td>
+<td>yes (0 kg means no weight)</td>
+</tr>
+</tbody>
+</table>
+<p>The level decides which statistics make sense. You can average
+salaries (ratio) but not cities (nominal). Saying 20 °C is “twice as
+hot” as 10 °C is wrong, because Celsius is interval, not ratio.</p>
+<h2 id="unit-2.-describing-data">Unit 2. Describing data</h2>
+<h3 id="central-tendency-where-is-the-middle">Central tendency: where is
+the middle?</h3>
+<pre class="python"><code>salaries = np.array([28, 30, 31, 33, 35, 36, 38, 40, 41, 250])   # in thousands; one CEO
+print(np.mean(salaries))            # 56.2  pulled up by the outlier
+print(np.median(salaries))          # 35.5  the middle value, robust to outliers
+print(stats.mode([1, 2, 2, 3]).mode)   # 2  the most frequent value</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>Best for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean</td>
+<td>Symmetric numeric data without big outliers</td>
+</tr>
+<tr class="even">
+<td>Median</td>
+<td>Skewed data or data with outliers (incomes, house prices)</td>
+</tr>
+<tr class="odd">
+<td>Mode</td>
+<td>Categories (“most common city”)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dispersion-how-spread-out">Dispersion: how spread out?</h3>
+<pre class="python"><code>x = np.array([4, 8, 6, 5, 3, 7, 9, 5])
+print(x.max() - x.min())                 # range
+print(np.var(x, ddof=1))                 # sample variance
+print(np.std(x, ddof=1))                 # sample standard deviation
+q1, q3 = np.percentile(x, [25, 75]); print(q3 - q1)   # interquartile range</code></pre>
+<p>Standard deviation is the typical distance of values from the mean,
+in the same units as the data. Variance is its square. Use
+<code>ddof=1</code> for a sample (divide by n − 1 instead of n); this
+corrects a small bias because a sample tends to be less spread out than
+the whole population.</p>
+<h3 id="random-variables-and-sets">Random variables and sets</h3>
+<p>A random variable is a number whose value comes from a random
+process: the result of a die roll, the number of customers in the next
+hour, tomorrow’s temperature. Discrete random variables take countable
+values; continuous ones take any value in a range.</p>
+<p>A set is a collection of distinct outcomes. Probability uses set
+ideas from Module 1: union (A or B), intersection (A and B), complement
+(not A). For example, P(A or B) = P(A) + P(B) − P(A and B).</p>
+<h3 id="histograms-and-skewness">Histograms and skewness</h3>
+<p>Skewness measures lack of symmetry. Positive skew has a long right
+tail (mean &gt; median); negative skew has a long left tail (mean &lt;
+median). Module 5 has a diagram.</p>
+<pre class="python"><code>income = rng.lognormal(mean=10, sigma=0.6, size=5000)
+print(stats.skew(income))       # clearly positive
+sns.histplot(income, kde=True)
+print(stats.skew(np.log(income)))   # about 0: a log transform removes the skew</code></pre>
+<h3 id="covariance-and-correlation">Covariance and correlation</h3>
+<p>Covariance tells you whether two variables move together (positive)
+or in opposite directions (negative), but its size depends on units.
+Correlation rescales it to −1 to +1 so you can compare.</p>
+<pre class="python"><code>tips = sns.load_dataset(&quot;tips&quot;)
+print(tips[[&quot;total_bill&quot;, &quot;tip&quot;]].cov())
+print(tips[&quot;total_bill&quot;].corr(tips[&quot;tip&quot;]))                    # Pearson ≈ 0.68
+print(tips[&quot;total_bill&quot;].corr(tips[&quot;tip&quot;], method=&quot;spearman&quot;)) # rank-based, robust to outliers</code></pre>
+<p>Use Pearson for straight-line relationships between roughly normal
+variables, and Spearman when the relationship is monotonic but curved,
+or there are outliers.</p>
+<h2 id="unit-3.-probability-distributions">Unit 3. Probability
+distributions</h2>
+<p>A probability distribution lists every possible value of a random
+variable and how likely each is.</p>
+<h3 id="pmf-pdf-and-cdf">PMF, PDF and CDF</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>For</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PMF (probability mass function)</td>
+<td>discrete variables</td>
+<td>P(X = x), the chance of each exact value</td>
+</tr>
+<tr class="even">
+<td>PDF (probability density function)</td>
+<td>continuous variables</td>
+<td>A curve; the area under it between two points is the
+probability</td>
+</tr>
+<tr class="odd">
+<td>CDF (cumulative distribution function)</td>
+<td>both</td>
+<td>P(X ≤ x), the chance of getting x or less</td>
+</tr>
+</tbody>
+</table>
+<p>For a continuous variable the chance of any exact value (exactly
+170.000 cm) is zero. Only ranges have probability, which is why we use
+areas under the PDF.</p>
+<h3 id="the-distributions-you-need">The distributions you need</h3>
+<figure>
+<svg viewBox="0 0 720 285" role="img" aria-label="Common distributions" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="120" y="22">Bernoulli</text><text x="360" y="22">Binomial
+(n=10, p=0.5)</text><text x="600" y="22">Poisson
+(λ=3)</text><text x="200" y="152">Normal</text><text x="520" y="152">Uniform</text></g>
+<g fill="#2563eb"><rect x="70" y="60" width="40" height="50"/><rect x="130" y="45" width="40" height="65"/></g>
+<g font-size="12" text-anchor="middle"><text x="90" y="125">0
+(fail)</text><text x="150" y="125">1 (success)</text></g>
+<g fill="#16a34a"><rect x="265" y="108" width="14" height="2"/><rect x="283" y="102" width="14" height="8"/><rect x="301" y="88" width="14" height="22"/><rect x="319" y="68" width="14" height="42"/><rect x="337" y="55" width="14" height="55"/><rect x="355" y="50" width="14" height="60"/><rect x="373" y="55" width="14" height="55"/><rect x="391" y="68" width="14" height="42"/><rect x="409" y="88" width="14" height="22"/><rect x="427" y="102" width="14" height="8"/><rect x="445" y="108" width="14" height="2"/></g>
+<g fill="#d97706"><rect x="530" y="95" width="16" height="15"/><rect x="550" y="65" width="16" height="45"/><rect x="570" y="45" width="16" height="65"/><rect x="590" y="45" width="16" height="65"/><rect x="610" y="60" width="16" height="50"/><rect x="630" y="78" width="16" height="32"/><rect x="650" y="93" width="16" height="17"/><rect x="670" y="102" width="16" height="8"/></g>
+<path d="M60 250 C120 250, 150 175, 200 175 C250 175, 280 250, 340 250" fill="#fce7f3" stroke="#db2777" stroke-width="3"/>
+<rect x="440" y="185" width="160" height="65" fill="#ede9fe" stroke="#7c3aed" stroke-width="3"/>
+<g stroke="#64748b"><path d="M50 110H190M255 110H465M520 110H695M50 250H350M420 250H620"/></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="200" y="268">bell
+curve: heights, errors</text><text x="520" y="268">every value equally
+likely</text><text x="360" y="128">heads in 10
+tosses</text><text x="608" y="128">emails per minute</text></g>
+</svg>
+<figcaption>
+Bars are discrete distributions (PMF); smooth shapes are continuous
+(PDF).
+</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Distribution</th>
+<th>Describes</th>
+<th>Parameters</th>
+<th>Mean</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Bernoulli</td>
+<td>One yes/no trial</td>
+<td>p</td>
+<td>p</td>
+<td>Will this user click?</td>
+</tr>
+<tr class="even">
+<td>Binomial</td>
+<td>Number of successes in n independent trials</td>
+<td>n, p</td>
+<td>np</td>
+<td>Clicks out of 100 visitors</td>
+</tr>
+<tr class="odd">
+<td>Poisson</td>
+<td>Count of events in a fixed interval</td>
+<td>λ (average rate)</td>
+<td>λ</td>
+<td>Calls per hour at a help desk</td>
+</tr>
+<tr class="even">
+<td>Normal (Gaussian)</td>
+<td>Many natural measurements; sums of many small effects</td>
+<td>μ, σ</td>
+<td>μ</td>
+<td>Heights, measurement errors</td>
+</tr>
+<tr class="odd">
+<td>Uniform</td>
+<td>All values in a range equally likely</td>
+<td>a, b</td>
+<td>(a+b)/2</td>
+<td>A random number generator</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code># Binomial: chance of exactly 7 heads in 10 fair tosses, and of 7 or more
+print(stats.binom.pmf(7, n=10, p=0.5))          # 0.117
+print(1 - stats.binom.cdf(6, n=10, p=0.5))      # 0.172
+
+# Poisson: average 3 support calls per hour. Chance of 6 or more in an hour?
+print(1 - stats.poisson.cdf(5, mu=3))           # 0.084
+
+# Normal: IQ ~ N(100, 15). Share of people above 130?
+print(1 - stats.norm.cdf(130, loc=100, scale=15))   # 0.023</code></pre>
+<h3 id="the-normal-distribution-and-the-68-95-99.7-rule">The normal
+distribution and the 68-95-99.7 rule</h3>
+<p>In a normal distribution, about 68% of values lie within 1 standard
+deviation of the mean, 95% within 2, and 99.7% within 3. So a value more
+than 3σ from the mean is very unusual.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="Empirical rule" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<path d="M60 190 C200 190, 270 30, 360 30 C450 30, 520 190, 660 190 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="3"/>
+<g stroke="#334155" stroke-dasharray="5 4"><path d="M290 190V75"/><path d="M430 190V75"/><path d="M220 190V150"/><path d="M500 190V150"/><path d="M150 190V183"/><path d="M570 190V183"/><path d="M360 190V30"/></g>
+<path d="M40 190H680" stroke="#334155" stroke-width="2"/>
+<g font-size="13" text-anchor="middle"><text x="150" y="210">−3σ</text><text x="220" y="210">−2σ</text><text x="290" y="210">−1σ</text><text x="360" y="210">μ</text><text x="430" y="210">+1σ</text><text x="500" y="210">+2σ</text><text x="570" y="210">+3σ</text></g>
+<g font-size="14" font-weight="700" text-anchor="middle"><text x="360" y="115" fill="#1e3a8a">68%
+within ±1σ</text></g>
+<g font-size="13" text-anchor="middle" fill="#334155"><path d="M220 165H500" stroke="#16a34a" stroke-width="2"/><text x="360" y="160" fill="#16a34a">95%
+within
+±2σ</text><path d="M150 182H570" stroke="#d97706" stroke-width="2"/><text x="620" y="150" fill="#d97706">99.7%
+within ±3σ</text></g>
+</svg>
+<figcaption>
+The empirical rule for normal data.
+</figcaption>
+</figure>
+<h2 id="unit-4.-z-scores-and-the-central-limit-theorem">Unit 4. Z-scores
+and the central limit theorem</h2>
+<h3 id="z-score">Z-score</h3>
+<p>A z-score says how many standard deviations a value is from the mean:
+z = (x − μ) / σ. It puts different scales on one ruler.</p>
+<pre class="python"><code># Asha scored 82 in maths (class mean 70, sd 8) and 88 in English (mean 80, sd 10).
+z_math = (82 - 70) / 8      # 1.5
+z_eng  = (88 - 80) / 10     # 0.8
+# Relative to her class, maths was the stronger result.
+print(stats.norm.cdf(z_math))   # 0.933: better than about 93% of the class</code></pre>
+<p>A z-table lists the CDF of the standard normal distribution (mean 0,
+sd 1). <code>stats.norm.cdf</code> and <code>stats.norm.ppf</code> (the
+reverse) replace the printed table.</p>
+<h3 id="central-limit-theorem-clt">Central limit theorem (CLT)</h3>
+<p>If you take many random samples of size n from any population (with a
+finite variance) and compute each sample’s mean, those means form a
+roughly normal distribution once n is large enough (often n ≥ 30). Its
+centre is the population mean, and its spread is σ/√n, called the
+standard error.</p>
+<p>This is why so many tests can assume normality even when the raw data
+is skewed.</p>
+<pre class="python"><code>population = rng.exponential(scale=10, size=100_000)       # very skewed
+means = [rng.choice(population, 40).mean() for _ in range(5000)]
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.5))
+sns.histplot(population, ax=ax[0]).set_title(&quot;Population (skewed)&quot;)
+sns.histplot(means, kde=True, ax=ax[1]).set_title(&quot;Means of samples of 40 (normal!)&quot;)
+print(np.std(means), population.std() / np.sqrt(40))       # both ≈ 1.58</code></pre>
+<h2 id="unit-5.-estimation-and-hypothesis-testing">Unit 5. Estimation
+and hypothesis testing</h2>
+<h3 id="estimates">Estimates</h3>
+<p>A point estimate is a single best guess, such as the sample mean. An
+interval estimate gives a range that probably contains the true value,
+such as a confidence interval (Unit 6).</p>
+<h3 id="the-hypothesis-testing-recipe">The hypothesis testing
+recipe</h3>
+<figure>
+<svg viewBox="0 0 720 200" role="img" aria-label="Hypothesis testing steps" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="e1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="5" y="30" width="130" height="90" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="70" y="62" font-weight="700">1.
+Hypotheses</text><text x="70" y="84" font-size="12">H₀: no
+difference</text><text x="70" y="102" font-size="12">H₁: a
+difference</text>
+<rect x="150" y="30" width="130" height="90" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="215" y="62" font-weight="700">2.
+Choose α</text><text x="215" y="84" font-size="12">usually
+0.05</text><text x="215" y="102" font-size="12">before seeing
+data</text>
+<rect x="295" y="30" width="130" height="90" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="360" y="62" font-weight="700">3.
+Pick a test</text><text x="360" y="84" font-size="12">z, t, χ²,
+F,</text><text x="360" y="102" font-size="12">ANOVA</text>
+<rect x="440" y="30" width="130" height="90" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="505" y="62" font-weight="700">4.
+Compute</text><text x="505" y="84" font-size="12">test
+statistic</text><text x="505" y="102" font-size="12">and p-value</text>
+<rect x="585" y="30" width="130" height="90" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="650" y="62" font-weight="700">5.
+Decide</text><text x="650" y="84" font-size="12">p ≤ α: reject
+H₀</text><text x="650" y="102" font-size="12">p &gt; α: keep H₀</text>
+</g>
+<g stroke="#475569" stroke-width="2.5" marker-end="url(#e1)"><path d="M135 75H147"/><path d="M280 75H292"/><path d="M425 75H437"/><path d="M570 75H582"/></g>
+<text x="360" y="160" text-anchor="middle" font-size="14" fill="#334155">Like
+a court case: H₀ is “innocent until proven guilty”.</text>
+<text x="360" y="182" text-anchor="middle" font-size="14" fill="#334155">We
+need strong evidence (a small p-value) to reject it.</text>
+</svg>
+<figcaption>
+Five steps used by every statistical test.
+</figcaption>
+</figure>
+<h3 id="what-a-p-value-really-means">What a p-value really means</h3>
+<p>The p-value is the probability of seeing results at least as extreme
+as yours if the null hypothesis were true. A small p-value means “this
+would be surprising if there were really no effect”.</p>
+<p>It is not the probability that H₀ is true, and it does not tell you
+how big or important the effect is. A tiny, useless difference can have
+a small p-value with a huge sample. Always report the effect size (the
+actual difference) too.</p>
+<p>One-tailed tests look for a difference in one direction (“new page is
+better”); two-tailed tests look for any difference (“new page is
+different”). Use two-tailed unless you had a strong reason for direction
+before seeing the data.</p>
+<h3 id="z-test">Z-test</h3>
+<p>Use a z-test for means when the population standard deviation is
+known, or for proportions with large samples.</p>
+<pre class="python"><code># A factory says bulbs last 1,000 hours (σ = 50 known). A sample of 40 averages 985. Is that lower?
+x_bar, mu0, sigma, n = 985, 1000, 50, 40
+z = (x_bar - mu0) / (sigma / np.sqrt(n))     # -1.90
+p = stats.norm.cdf(z)                         # one-tailed: 0.029
+print(round(z, 2), round(p, 3))               # p &lt; 0.05: evidence bulbs last less than claimed</code></pre>
+<h3 id="students-t-distribution-and-t-tests">Student’s t-distribution
+and t-tests</h3>
+<p>When σ is unknown (almost always) and you estimate it from the
+sample, use the t-distribution. It looks like the normal curve but with
+fatter tails, which allow for the extra uncertainty in small samples.
+With more data (degrees of freedom), it becomes the normal curve.</p>
+<pre class="python"><code>tips = sns.load_dataset(&quot;tips&quot;)
+
+# One-sample t-test: is the average tip different from $3?
+print(stats.ttest_1samp(tips[&quot;tip&quot;], 3))
+
+# Independent two-sample t-test: do smokers and non-smokers tip differently?
+smoker = tips.loc[tips.smoker == &quot;Yes&quot;, &quot;tip&quot;]
+non    = tips.loc[tips.smoker == &quot;No&quot;, &quot;tip&quot;]
+print(stats.ttest_ind(smoker, non, equal_var=False))   # Welch&#39;s t-test, safer default
+
+# Paired t-test: same students before and after a course
+before = rng.normal(60, 10, 30); after = before + rng.normal(3, 5, 30)
+print(stats.ttest_rel(after, before))</code></pre>
+<h3 id="when-to-use-a-t-test-vs-a-z-test">When to use a t-test vs a
+z-test</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Population σ known, or n large (≥ 30) and testing proportions</td>
+<td>z-test</td>
+</tr>
+<tr class="even">
+<td>σ unknown, comparing means (any n, most common case)</td>
+<td>t-test</td>
+</tr>
+<tr class="odd">
+<td>Same subjects measured twice</td>
+<td>paired t-test</td>
+</tr>
+<tr class="even">
+<td>Two independent groups</td>
+<td>independent (Welch) t-test</td>
+</tr>
+<tr class="odd">
+<td>Three or more groups</td>
+<td>ANOVA (Unit 9)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unit-6.-errors-confidence-intervals-and-bayes">Unit 6. Errors,
+confidence intervals and Bayes</h2>
+<h3 id="type-i-and-type-ii-errors">Type I and type II errors</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>H₀ is actually true</th>
+<th>H₀ is actually false</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>You reject H₀</td>
+<td>Type I error (false positive), probability α</td>
+<td>Correct (this probability is the power, 1 − β)</td>
+</tr>
+<tr class="even">
+<td>You keep H₀</td>
+<td>Correct</td>
+<td>Type II error (false negative), probability β</td>
+</tr>
+</tbody>
+</table>
+<p>Example with a medical test where H₀ is “patient is healthy”: a type
+I error tells a healthy person they are sick; a type II error misses a
+real illness. Lowering α reduces false positives but raises false
+negatives. A bigger sample reduces both.</p>
+<h3 id="confidence-interval-and-margin-of-error">Confidence interval and
+margin of error</h3>
+<p>A 95% confidence interval is a range built so that, if you repeated
+the study many times, 95% of such intervals would contain the true
+value.</p>
+<p>CI = estimate ± margin of error, where margin of error = critical
+value × standard error.</p>
+<pre class="python"><code>sample = tips[&quot;total_bill&quot;]
+mean, se = sample.mean(), stats.sem(sample)
+low, high = stats.t.interval(0.95, df=len(sample) - 1, loc=mean, scale=se)
+print(f&quot;Mean bill {mean:.2f}, 95% CI {low:.2f} to {high:.2f}, margin ±{(high-low)/2:.2f}&quot;)</code></pre>
+<p>The margin shrinks with the square root of n: to halve it you need
+four times as much data.</p>
+<h3 id="bayes-theorem">Bayes’ theorem</h3>
+<p>Bayes’ theorem updates a belief when new evidence arrives:</p>
+<p>P(A | B) = P(B | A) × P(A) / P(B)</p>
+<p>Classic example: a disease affects 1% of people. A test catches 99%
+of real cases and wrongly flags 5% of healthy people. If you test
+positive, what is the chance you have the disease?</p>
+<pre class="python"><code>p_d = 0.01                    # prior: 1% have it
+p_pos_d = 0.99                # sensitivity
+p_pos_h = 0.05                # false positive rate
+p_pos = p_pos_d * p_d + p_pos_h * (1 - p_d)
+print(p_pos_d * p_d / p_pos)  # 0.167: only about 17%!</code></pre>
+<p>Because the disease is rare, most positives come from the large
+healthy group. This idea is behind the Naive Bayes classifier you will
+meet in Module 8, and behind spam filters.</p>
+<h2 id="unit-7.-chi-square-tests">Unit 7. Chi-square tests</h2>
+<p>The chi-square (χ²) test works with counts in categories.</p>
+<p>Goodness of fit: do observed counts match an expected
+distribution?</p>
+<pre class="python"><code># Is a die fair? 120 rolls.
+observed = [25, 17, 15, 23, 24, 16]
+print(stats.chisquare(observed))     # expected 20 each by default; p ≈ 0.42, no evidence of bias</code></pre>
+<p>Test of independence: are two categorical variables related?</p>
+<pre class="python"><code>table = pd.crosstab(tips[&quot;day&quot;], tips[&quot;time&quot;])
+chi2, p, dof, expected = stats.chi2_contingency(table)
+print(table, &quot;\np =&quot;, p)        # tiny p: day and lunch/dinner are related (Thursday is almost all lunch, weekends all dinner)</code></pre>
+<p>Rule: every expected count should be at least 5; merge small
+categories if not.</p>
+<h2 id="unit-8.-f-distribution-and-the-f-test">Unit 8. F-distribution
+and the F-test</h2>
+<p>The F-distribution describes the ratio of two variances. The F-test
+(variance ratio test) checks whether two groups have equal variances,
+which some tests assume.</p>
+<pre class="python"><code>a = tips.loc[tips.sex == &quot;Male&quot;, &quot;total_bill&quot;]
+b = tips.loc[tips.sex == &quot;Female&quot;, &quot;total_bill&quot;]
+F = a.var(ddof=1) / b.var(ddof=1)
+dfa, dfb = len(a) - 1, len(b) - 1
+p = 2 * min(stats.f.cdf(F, dfa, dfb), 1 - stats.f.cdf(F, dfa, dfb))
+print(round(F, 2), round(p, 3))
+
+print(stats.levene(a, b))   # Levene&#39;s test: same question, robust when data is not normal</code></pre>
+<h2 id="unit-9.-anova">Unit 9. ANOVA</h2>
+<p>ANOVA (analysis of variance) tests whether three or more group means
+are all equal. Running many t-tests instead would inflate the chance of
+a false positive.</p>
+<h3 id="how-it-partitions-variance">How it partitions variance</h3>
+<p>Total variation in the data is split into variation between the
+groups (how far group means are from the overall mean) and variation
+within the groups (how spread out each group is). The F statistic is
+their ratio. If groups really differ, between-group variation is large
+compared with within-group variation.</p>
+<figure>
+<svg viewBox="0 0 720 220" role="img" aria-label="ANOVA between and within variance" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="180" y="22">Large
+F: means differ</text><text x="540" y="22">Small F: means
+similar</text></g>
+<path d="M20 120H340M380 120H700" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<g fill="#2563eb"><circle cx="70" cy="165" r="6"/><circle cx="85" cy="172" r="6"/><circle cx="78" cy="158" r="6"/><circle cx="92" cy="166" r="6"/></g>
+<g fill="#16a34a"><circle cx="170" cy="118" r="6"/><circle cx="185" cy="124" r="6"/><circle cx="178" cy="112" r="6"/><circle cx="192" cy="120" r="6"/></g>
+<g fill="#d97706"><circle cx="270" cy="70" r="6"/><circle cx="285" cy="78" r="6"/><circle cx="278" cy="64" r="6"/><circle cx="292" cy="72" r="6"/></g>
+<g fill="#2563eb"><circle cx="430" cy="80" r="6"/><circle cx="445" cy="160" r="6"/><circle cx="438" cy="120" r="6"/><circle cx="452" cy="140" r="6"/></g>
+<g fill="#16a34a"><circle cx="530" cy="95" r="6"/><circle cx="545" cy="150" r="6"/><circle cx="538" cy="125" r="6"/><circle cx="552" cy="105" r="6"/></g>
+<g fill="#d97706"><circle cx="630" cy="85" r="6"/><circle cx="645" cy="135" r="6"/><circle cx="638" cy="160" r="6"/><circle cx="652" cy="112" r="6"/></g>
+<g font-size="13" fill="#475569" text-anchor="middle"><text x="180" y="200">tight
+groups far apart</text><text x="540" y="200">wide groups
+overlapping</text><text x="180" y="216">between ≫
+within</text><text x="540" y="216">between ≈ within</text></g>
+</svg>
+<figcaption>
+F = variance between groups / variance within groups.
+</figcaption>
+</figure>
+<h3 id="assumptions">Assumptions</h3>
+<ol type="1">
+<li>Observations are independent.</li>
+<li>Each group is roughly normal (check with a histogram or
+<code>stats.shapiro</code>).</li>
+<li>Groups have similar variances (check with
+<code>stats.levene</code>).</li>
+</ol>
+<h3 id="types">Types</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Factors</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One-way ANOVA</td>
+<td>one grouping variable</td>
+<td>Does the average bill differ by day?</td>
+</tr>
+<tr class="even">
+<td>Two-way ANOVA</td>
+<td>two grouping variables, plus their interaction</td>
+<td>Does the bill depend on day and smoker status, and does the day
+effect differ for smokers?</td>
+</tr>
+<tr class="odd">
+<td>Repeated measures ANOVA</td>
+<td>same subjects measured several times</td>
+<td>Students’ scores in 3 terms</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>groups = [g[&quot;total_bill&quot;].values for _, g in tips.groupby(&quot;day&quot;, observed=True)]
+print(stats.f_oneway(*groups))      # one-way ANOVA
+
+# Two-way ANOVA with statsmodels (pip install statsmodels)
+import statsmodels.formula.api as smf
+from statsmodels.stats.anova import anova_lm
+model = smf.ols(&quot;total_bill ~ C(day) + C(smoker) + C(day):C(smoker)&quot;, data=tips).fit()
+print(anova_lm(model, typ=2))
+
+# Which pairs differ? Tukey&#39;s post-hoc test
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+print(pairwise_tukeyhsd(tips[&quot;total_bill&quot;], tips[&quot;day&quot;]))</code></pre>
+<h2 id="choosing-the-right-test">Choosing the right test</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Your question</th>
+<th>Data</th>
+<th>Test</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Is a mean different from a value?</td>
+<td>one numeric sample</td>
+<td>one-sample t-test</td>
+</tr>
+<tr class="even">
+<td>Do two groups differ in mean?</td>
+<td>numeric + 2 groups</td>
+<td>Welch t-test (or Mann-Whitney U if very skewed)</td>
+</tr>
+<tr class="odd">
+<td>Did the same people change?</td>
+<td>numeric, before/after</td>
+<td>paired t-test</td>
+</tr>
+<tr class="even">
+<td>Do 3+ groups differ in mean?</td>
+<td>numeric + 3+ groups</td>
+<td>ANOVA, then Tukey</td>
+</tr>
+<tr class="odd">
+<td>Do two proportions differ?</td>
+<td>counts of success/failure</td>
+<td>two-proportion z-test or chi-square</td>
+</tr>
+<tr class="even">
+<td>Are two categories related?</td>
+<td>crosstab of counts</td>
+<td>chi-square test of independence</td>
+</tr>
+<tr class="odd">
+<td>Do counts fit an expected pattern?</td>
+<td>counts per category</td>
+<td>chi-square goodness of fit</td>
+</tr>
+<tr class="even">
+<td>Do two groups have equal variance?</td>
+<td>numeric + 2 groups</td>
+<td>F-test or Levene</td>
+</tr>
+<tr class="odd">
+<td>Are two numbers related?</td>
+<td>two numeric columns</td>
+<td>Pearson or Spearman correlation test
+(<code>stats.pearsonr</code>)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Delivery times average 30 minutes with SD 5 and are roughly normal.
+What share take over 40 minutes?
+</summary></li>
+</ol>
+<code>1 - stats.norm.cdf(40, 30, 5)</code> ≈ 0.023, so about 2.3% (z =
+2).
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>A coin lands heads 62 times in 100 tosses. Is it fair at α = 0.05?
+</summary></li>
+</ol>
+<pre class="python"><code>print(stats.binomtest(62, n=100, p=0.5))   # p ≈ 0.021 → reject H₀, the coin looks biased</code></pre>
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Using the tips data, test whether the average tip percentage differs
+between lunch and dinner.
+</summary></li>
+</ol>
+<pre class="python"><code>tips[&quot;pct&quot;] = tips[&quot;tip&quot;] / tips[&quot;total_bill&quot;]
+lunch = tips.loc[tips.time == &quot;Lunch&quot;, &quot;pct&quot;]; dinner = tips.loc[tips.time == &quot;Dinner&quot;, &quot;pct&quot;]
+print(stats.ttest_ind(lunch, dinner, equal_var=False))</code></pre>
+The p-value is well above 0.05, so there is no evidence of a difference.
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Why does a 99% confidence interval come out wider than a 95% one?
+</summary>
+To be more confident of capturing the true value, the range must be
+wider. The critical value rises from about 1.96 to about 2.58.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>A spam filter: 20% of emails are spam. The word “free” appears in
+60% of spam and 5% of normal emails. An email contains “free”. Chance it
+is spam?
+</summary></li>
+</ol>
+P = 0.6 × 0.2 / (0.6 × 0.2 + 0.05 × 0.8) = 0.12 / 0.16 = 0.75.
+</details>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Median or mean for house prices?
+</summary>
+Median, because house prices are right-skewed with big outliers.
+</details>
+<details>
+<summary>
+What does the central limit theorem say?
+</summary>
+Means of large-enough random samples are approximately normally
+distributed around the population mean, with standard error σ/√n,
+whatever the population’s shape.
+</details>
+<details>
+<summary>
+p = 0.03 with α = 0.05. What do you conclude?
+</summary>
+Reject the null hypothesis: the result would be unlikely (3%) if there
+were no real effect.
+</details>
+<details>
+<summary>
+What is a type II error?
+</summary>
+Failing to detect a real effect (a false negative).
+</details>
+<details>
+<summary>
+Which test checks whether gender and product preference are related?
+</summary>
+The chi-square test of independence.
+</details>
+<h2 id="project-ab-test-of-a-new-checkout-page">Project: A/B test of a
+new checkout page</h2>
+<div class="project">
+<p><strong>Scenario.</strong> An online shop tested a new checkout page.
+Half of visitors saw the old page (A), half the new one (B). The product
+manager wants to know whether B is better and whether to launch it.</p>
+<p><strong>Skills used.</strong> Bernoulli and binomial thinking,
+proportions z-test, chi-square, t-test, confidence intervals, effect
+size, power and sample size, clear reporting.</p>
+</div>
+<h3 id="step-1.-create-the-experiment-data">Step 1. Create the
+experiment data</h3>
+<p>Real A/B data comes from a company’s logs. Here you simulate it so
+everyone gets the same numbers and you know the true answer (B converts
+slightly better and has the same order value).</p>
+<pre class="python"><code>rng = np.random.default_rng(7)
+n = 6000
+df = pd.DataFrame({&quot;group&quot;: rng.choice([&quot;A&quot;, &quot;B&quot;], size=n)})
+true_rate = np.where(df[&quot;group&quot;] == &quot;A&quot;, 0.110, 0.128)
+df[&quot;converted&quot;] = rng.random(n) &lt; true_rate
+df[&quot;order_value&quot;] = np.where(df[&quot;converted&quot;], rng.gamma(shape=4, scale=450, size=n).round(), 0)
+df[&quot;device&quot;] = rng.choice([&quot;mobile&quot;, &quot;desktop&quot;], size=n, p=[0.65, 0.35])
+df.to_csv(&quot;ab_test.csv&quot;, index=False)</code></pre>
+<h3 id="step-2.-describe">Step 2. Describe</h3>
+<pre class="python"><code>summary = df.groupby(&quot;group&quot;).agg(visitors=(&quot;converted&quot;, &quot;size&quot;),
+                                  conversions=(&quot;converted&quot;, &quot;sum&quot;),
+                                  rate=(&quot;converted&quot;, &quot;mean&quot;))
+print(summary)
+sns.barplot(data=df, x=&quot;group&quot;, y=&quot;converted&quot;, errorbar=(&quot;ci&quot;, 95))</code></pre>
+<h3 id="step-3.-test-the-conversion-rate">Step 3. Test the conversion
+rate</h3>
+<p>H₀: conversion rate of B equals A. H₁: they differ. α = 0.05,
+two-tailed.</p>
+<pre class="python"><code>from statsmodels.stats.proportion import proportions_ztest, confint_proportions_2indep
+conv = summary[&quot;conversions&quot;].values
+nobs = summary[&quot;visitors&quot;].values
+z, p = proportions_ztest(conv, nobs)
+print(f&quot;z = {z:.2f}, p = {p:.4f}&quot;)
+
+low, high = confint_proportions_2indep(conv[1], nobs[1], conv[0], nobs[0])
+lift = summary.loc[&quot;B&quot;, &quot;rate&quot;] - summary.loc[&quot;A&quot;, &quot;rate&quot;]
+print(f&quot;B - A = {lift:.3%}, 95% CI {low:.3%} to {high:.3%}&quot;)
+print(f&quot;Relative lift = {lift / summary.loc[&#39;A&#39;, &#39;rate&#39;]:.1%}&quot;)
+
+# The same question as a chi-square test
+print(stats.chi2_contingency(pd.crosstab(df[&quot;group&quot;], df[&quot;converted&quot;]))[1])</code></pre>
+<h3 id="step-4.-test-the-order-value-among-buyers">Step 4. Test the
+order value among buyers</h3>
+<pre class="python"><code>buyers = df[df.converted]
+a_val = buyers.loc[buyers.group == &quot;A&quot;, &quot;order_value&quot;]
+b_val = buyers.loc[buyers.group == &quot;B&quot;, &quot;order_value&quot;]
+print(a_val.mean(), b_val.mean())
+print(stats.ttest_ind(b_val, a_val, equal_var=False))
+print(stats.mannwhitneyu(b_val, a_val))      # robust check, order values are skewed</code></pre>
+<h3 id="step-5.-segment-check-and-sample-size">Step 5. Segment check and
+sample size</h3>
+<pre class="python"><code>print(df.pivot_table(index=&quot;device&quot;, columns=&quot;group&quot;, values=&quot;converted&quot;, aggfunc=&quot;mean&quot;))
+
+# How many visitors per group are needed to detect 11% -&gt; 12.8% with 80% power?
+from statsmodels.stats.power import NormalIndPower
+from statsmodels.stats.proportion import proportion_effectsize
+es = proportion_effectsize(0.128, 0.110)
+print(NormalIndPower().solve_power(effect_size=es, alpha=0.05, power=0.8))</code></pre>
+<p>The last number tells you whether the test had enough visitors. If
+the required sample is larger than what you collected, a “no difference”
+result may just mean the test was too small.</p>
+<h3 id="step-6.-write-the-decision-memo">Step 6. Write the decision
+memo</h3>
+<p>Write half a page for the product manager, in plain words:</p>
+<ol type="1">
+<li>What was tested and how many visitors saw each version.</li>
+<li>Conversion rates for A and B, the difference with its 95% confidence
+interval, and the p-value.</li>
+<li>Whether order value changed.</li>
+<li>Whether the effect holds on mobile and desktop.</li>
+<li>Your recommendation, including risks (for example, “the lower end of
+the interval is only +0.3 points, so the gain may be small”).</li>
+</ol>
+<p>Extensions: rerun the simulation with a smaller n and watch the
+p-value become unstable; add a third page C and compare all three with
+chi-square; simulate “peeking” (testing every day and stopping when p
+&lt; 0.05) and count how often you get a false positive when A and B are
+identical.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Formula / code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Mean, median, mode</td>
+<td><code>np.mean</code>, <code>np.median</code>,
+<code>stats.mode</code></td>
+</tr>
+<tr class="even">
+<td>Sample SD</td>
+<td><code>np.std(x, ddof=1)</code></td>
+</tr>
+<tr class="odd">
+<td>Z-score</td>
+<td>(x − μ) / σ</td>
+</tr>
+<tr class="even">
+<td>Standard error</td>
+<td>σ / √n, <code>stats.sem(x)</code></td>
+</tr>
+<tr class="odd">
+<td>Normal probability</td>
+<td><code>stats.norm.cdf(x, mu, sd)</code></td>
+</tr>
+<tr class="even">
+<td>Binomial / Poisson</td>
+<td><code>stats.binom.pmf(k, n, p)</code>,
+<code>stats.poisson.pmf(k, mu)</code></td>
+</tr>
+<tr class="odd">
+<td>95% CI for a mean</td>
+<td><code>stats.t.interval(0.95, n-1, mean, se)</code></td>
+</tr>
+<tr class="even">
+<td>One / two-sample t-test</td>
+<td><code>stats.ttest_1samp</code>,
+<code>stats.ttest_ind(..., equal_var=False)</code></td>
+</tr>
+<tr class="odd">
+<td>Paired t-test</td>
+<td><code>stats.ttest_rel</code></td>
+</tr>
+<tr class="even">
+<td>Proportions z-test</td>
+<td><code>statsmodels...proportions_ztest(counts, nobs)</code></td>
+</tr>
+<tr class="odd">
+<td>Chi-square</td>
+<td><code>stats.chisquare</code>,
+<code>stats.chi2_contingency</code></td>
+</tr>
+<tr class="even">
+<td>Variance test</td>
+<td><code>stats.levene</code></td>
+</tr>
+<tr class="odd">
+<td>ANOVA</td>
+<td><code>stats.f_oneway(g1, g2, g3)</code></td>
+</tr>
+<tr class="even">
+<td>Bayes</td>
+<td>P(A|B) = P(B|A)·P(A) / P(B)</td>
+</tr>
+<tr class="odd">
+<td>Decision</td>
+<td>p ≤ α → reject H₀; always report the effect size and CI</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 7 prepares data for machine learning: handling missing
+values and imbalance, scaling, encoding and PCA.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-05-eda.html"><small>← Previous</small>Module 5 · Exploratory data analysis</a>
+<a href="module-07-feature-engineering.html"><small>Next →</small>Module 7 · Feature engineering</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

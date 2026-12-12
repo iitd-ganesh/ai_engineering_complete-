@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 3 · AI foundations, LLM APIs and prompting</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 3 of the AI Engineer course: AI vs ML vs deep learning, how
+models are trained, generative AI terms, how LLMs work, calling an LLM
+API from Python, API parameters, prompt techniques from zero-shot to
+ReAct and RAG, hallucinations, with a hands-on Dynamic Mock Interviewer
+project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 3 · AI, APIs &amp;
+prompting</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-a.-foundations-of-ai"
+id="toc-part-a.-foundations-of-ai">Part A. Foundations of AI</a>
+<ul>
+<li><a href="#what-is-artificial-intelligence"
+id="toc-what-is-artificial-intelligence">What is artificial
+intelligence?</a></li>
+<li><a href="#limits-of-ai" id="toc-limits-of-ai">Limits of AI</a></li>
+<li><a href="#ai-vs-machine-learning-vs-deep-learning"
+id="toc-ai-vs-machine-learning-vs-deep-learning">AI vs machine learning
+vs deep learning</a></li>
+<li><a href="#how-ai-models-are-trained"
+id="toc-how-ai-models-are-trained">How AI models are trained</a></li>
+<li><a href="#generative-ai-vocabulary"
+id="toc-generative-ai-vocabulary">Generative AI vocabulary</a></li>
+<li><a href="#how-a-large-language-model-works"
+id="toc-how-a-large-language-model-works">How a large language model
+works</a></li>
+<li><a href="#what-powers-todays-ai-assistants"
+id="toc-what-powers-todays-ai-assistants">What powers today’s AI
+assistants</a></li>
+<li><a href="#real-world-use-cases"
+id="toc-real-world-use-cases">Real-world use cases</a></li>
+</ul></li>
+<li><a href="#part-b.-calling-an-llm-through-an-api"
+id="toc-part-b.-calling-an-llm-through-an-api">Part B. Calling an LLM
+through an API</a>
+<ul>
+<li><a href="#what-an-api-is" id="toc-what-an-api-is">What an API
+is</a></li>
+<li><a href="#get-a-key-and-keep-it-secret"
+id="toc-get-a-key-and-keep-it-secret">Get a key and keep it
+secret</a></li>
+<li><a href="#your-first-api-call" id="toc-your-first-api-call">Your
+first API call</a></li>
+<li><a href="#conversations-the-model-has-no-memory"
+id="toc-conversations-the-model-has-no-memory">Conversations: the model
+has no memory</a></li>
+<li><a href="#api-parameters-you-will-meet"
+id="toc-api-parameters-you-will-meet">API parameters you will
+meet</a></li>
+<li><a href="#getting-json-your-code-can-trust"
+id="toc-getting-json-your-code-can-trust">Getting JSON your code can
+trust</a></li>
+<li><a href="#cost-and-token-optimisation"
+id="toc-cost-and-token-optimisation">Cost and token
+optimisation</a></li>
+<li><a href="#handling-errors" id="toc-handling-errors">Handling
+errors</a></li>
+</ul></li>
+<li><a href="#part-c.-prompt-engineering-in-practice"
+id="toc-part-c.-prompt-engineering-in-practice">Part C. Prompt
+engineering in practice</a>
+<ul>
+<li><a href="#anatomy-of-a-good-prompt"
+id="toc-anatomy-of-a-good-prompt">Anatomy of a good prompt</a></li>
+<li><a href="#techniques-at-a-glance"
+id="toc-techniques-at-a-glance">Techniques at a glance</a></li>
+<li><a href="#hallucinations-and-how-to-reduce-them"
+id="toc-hallucinations-and-how-to-reduce-them">Hallucinations and how to
+reduce them</a></li>
+<li><a href="#rag-in-one-picture" id="toc-rag-in-one-picture">RAG in one
+picture</a></li>
+<li><a href="#prompts-for-the-four-syllabus-use-cases"
+id="toc-prompts-for-the-four-syllabus-use-cases">Prompts for the four
+syllabus use cases</a></li>
+</ul></li>
+<li><a href="#practice-tasks" id="toc-practice-tasks">Practice
+tasks</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-dynamic-mock-interviewer"
+id="toc-project-dynamic-mock-interviewer">Project: Dynamic Mock
+Interviewer</a>
+<ul>
+<li><a href="#step-1.-design-the-interviewers-behaviour"
+id="toc-step-1.-design-the-interviewers-behaviour">Step 1. Design the
+interviewer’s behaviour</a></li>
+<li><a href="#step-2.-run-the-conversation-loop"
+id="toc-step-2.-run-the-conversation-loop">Step 2. Run the conversation
+loop</a></li>
+<li><a href="#step-3.-score-the-interview-with-structured-output"
+id="toc-step-3.-score-the-interview-with-structured-output">Step 3.
+Score the interview with structured output</a></li>
+<li><a href="#step-4.-test-it-like-an-engineer"
+id="toc-step-4.-test-it-like-an-engineer">Step 4. Test it like an
+engineer</a></li>
+<li><a href="#step-5.-extensions" id="toc-step-5.-extensions">Step 5.
+Extensions</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 3: AI foundations, APIs and real-world
+prompting</h1>
+<p class="subtitle">Understand what AI and large language models really
+are, call them from Python, and write prompts that give reliable
+results. Then build an AI mock interviewer.</p>
+<div class="meta"><span>Level 1 · Programming
+fundamentals</span><span>Study time: about 2 weeks</span><span>Project:
+Dynamic Mock Interviewer</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>This module has two halves. The first explains what AI is and how a
+large language model (LLM) produces an answer. The second is practical:
+you will call an LLM from Python and learn prompt techniques that make
+its answers useful and consistent.</p>
+<p>You already have a companion book in this project, <a
+href="https://claude.ai/artifact/Hhk2vkqko5nQtQ1yTcnWEX">Prompt
+Engineering in One Hour</a>. It covers every prompt technique in the
+syllabus in depth (anatomy of a prompt, zero-shot, few-shot, chain of
+thought, ReAct, Tree of Thoughts, RAG, hallucinations and more). This
+page gives you the foundations, the API side, a short summary of the
+techniques, and the project. Read the book alongside Part C.</p>
+<div class="remember">
+<p>What you need: Python from Module 1, an API key from one LLM provider
+(Anthropic, OpenAI or Google all offer one; some have free trial
+credit), and about 1 to 2 US dollars of credit for the whole module if
+your provider has no free tier.</p>
+</div>
+<h2 id="part-a.-foundations-of-ai">Part A. Foundations of AI</h2>
+<h3 id="what-is-artificial-intelligence">What is artificial
+intelligence?</h3>
+<p>Artificial intelligence is any computer system that does a task we
+would normally say needs human intelligence: recognising a face,
+translating a sentence, recommending a film, driving a car, answering a
+question.</p>
+<p>A useful way to think about it: normal software follows rules that a
+programmer wrote. AI software learns its rules from examples. Nobody
+wrote a rule for what a cat looks like; the system saw millions of
+labelled cat pictures and worked out the patterns.</p>
+<h3 id="limits-of-ai">Limits of AI</h3>
+<p>AI is powerful, but you will build better systems if you know where
+it fails.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Limitation</th>
+<th>What it means in practice</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>It learns patterns, not truth</td>
+<td>A model can produce a fluent, confident sentence that is false. This
+is called hallucination.</td>
+</tr>
+<tr class="even">
+<td>It depends on its data</td>
+<td>Biased or old training data gives biased or old answers.</td>
+</tr>
+<tr class="odd">
+<td>It has a knowledge cut-off</td>
+<td>An LLM knows nothing after its training date unless you give it
+fresh information.</td>
+</tr>
+<tr class="even">
+<td>It does not understand like a person</td>
+<td>It has no goals, feelings or common sense of its own. It predicts
+likely outputs.</td>
+</tr>
+<tr class="odd">
+<td>It can be fooled</td>
+<td>Small, unusual changes to the input (a sticker on a stop sign, a
+hidden instruction in a web page) can change the output.</td>
+</tr>
+<tr class="even">
+<td>It costs compute</td>
+<td>Big models need expensive GPUs to train and to run.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="ai-vs-machine-learning-vs-deep-learning">AI vs machine learning
+vs deep learning</h3>
+<figure>
+<svg viewBox="0 0 720 320" role="img" aria-label="AI ML DL GenAI nested" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="10" y="10" width="700" height="300" rx="24" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<rect x="60" y="70" width="630" height="225" rx="22" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<rect x="110" y="130" width="560" height="150" rx="20" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<rect x="160" y="190" width="490" height="75" rx="18" fill="#fce7f3" stroke="#db2777" stroke-width="2"/>
+<g font-size="17" font-weight="700"><text x="30" y="42">Artificial
+intelligence</text><text x="80" y="102">Machine
+learning</text><text x="130" y="162">Deep
+learning</text><text x="180" y="222">Generative AI</text></g>
+<g font-size="14" fill="#334155"><text x="230" y="42">machines doing
+tasks that need “intelligence”</text><text x="232" y="102">learns its
+rules from data</text><text x="250" y="162">neural networks with many
+layers</text><text x="300" y="222">creates new text, images,
+audio</text><text x="180" y="248">LLMs like ChatGPT, Claude, Gemini live
+here</text></g>
+</svg>
+<figcaption>
+Each box sits inside the one around it. Every LLM is generative AI,
+which is deep learning, which is machine learning, which is AI.
+</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Plain meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AI</td>
+<td>The whole field of making machines act intelligently, including old
+rule-based systems.</td>
+<td>A chess program, a spam filter</td>
+</tr>
+<tr class="even">
+<td>Machine learning (ML)</td>
+<td>Systems that learn patterns from data instead of hand-written rules.
+You meet it in Modules 7 to 9.</td>
+<td>Predicting house prices from size and location</td>
+</tr>
+<tr class="odd">
+<td>Deep learning (DL)</td>
+<td>ML using neural networks with many layers. Best for images, audio
+and text. Module 10.</td>
+<td>Face unlock on your phone</td>
+</tr>
+<tr class="even">
+<td>Generative AI</td>
+<td>Deep learning models that create new content.</td>
+<td>ChatGPT, Claude, Gemini, Midjourney</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-ai-models-are-trained">How AI models are trained</h3>
+<p>Training means showing a model many examples and nudging its internal
+numbers (called weights or parameters) so that its outputs get closer to
+the right answers. Modern LLMs go through three stages:</p>
+<figure>
+<svg viewBox="0 0 720 220" role="img" aria-label="LLM training stages" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="b1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="30" width="210" height="150" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="115" y="62" font-weight="700" font-size="17">1.
+Pre-training</text> <g font-size="14"><text x="115" y="92">Read
+trillions of words</text><text x="115" y="114">from the internet,
+books</text><text x="115" y="136">Task: guess the next
+word</text><text x="115" y="164" fill="#2563eb" font-weight="700">Result:
+knows language</text></g>
+<rect x="255" y="30" width="210" height="150" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="360" y="62" font-weight="700" font-size="17">2.
+Fine-tuning</text> <g font-size="14"><text x="360" y="92">Study
+thousands of good</text><text x="360" y="114">question → answer
+pairs</text><text x="360" y="136">written by
+people</text><text x="360" y="164" fill="#16a34a" font-weight="700">Result:
+follows requests</text></g>
+<rect x="500" y="30" width="210" height="150" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="605" y="62" font-weight="700" font-size="17">3. RL from
+feedback</text> <g font-size="14"><text x="605" y="92">People rank
+answers;</text><text x="605" y="114">model is rewarded
+for</text><text x="605" y="136">the preferred
+ones</text><text x="605" y="164" fill="#d97706" font-weight="700">Result:
+helpful and safe</text></g> </g>
+<g stroke="#475569" stroke-width="2.5" marker-end="url(#b1)"><path d="M220 105H251"/><path d="M465 105H496"/></g>
+<text x="360" y="210" text-anchor="middle" font-size="13" fill="#475569">Stage
+1 is by far the most expensive: weeks on thousands of GPUs</text>
+</svg>
+<figcaption>
+From raw text predictor to useful assistant.
+</figcaption>
+</figure>
+<ol type="1">
+<li>Pre-training. The model reads a huge amount of text and practises
+one task: predict the next word (strictly, the next token). To do this
+well it has to pick up grammar, facts, reasoning patterns and styles of
+writing. After this stage it can continue any text, but it does not
+reliably answer questions.</li>
+<li>Fine-tuning (supervised). The model is trained further on example
+conversations: a question and a good answer written by a person. Now it
+behaves like an assistant.</li>
+<li>Reinforcement learning (RL). People (or another model following
+written rules) compare several answers and pick the better one. The
+model is rewarded for producing answers like the preferred ones. This is
+called RLHF (reinforcement learning from human feedback) when people do
+the ranking.</li>
+</ol>
+<p>Companies can also fine-tune an existing model on their own data, for
+example to match a brand’s writing style or to classify support
+tickets.</p>
+<h3 id="generative-ai-vocabulary">Generative AI vocabulary</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Model</td>
+<td>The trained network, a file of billions of numbers plus the code
+that runs it.</td>
+</tr>
+<tr class="even">
+<td>Parameters (weights)</td>
+<td>The numbers inside the model that were learned during training.
+“70B” means 70 billion of them.</td>
+</tr>
+<tr class="odd">
+<td>Token</td>
+<td>A chunk of text the model reads and writes, roughly ¾ of an English
+word. “unbelievable” might be “un”, “believ”, “able”.</td>
+</tr>
+<tr class="even">
+<td>Prompt</td>
+<td>Everything you send to the model: instructions, context, examples,
+question.</td>
+</tr>
+<tr class="odd">
+<td>Completion / response</td>
+<td>The text the model sends back.</td>
+</tr>
+<tr class="even">
+<td>Context window</td>
+<td>The maximum number of tokens the model can look at in one go (prompt
+plus answer). Current models range from about 128,000 to over 1,000,000
+tokens.</td>
+</tr>
+<tr class="odd">
+<td>Inference</td>
+<td>Running a trained model to get an answer (as opposed to training
+it).</td>
+</tr>
+<tr class="even">
+<td>Hallucination</td>
+<td>A confident answer that is made up.</td>
+</tr>
+<tr class="odd">
+<td>Embedding</td>
+<td>A list of numbers that represents the meaning of a text. Similar
+meanings give nearby numbers. Used for search and RAG.</td>
+</tr>
+<tr class="even">
+<td>Multimodal</td>
+<td>A model that handles more than text, such as images, audio or
+PDFs.</td>
+</tr>
+<tr class="odd">
+<td>Agent</td>
+<td>An LLM that can use tools (search, code, APIs) in a loop to finish a
+task. Modules 14 and 15.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="how-a-large-language-model-works">How a large language model
+works</h3>
+<p>An LLM writes one token at a time. Each time, it looks at everything
+so far and calculates a probability for every possible next token. It
+picks one, adds it to the text, and repeats.</p>
+<figure>
+<svg viewBox="0 0 720 260" role="img" aria-label="Next token prediction" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="b2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="15">
+<rect x="10" y="20" width="250" height="56" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/>
+<text x="24" y="54">“The capital of France is”</text>
+<rect x="300" y="20" width="130" height="56" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="365" y="45" text-anchor="middle" font-weight="700">LLM</text><text x="365" y="64" text-anchor="middle" font-size="12">transformer
+layers</text> <text x="470" y="40" font-weight="700">Next-token
+chances</text>
+<rect x="470" y="55" width="200" height="22" fill="#16a34a"/><text x="478" y="71" fill="#fff" font-size="13">Paris
+92%</text>
+<rect x="470" y="82" width="22" height="22" fill="#94a3b8"/><text x="500" y="98" font-size="13">a
+2%</text>
+<rect x="470" y="109" width="14" height="22" fill="#94a3b8"/><text x="492" y="125" font-size="13">located
+1%</text>
+<rect x="470" y="136" width="8" height="22" fill="#94a3b8"/><text x="486" y="152" font-size="13">…
+thousands more</text>
+<rect x="10" y="190" width="330" height="56" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="24" y="224">“The capital of France is Paris”</text>
+<text x="370" y="214" font-size="13" fill="#475569">then the whole text
+goes back
+in</text><text x="370" y="232" font-size="13" fill="#475569">to predict
+the token after “Paris”</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#b2)"><path d="M260 48H296"/><path d="M570 160 C570 180, 340 175, 300 188"/><path d="M175 190V80"/></g>
+</svg>
+<figcaption>
+Generation is a loop: predict one token, append it, predict again.
+</figcaption>
+</figure>
+<p>The technology inside is the transformer (2017). Its key idea,
+attention, lets every token look at every other token and decide which
+ones matter for its meaning. In “The animal didn’t cross the street
+because it was too tired”, attention links “it” to “animal”. Older
+designs (RNNs and LSTMs) read text one word at a time and forgot early
+words in long passages; transformers read everything in parallel, which
+also made training on huge data practical. The prompt engineering book
+(chapters 3 to 5) walks through RNN, LSTM, attention and the transformer
+with diagrams. You will study them in code in Modules 10, 16 and 17.</p>
+<h3 id="what-powers-todays-ai-assistants">What powers today’s AI
+assistants</h3>
+<p>A chat assistant such as ChatGPT, Claude or Gemini is more than the
+model. Around the LLM there is usually:</p>
+<ul>
+<li>a system prompt that sets the assistant’s role and rules,</li>
+<li>conversation memory (earlier messages are re-sent with each new
+message, since the model itself remembers nothing between calls),</li>
+<li>tools such as web search, a code runner, or file reading,</li>
+<li>retrieval (RAG) that fetches relevant documents and puts them into
+the prompt,</li>
+<li>safety filters on input and output.</li>
+</ul>
+<p>As an AI engineer, most of your job is building these surrounding
+parts well.</p>
+<h3 id="real-world-use-cases">Real-world use cases</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Area</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Customer support</td>
+<td>A bot answers common questions from the help centre and passes hard
+cases to a person.</td>
+</tr>
+<tr class="even">
+<td>Software</td>
+<td>Code completion, test writing, bug explanation, code review.</td>
+</tr>
+<tr class="odd">
+<td>Healthcare</td>
+<td>Summarising patient notes, reading scans (with a doctor
+checking).</td>
+</tr>
+<tr class="even">
+<td>Finance</td>
+<td>Fraud detection, reading invoices, summarising reports.</td>
+</tr>
+<tr class="odd">
+<td>Education</td>
+<td>Personal tutors and mock interviewers (your project in this
+module).</td>
+</tr>
+<tr class="even">
+<td>Retail</td>
+<td>Product search by meaning, recommendations, writing product
+descriptions.</td>
+</tr>
+<tr class="odd">
+<td>Operations</td>
+<td>Turning meeting audio into minutes and action items.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-b.-calling-an-llm-through-an-api">Part B. Calling an LLM
+through an API</h2>
+<h3 id="what-an-api-is">What an API is</h3>
+<p>An API (Application Programming Interface) is a way for one program
+to ask another program for something over the internet. You send a
+request (usually JSON over HTTPS) and get a response back. With LLM
+APIs, the request holds your prompt and settings, and the response holds
+the model’s answer.</p>
+<figure>
+<svg viewBox="0 0 720 200" role="img" aria-label="API request and response" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="b3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<rect x="10" y="50" width="190" height="100" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="105" y="92" text-anchor="middle" font-weight="700" font-size="17">Your
+Python
+app</text><text x="105" y="116" text-anchor="middle" font-size="13">holds
+the API key</text>
+<rect x="520" y="50" width="190" height="100" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="615" y="92" text-anchor="middle" font-weight="700" font-size="17">Provider’s
+server</text><text x="615" y="116" text-anchor="middle" font-size="13">runs
+the model</text>
+<g stroke="#475569" stroke-width="2.5" marker-end="url(#b3)"><path d="M200 75H516"/><path d="M520 125H204"/></g>
+<g font-size="14" text-anchor="middle"><text x="360" y="62">request:
+model, system, messages,
+max_tokens</text><text x="360" y="150">response: answer text, token
+usage, stop reason</text></g>
+</svg>
+<figcaption>
+One API call: your settings and messages go out, the answer and a token
+count come back.
+</figcaption>
+</figure>
+<h3 id="get-a-key-and-keep-it-secret">Get a key and keep it secret</h3>
+<ol type="1">
+<li>Create an account on your provider’s developer console and create an
+API key.</li>
+<li>Never paste the key into your code or a notebook you might share.
+Store it in an environment variable:
+<ul>
+<li>Windows (PowerShell): <code>setx ANTHROPIC_API_KEY "your-key"</code>
+and reopen the terminal.</li>
+<li>macOS / Linux: add <code>export ANTHROPIC_API_KEY="your-key"</code>
+to <code>~/.zshrc</code> or <code>~/.bashrc</code>.</li>
+<li>Or use a <code>.env</code> file with
+<code>pip install python-dotenv</code>, and add <code>.env</code> to
+<code>.gitignore</code>.</li>
+</ul></li>
+<li>Set a monthly spending limit in the console so a bug in a loop
+cannot run up a big bill.</li>
+</ol>
+<h3 id="your-first-api-call">Your first API call</h3>
+<p>The examples use the Anthropic Python SDK. OpenAI and Google SDKs
+follow the same pattern (client, model name, list of messages, read the
+text from the response), so the ideas transfer directly.</p>
+<pre class="python"><code># pip install anthropic
+import anthropic
+
+client = anthropic.Anthropic()          # reads ANTHROPIC_API_KEY from the environment
+MODEL = &quot;claude-opus-5-5&quot;               # check the provider&#39;s model list; names change often
+
+response = client.messages.create(
+    model=MODEL,
+    max_tokens=1000,
+    system=&quot;You are a friendly Python tutor. Explain in simple English, under 120 words.&quot;,
+    messages=[
+        {&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;What is a list comprehension?&quot;}
+    ],
+)
+
+answer = &quot;&quot;.join(block.text for block in response.content if block.type == &quot;text&quot;)
+print(answer)
+print(response.usage)        # input_tokens and output_tokens, which is what you pay for</code></pre>
+<p>The parts of a request:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>model</code></td>
+<td>Which model to use. Bigger models are smarter but cost more and are
+slower. Providers publish a model list with prices per million
+tokens.</td>
+</tr>
+<tr class="even">
+<td><code>system</code></td>
+<td>Standing instructions: role, tone, rules, output format. The user
+does not see it.</td>
+</tr>
+<tr class="odd">
+<td><code>messages</code></td>
+<td>The conversation so far, as a list of
+<code>{"role": "user" or "assistant", "content": ...}</code>.</td>
+</tr>
+<tr class="even">
+<td><code>max_tokens</code></td>
+<td>Upper limit on the length of the answer. If the answer hits it, it
+is cut off and <code>stop_reason</code> says
+<code>max_tokens</code>.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="conversations-the-model-has-no-memory">Conversations: the model
+has no memory</h3>
+<p>Each API call is independent. To hold a conversation, you keep the
+message list yourself and send all of it every time.</p>
+<pre class="python"><code>history = []
+while True:
+    user_text = input(&quot;You: &quot;)
+    if user_text.lower() in {&quot;quit&quot;, &quot;exit&quot;}:
+        break
+    history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: user_text})
+    resp = client.messages.create(model=MODEL, max_tokens=1000,
+                                  system=&quot;You are a helpful study buddy.&quot;,
+                                  messages=history)
+    reply = &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;)
+    history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: reply})
+    print(&quot;AI:&quot;, reply)</code></pre>
+<p>Because the whole history is re-sent, long chats cost more per
+message and can eventually exceed the context window. Real apps trim or
+summarise old messages.</p>
+<h3 id="api-parameters-you-will-meet">API parameters you will meet</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Parameter</th>
+<th>What it controls</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>temperature</code></td>
+<td>Randomness. 0 gives the most likely tokens (focused, repeatable);
+higher values give more variety.</td>
+<td>Common on many APIs. Some newer reasoning models fix it and reject
+it; check the docs for your model.</td>
+</tr>
+<tr class="even">
+<td><code>top_p</code></td>
+<td>Only sample from the smallest set of tokens whose probabilities add
+up to p.</td>
+<td>Use temperature or top_p, not both.</td>
+</tr>
+<tr class="odd">
+<td><code>max_tokens</code></td>
+<td>Maximum answer length.</td>
+<td>Set it generously; too low cuts answers mid-sentence.</td>
+</tr>
+<tr class="even">
+<td><code>stop</code> / <code>stop_sequences</code></td>
+<td>Text that makes the model stop writing.</td>
+<td>Useful for strict formats.</td>
+</tr>
+<tr class="odd">
+<td>Reasoning / effort settings</td>
+<td>How much the model “thinks” before answering on reasoning
+models.</td>
+<td>More effort gives better answers on hard problems but uses more
+tokens.</td>
+</tr>
+<tr class="even">
+<td>Structured output / JSON schema</td>
+<td>Forces the answer to match a JSON shape you define.</td>
+<td>The reliable way to get data your code can parse.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="getting-json-your-code-can-trust">Getting JSON your code can
+trust</h3>
+<p>Asking “reply in JSON” usually works, but “usually” breaks programs.
+Most providers now let you pass a JSON schema so the answer is
+guaranteed to parse:</p>
+<pre class="python"><code>import json
+
+resp = client.messages.create(
+    model=MODEL,
+    max_tokens=1000,
+    messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;:
+               &quot;Extract the details: &#39;Ravi Kumar, ravi@example.com, wants the Pro plan.&#39;&quot;}],
+    output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: {
+        &quot;type&quot;: &quot;object&quot;,
+        &quot;properties&quot;: {
+            &quot;name&quot;: {&quot;type&quot;: &quot;string&quot;},
+            &quot;email&quot;: {&quot;type&quot;: &quot;string&quot;},
+            &quot;plan&quot;: {&quot;type&quot;: &quot;string&quot;},
+        },
+        &quot;required&quot;: [&quot;name&quot;, &quot;email&quot;, &quot;plan&quot;],
+        &quot;additionalProperties&quot;: False,
+    }}},
+)
+data = json.loads(next(b.text for b in resp.content if b.type == &quot;text&quot;))
+print(data[&quot;plan&quot;])     # Pro</code></pre>
+<h3 id="cost-and-token-optimisation">Cost and token optimisation</h3>
+<p>You pay per token, in and out. Some habits that keep bills small:</p>
+<ul>
+<li>Keep system prompts tight. A 2,000-token system prompt sent with
+every message adds up fast.</li>
+<li>Ask for the length you need (“in 3 bullet points”, “under 100
+words”).</li>
+<li>Use a smaller, cheaper model for easy jobs such as classification,
+and a bigger one for hard reasoning.</li>
+<li>Trim old conversation turns.</li>
+<li>Use prompt caching if your provider supports it: a repeated long
+prefix (instructions, a document) is billed at a fraction of the price
+on later calls.</li>
+</ul>
+<h3 id="handling-errors">Handling errors</h3>
+<p>Networks fail and APIs rate-limit. The official SDKs already retry a
+couple of times for you. Catch specific errors so your app fails
+gracefully:</p>
+<pre class="python"><code>try:
+    resp = client.messages.create(model=MODEL, max_tokens=500,
+                                  messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hi&quot;}])
+except anthropic.RateLimitError:
+    print(&quot;Too many requests. Wait a little and try again.&quot;)
+except anthropic.APIStatusError as e:
+    print(&quot;The API returned an error:&quot;, e.status_code)
+except anthropic.APIConnectionError:
+    print(&quot;Could not reach the server. Check your internet connection.&quot;)</code></pre>
+<h2 id="part-c.-prompt-engineering-in-practice">Part C. Prompt
+engineering in practice</h2>
+<p>This is a summary. Each technique has a full chapter with examples in
+the <a href="https://claude.ai/artifact/Hhk2vkqko5nQtQ1yTcnWEX">prompt
+engineering book</a>.</p>
+<h3 id="anatomy-of-a-good-prompt">Anatomy of a good prompt</h3>
+<p>A strong prompt usually has some of these parts:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Role</td>
+<td>“You are a senior data analyst at a retail company.”</td>
+</tr>
+<tr class="even">
+<td>Task</td>
+<td>“Summarise the sales report below for the CEO.”</td>
+</tr>
+<tr class="odd">
+<td>Context</td>
+<td>“The CEO cares about profit, not unit counts. Last quarter’s profit
+was ₹2.1 crore.”</td>
+</tr>
+<tr class="even">
+<td>Input data</td>
+<td>The report, inside clear markers such as
+<code>&lt;report&gt; ... &lt;/report&gt;</code></td>
+</tr>
+<tr class="odd">
+<td>Constraints</td>
+<td>“Under 150 words. No jargon. Mention the biggest risk.”</td>
+</tr>
+<tr class="even">
+<td>Output format</td>
+<td>“Three bullet points, then one sentence recommendation.”</td>
+</tr>
+<tr class="odd">
+<td>Examples</td>
+<td>One or two samples of the output you want.</td>
+</tr>
+</tbody>
+</table>
+<p>Garbage in, garbage out: a vague prompt gets a vague answer. “Write
+about marketing” will give you a generic essay. “Write five Instagram
+captions under 20 words for a Pune bakery’s new millet cookies, aimed at
+gym-goers, friendly tone, one emoji each” gives you something you can
+post.</p>
+<h3 id="techniques-at-a-glance">Techniques at a glance</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>What you do</th>
+<th>Use it when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Direct (zero-shot) prompting</td>
+<td>Ask plainly, with clear instructions and no examples.</td>
+<td>Simple, common tasks.</td>
+</tr>
+<tr class="even">
+<td>Few-shot prompting</td>
+<td>Show 2 to 5 input → output examples first.</td>
+<td>You need a specific style or format.</td>
+</tr>
+<tr class="odd">
+<td>Chain of thought (CoT)</td>
+<td>Ask the model to reason step by step before answering.</td>
+<td>Maths, logic, multi-step decisions.</td>
+</tr>
+<tr class="even">
+<td>Role / persona prompting</td>
+<td>Give the model a role (“You are a strict interviewer”).</td>
+<td>You want a particular expertise or tone.</td>
+</tr>
+<tr class="odd">
+<td>Prompt priming</td>
+<td>Give background first, then the request.</td>
+<td>The task depends on context the model does not have.</td>
+</tr>
+<tr class="even">
+<td>Structured prompting</td>
+<td>Split the prompt into labelled sections or XML tags.</td>
+<td>Long prompts with several inputs.</td>
+</tr>
+<tr class="odd">
+<td>Output format control</td>
+<td>Specify format exactly, or use a JSON schema.</td>
+<td>A program will read the output.</td>
+</tr>
+<tr class="even">
+<td>Instruction prompting</td>
+<td>Numbered, explicit steps for the model to follow.</td>
+<td>Processes with a fixed order.</td>
+</tr>
+<tr class="odd">
+<td>Perspective prompting</td>
+<td>“Answer as a student, then as a teacher.”</td>
+<td>Exploring viewpoints.</td>
+</tr>
+<tr class="even">
+<td>Comparative prompting</td>
+<td>“Compare X and Y on cost, speed, risk in a table.”</td>
+<td>Decisions.</td>
+</tr>
+<tr class="odd">
+<td>Constructive critic</td>
+<td>“Review this draft and list its three biggest weaknesses.”</td>
+<td>Improving your own work.</td>
+</tr>
+<tr class="even">
+<td>Directional stimulus</td>
+<td>Give hints or keywords to steer the answer.</td>
+<td>You know what the answer should touch on.</td>
+</tr>
+<tr class="odd">
+<td>Iterative development</td>
+<td>Run, inspect the output, change the prompt, repeat.</td>
+<td>Always. Good prompts are rarely right first time.</td>
+</tr>
+<tr class="even">
+<td>ReAct</td>
+<td>Model alternates Thought → Action (use a tool) → Observation.</td>
+<td>Agents that search or calculate.</td>
+</tr>
+<tr class="odd">
+<td>Tree of Thoughts (ToT)</td>
+<td>Model explores several solution paths and judges them.</td>
+<td>Hard planning or puzzle problems.</td>
+</tr>
+<tr class="even">
+<td>RAG</td>
+<td>Retrieve relevant documents and put them in the prompt.</td>
+<td>Answers must come from your own, current data.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="hallucinations-and-how-to-reduce-them">Hallucinations and how to
+reduce them</h3>
+<p>The model predicts plausible text, so when it lacks the facts it may
+invent them. To reduce this:</p>
+<ol type="1">
+<li>Give it the source material and say “Answer only from the text
+below. If the answer is not there, say ‘I don’t know’.”</li>
+<li>Ask for quotes or citations from the provided text.</li>
+<li>Lower randomness for factual tasks (temperature 0 where
+supported).</li>
+<li>Break big tasks into smaller checked steps.</li>
+<li>Verify important facts yourself, or with code.</li>
+</ol>
+<h3 id="rag-in-one-picture">RAG in one picture</h3>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="RAG pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="b4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle" font-size="14">
+<rect x="10" y="80" width="120" height="70" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="70" y="111" font-weight="700">Question</text><text x="70" y="131" font-size="12">“leave
+policy?”</text>
+<rect x="165" y="80" width="135" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="232" y="111" font-weight="700">Search</text><text x="232" y="131" font-size="12">by
+meaning</text>
+<rect x="165" y="175" width="135" height="45" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="232" y="203" font-size="13">Company
+docs</text>
+<rect x="335" y="80" width="150" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="410" y="111" font-weight="700">Prompt</text><text x="410" y="131" font-size="12">question
++ top 3 chunks</text>
+<rect x="520" y="80" width="80" height="70" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="560" y="120" font-weight="700">LLM</text>
+<rect x="630" y="80" width="80" height="70" rx="12" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="670" y="111" font-weight="700">Answer</text><text x="670" y="131" font-size="12">+
+sources</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#b4)"><path d="M130 115H161"/><path d="M232 175V154"/><path d="M300 115H331"/><path d="M485 115H516"/><path d="M600 115H626"/></g>
+<text x="360" y="40" text-anchor="middle" font-size="14" fill="#475569">The
+model answers from your documents instead of from memory</text>
+</svg>
+<figcaption>
+Retrieval-augmented generation: find the right passages first, then ask
+the model.
+</figcaption>
+</figure>
+<h3 id="prompts-for-the-four-syllabus-use-cases">Prompts for the four
+syllabus use cases</h3>
+<p>Writing and content creation:</p>
+<pre><code>You are an editor for a tech blog read by college students.
+Rewrite the paragraph below so it is clear, friendly and under 120 words.
+Keep every fact. Do not add new claims.
+&lt;paragraph&gt; ... &lt;/paragraph&gt;</code></pre>
+<p>Coding and technical tasks:</p>
+<pre><code>You are a senior Python reviewer. Review the function below.
+1. List any bugs, with the line and why it is wrong.
+2. Suggest a fixed version.
+3. Write 3 pytest test cases, including one edge case.
+&lt;code&gt; ... &lt;/code&gt;</code></pre>
+<p>Data analysis and business strategy:</p>
+<pre><code>You are a business analyst. Here is monthly sales data as CSV.
+Think step by step: first describe the trend, then find the best and worst month,
+then give two possible causes and one recommendation.
+Return a table first, then at most 5 bullet points.
+&lt;data&gt; ... &lt;/data&gt;</code></pre>
+<p>Dynamic mock interviewer: this is your project below.</p>
+<h2 id="practice-tasks">Practice tasks</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Write a zero-shot and a few-shot prompt that classify customer
+reviews as positive, negative or neutral. Compare results on 10 reviews.
+</summary></li>
+</ol>
+<p>Few-shot version:</p>
+<pre><code>Classify each review as positive, negative or neutral. Reply with one word.
+
+Review: &quot;Arrived on time, works great.&quot; -&gt; positive
+Review: &quot;Box was damaged and the charger is missing.&quot; -&gt; negative
+Review: &quot;It is a phone case.&quot; -&gt; neutral
+
+Review: &quot;{new review}&quot; -&gt;</code></pre>
+You should see the few-shot version is more consistent in format and
+better on unclear reviews.
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Build a “summarise this article” script that reads a .txt file and
+prints a 5-bullet summary and 3 keywords as JSON.
+</summary></li>
+</ol>
+Read the file with <code>open()</code>, pass the text inside
+<code>&lt;article&gt;</code> tags, and use a JSON schema with
+<code>summary</code> (array of strings) and <code>keywords</code> (array
+of strings). Load it with <code>json.loads</code>.
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Ask the same factual question with and without “answer only from
+this text; say I don’t know if it is missing”. Use a text that does not
+contain the answer.
+</summary></li>
+</ol>
+Without the rule, the model often answers from general knowledge or
+invents something. With it, a good model says it does not know. This is
+the core idea behind safe RAG systems.
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Measure cost: print input and output tokens for a short and a long
+prompt and compute the price using your model’s price per million
+tokens.
+</summary></li>
+</ol>
+<code>cost = usage.input_tokens / 1e6 * input_price + usage.output_tokens / 1e6 * output_price</code>
+</details>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What are the three training stages of a modern chat LLM?
+</summary>
+Pre-training on huge text (predict the next token), supervised
+fine-tuning on example conversations, and reinforcement learning from
+feedback.
+</details>
+<details>
+<summary>
+Why must you send the whole conversation on every API call?
+</summary>
+The model keeps no memory between calls. The message list you send is
+all it sees.
+</details>
+<details>
+<summary>
+Where should your API key live?
+</summary>
+In an environment variable or a git-ignored .env file, never in code you
+share.
+</details>
+<details>
+<summary>
+Which technique helps most with multi-step maths problems?
+</summary>
+Chain of thought: asking the model to reason step by step before giving
+the final answer.
+</details>
+<details>
+<summary>
+What problem does RAG solve?
+</summary>
+It lets the model answer from your own up-to-date documents, reducing
+hallucination and the knowledge cut-off problem.
+</details>
+<h2 id="project-dynamic-mock-interviewer">Project: Dynamic Mock
+Interviewer</h2>
+<div class="project">
+<p><strong>Goal.</strong> A command-line app (with an optional web
+version) that runs a realistic job interview for a role the user picks.
+It asks one question at a time, adapts the next question to the previous
+answer, and at the end gives a scored feedback report as JSON and a
+readable summary.</p>
+<p><strong>Skills used.</strong> API calls, system prompts, role
+prompting, conversation history, structured JSON output, error handling,
+saving files.</p>
+</div>
+<h3 id="step-1.-design-the-interviewers-behaviour">Step 1. Design the
+interviewer’s behaviour</h3>
+<p>Write the system prompt first. This is where most of the quality
+comes from.</p>
+<pre class="python"><code>INTERVIEWER_PROMPT = &quot;&quot;&quot;You are an experienced interviewer hiring for the role: {role}.
+Candidate level: {level}.
+
+How to run the interview:
+- Ask exactly ONE question per message. Do not answer it yourself.
+- Start with a short warm-up question, then move to technical and scenario questions.
+- Adapt: if the last answer was weak, ask a simpler follow-up on the same topic;
+  if it was strong, go deeper or move to a harder topic.
+- Mix question types: concepts, a small coding or problem-solving task, and one behavioural question.
+- Keep each message under 60 words. Be polite and professional.
+- Do not give feedback during the interview.
+- After the candidate has answered {n} questions, reply only with: INTERVIEW_COMPLETE&quot;&quot;&quot;</code></pre>
+<h3 id="step-2.-run-the-conversation-loop">Step 2. Run the conversation
+loop</h3>
+<p><code>interviewer.py</code></p>
+<pre class="python"><code>import json
+from datetime import datetime
+import anthropic
+
+client = anthropic.Anthropic()
+MODEL = &quot;claude-opus-5-5&quot;   # see your provider&#39;s model list; a smaller model also works for practice
+
+
+def ask(system, messages, max_tokens=800, **extra):
+    resp = client.messages.create(model=MODEL, max_tokens=max_tokens,
+                                  system=system, messages=messages, **extra)
+    return &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;).strip()
+
+
+def run_interview(role, level, n_questions=6):
+    system = INTERVIEWER_PROMPT.format(role=role, level=level, n=n_questions)
+    history = [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: &quot;Hello, I am ready to start the interview.&quot;}]
+    while True:
+        question = ask(system, history)
+        if &quot;INTERVIEW_COMPLETE&quot; in question:
+            break
+        print(f&quot;\nInterviewer: {question}&quot;)
+        answer = input(&quot;You: &quot;).strip() or &quot;(no answer)&quot;
+        history.append({&quot;role&quot;: &quot;assistant&quot;, &quot;content&quot;: question})
+        history.append({&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: answer})
+    return history</code></pre>
+<h3 id="step-3.-score-the-interview-with-structured-output">Step 3.
+Score the interview with structured output</h3>
+<p>A second call, with a different role (an assessor), reads the
+transcript and returns JSON that matches a schema.</p>
+<pre class="python"><code>FEEDBACK_SCHEMA = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;overall_score&quot;: {&quot;type&quot;: &quot;integer&quot;, &quot;description&quot;: &quot;0 to 10&quot;},
+        &quot;strengths&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
+        &quot;improvements&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
+        &quot;per_question&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {
+                &quot;question&quot;: {&quot;type&quot;: &quot;string&quot;},
+                &quot;score&quot;: {&quot;type&quot;: &quot;integer&quot;},
+                &quot;better_answer_hint&quot;: {&quot;type&quot;: &quot;string&quot;},
+            },
+            &quot;required&quot;: [&quot;question&quot;, &quot;score&quot;, &quot;better_answer_hint&quot;],
+            &quot;additionalProperties&quot;: False,
+        }},
+        &quot;hire_recommendation&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;strong yes&quot;, &quot;yes&quot;, &quot;maybe&quot;, &quot;no&quot;]},
+    },
+    &quot;required&quot;: [&quot;overall_score&quot;, &quot;strengths&quot;, &quot;improvements&quot;, &quot;per_question&quot;, &quot;hire_recommendation&quot;],
+    &quot;additionalProperties&quot;: False,
+}
+
+
+def assess(role, level, history):
+    transcript = &quot;\n&quot;.join(f&quot;{m[&#39;role&#39;].upper()}: {m[&#39;content&#39;]}&quot; for m in history[1:])
+    prompt = (f&quot;Role: {role} ({level}).\nHere is an interview transcript. &quot;
+              f&quot;ASSISTANT lines are the interviewer, USER lines are the candidate.\n&quot;
+              f&quot;&lt;transcript&gt;\n{transcript}\n&lt;/transcript&gt;\n&quot;
+              &quot;Assess the candidate fairly and specifically. Quote their words when useful.&quot;)
+    raw = ask(&quot;You are a fair, specific hiring assessor.&quot;,
+              [{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: prompt}], max_tokens=3000,
+              output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: FEEDBACK_SCHEMA}})
+    return json.loads(raw)
+
+
+if __name__ == &quot;__main__&quot;:
+    role = input(&quot;Which role are you practising for? &quot;) or &quot;Junior Data Analyst&quot;
+    level = input(&quot;Level (fresher / mid / senior)? &quot;) or &quot;fresher&quot;
+    history = run_interview(role, level)
+    report = assess(role, level, history)
+
+    print(f&quot;\nScore: {report[&#39;overall_score&#39;]}/10   Recommendation: {report[&#39;hire_recommendation&#39;]}&quot;)
+    print(&quot;Strengths:&quot;, *report[&quot;strengths&quot;], sep=&quot;\n - &quot;)
+    print(&quot;Work on:&quot;, *report[&quot;improvements&quot;], sep=&quot;\n - &quot;)
+
+    stamp = datetime.now().strftime(&quot;%Y%m%d_%H%M&quot;)
+    with open(f&quot;interview_{stamp}.json&quot;, &quot;w&quot;, encoding=&quot;utf-8&quot;) as f:
+        json.dump({&quot;role&quot;: role, &quot;level&quot;: level, &quot;transcript&quot;: history, &quot;report&quot;: report}, f, indent=2)</code></pre>
+<h3 id="step-4.-test-it-like-an-engineer">Step 4. Test it like an
+engineer</h3>
+<p>Run at least three practice interviews: one where you answer well,
+one where you answer badly on purpose, and one where you type nonsense.
+Check that:</p>
+<ol type="1">
+<li>The interviewer asks exactly one question each turn and adapts its
+difficulty.</li>
+<li>The final score is lower for the bad interview.</li>
+<li>The program never crashes, even on empty answers or a network error
+(wrap calls in <code>try/except</code>).</li>
+</ol>
+<p>If the interviewer misbehaves, change the system prompt, not the
+code. That is iterative prompt development.</p>
+<h3 id="step-5.-extensions">Step 5. Extensions</h3>
+<ol type="1">
+<li>Upload a resume: read a <code>.txt</code> resume and add “Ask at
+least two questions about the projects in this resume” to the system
+prompt.</li>
+<li>Web version: wrap it in Streamlit (<code>st.chat_input</code>,
+<code>st.chat_message</code>) and keep <code>history</code> in
+<code>st.session_state</code>.</li>
+<li>Voice: use a speech-to-text library to answer out loud (you will
+build this properly in Module 12).</li>
+<li>Progress tracking: save every report and plot your score over time
+with Pandas and Matplotlib from Module 2.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AI ⊃ ML ⊃ DL ⊃ GenAI</td>
+<td>Each is a subset of the one before</td>
+</tr>
+<tr class="even">
+<td>LLM</td>
+<td>Predicts the next token, one at a time, using a transformer</td>
+</tr>
+<tr class="odd">
+<td>Training</td>
+<td>Pre-train → fine-tune → RL from feedback</td>
+</tr>
+<tr class="even">
+<td>API call</td>
+<td>model + system + messages + max_tokens → text + token usage</td>
+</tr>
+<tr class="odd">
+<td>Memory</td>
+<td>None between calls; resend history</td>
+</tr>
+<tr class="even">
+<td>Key safety</td>
+<td>Environment variable, spending limit</td>
+</tr>
+<tr class="odd">
+<td>Reliable JSON</td>
+<td>Use a JSON schema, then <code>json.loads</code></td>
+</tr>
+<tr class="even">
+<td>Better prompts</td>
+<td>Role, task, context, input, constraints, format, examples</td>
+</tr>
+<tr class="odd">
+<td>Less hallucination</td>
+<td>Give sources, allow “I don’t know”, verify</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 4 teaches SQL, the language for storing and querying the
+data your AI systems will read and write.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-02-numerical-python.html"><small>← Previous</small>Module 2 · NumPy, Pandas & charts</a>
+<a href="module-04-sql-and-etl.html"><small>Next →</small>Module 4 · SQL & ETL</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 8 · Supervised machine learning</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 8 of the AI Engineer course: simple, multiple and polynomial
+linear regression, R squared, MSE, MAE, RMSE, ridge, lasso and elastic
+net, logistic regression, confusion matrix, precision, recall,
+cross-validation, hyperparameter tuning, decision trees and pruning,
+support vector machines and kernels, Naive Bayes, bagging, random
+forest, gradient boosting, XGBoost and KNN, with end-to-end projects for
+weather, diabetes and heart disease prediction.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 8 · Supervised
+ML</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-regression" id="toc-part-1.-regression">Part 1.
+Regression</a>
+<ul>
+<li><a href="#simple-linear-regression"
+id="toc-simple-linear-regression">Simple linear regression</a></li>
+<li><a href="#multiple-and-polynomial-regression"
+id="toc-multiple-and-polynomial-regression">Multiple and polynomial
+regression</a></li>
+<li><a href="#regression-metrics" id="toc-regression-metrics">Regression
+metrics</a></li>
+<li><a href="#regularisation-ridge-lasso-and-elastic-net"
+id="toc-regularisation-ridge-lasso-and-elastic-net">Regularisation:
+ridge, lasso and elastic net</a></li>
+<li><a href="#worked-example-algerian-forest-fires"
+id="toc-worked-example-algerian-forest-fires">Worked example: Algerian
+forest fires</a></li>
+</ul></li>
+<li><a href="#end-to-end-project-1-weather-prediction"
+id="toc-end-to-end-project-1-weather-prediction">End-to-end project 1:
+Weather prediction</a></li>
+<li><a
+href="#part-2.-logistic-regression-and-how-to-evaluate-classifiers"
+id="toc-part-2.-logistic-regression-and-how-to-evaluate-classifiers">Part
+2. Logistic regression and how to evaluate classifiers</a>
+<ul>
+<li><a href="#intuition" id="toc-intuition">Intuition</a></li>
+<li><a href="#confusion-matrix-and-metrics"
+id="toc-confusion-matrix-and-metrics">Confusion matrix and
+metrics</a></li>
+<li><a href="#cross-validation"
+id="toc-cross-validation">Cross-validation</a></li>
+<li><a href="#hyperparameter-tuning"
+id="toc-hyperparameter-tuning">Hyperparameter tuning</a></li>
+<li><a href="#multiclass-classification"
+id="toc-multiclass-classification">Multiclass classification</a></li>
+</ul></li>
+<li><a href="#end-to-end-project-2-diabetes-prediction"
+id="toc-end-to-end-project-2-diabetes-prediction">End-to-end project 2:
+Diabetes prediction</a>
+<ul>
+<li><a href="#step-1.-load-and-clean"
+id="toc-step-1.-load-and-clean">Step 1. Load and clean</a></li>
+<li><a href="#step-2.-eda" id="toc-step-2.-eda">Step 2. EDA</a></li>
+<li><a href="#step-3.-pipeline-and-model-comparison"
+id="toc-step-3.-pipeline-and-model-comparison">Step 3. Pipeline and
+model comparison</a></li>
+<li><a href="#step-4.-tune-choose-a-threshold-test-once"
+id="toc-step-4.-tune-choose-a-threshold-test-once">Step 4. Tune, choose
+a threshold, test once</a></li>
+<li><a href="#step-5.-explain-and-save"
+id="toc-step-5.-explain-and-save">Step 5. Explain and save</a></li>
+</ul></li>
+<li><a href="#part-3.-decision-trees"
+id="toc-part-3.-decision-trees">Part 3. Decision trees</a>
+<ul>
+<li><a href="#intuition-1" id="toc-intuition-1">Intuition</a></li>
+<li><a href="#pruning" id="toc-pruning">Pruning</a></li>
+</ul></li>
+<li><a href="#part-4.-support-vector-machines"
+id="toc-part-4.-support-vector-machines">Part 4. Support vector
+machines</a>
+<ul>
+<li><a href="#classifier-intuition"
+id="toc-classifier-intuition">Classifier intuition</a></li>
+<li><a href="#kernels" id="toc-kernels">Kernels</a></li>
+<li><a href="#support-vector-regression-svr"
+id="toc-support-vector-regression-svr">Support vector regression
+(SVR)</a></li>
+</ul></li>
+<li><a href="#part-5.-naive-bayes" id="toc-part-5.-naive-bayes">Part 5.
+Naive Bayes</a>
+<ul>
+<li><a href="#intuition-2" id="toc-intuition-2">Intuition</a></li>
+<li><a href="#variants" id="toc-variants">Variants</a></li>
+</ul></li>
+<li><a href="#end-to-end-project-3-medical-prediction-heart-disease"
+id="toc-end-to-end-project-3-medical-prediction-heart-disease">End-to-end
+project 3: Medical prediction (heart disease)</a></li>
+<li><a href="#part-6.-ensembles-bagging-and-random-forest"
+id="toc-part-6.-ensembles-bagging-and-random-forest">Part 6. Ensembles,
+bagging and random forest</a>
+<ul>
+<li><a href="#random-forest" id="toc-random-forest">Random
+forest</a></li>
+</ul></li>
+<li><a href="#part-7.-boosting" id="toc-part-7.-boosting">Part 7.
+Boosting</a></li>
+<li><a href="#part-8.-k-nearest-neighbours"
+id="toc-part-8.-k-nearest-neighbours">Part 8. K-nearest
+neighbours</a></li>
+<li><a href="#choosing-an-algorithm"
+id="toc-choosing-an-algorithm">Choosing an algorithm</a></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 8: Supervised machine learning</h1>
+<p class="subtitle">Train models that learn from labelled examples:
+regression, logistic regression, decision trees, SVM, Naive Bayes,
+random forests, boosting and KNN. Then build three end-to-end prediction
+projects.</p>
+<div class="meta"><span>Level 2 · Applied ML
+engineering</span><span>Study time: about 5 weeks</span><span>Projects:
+Weather Prediction, Diabetes Prediction, Medical (Heart Disease)
+Prediction</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Supervised learning means learning from examples that come with the
+right answer. You show the model thousands of houses with their prices,
+or patients with their diagnoses, and it learns a rule that maps inputs
+(features, X) to the answer (target, y). Then it can predict the answer
+for new cases.</p>
+<p>There are two kinds of supervised problems:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Problem</th>
+<th>Target</th>
+<th>Examples</th>
+<th>Algorithms in this module</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Regression</td>
+<td>A number</td>
+<td>price, temperature, sales</td>
+<td>Linear, polynomial, ridge, lasso, elastic net, tree, SVR, random
+forest, XGBoost, KNN</td>
+</tr>
+<tr class="even">
+<td>Classification</td>
+<td>A category</td>
+<td>spam or not, disease or not, digit 0 to 9</td>
+<td>Logistic regression, tree, SVM, Naive Bayes, random forest, XGBoost,
+KNN</td>
+</tr>
+</tbody>
+</table>
+<p>Every algorithm in scikit-learn has the same interface, which makes
+trying many of them easy:</p>
+<pre class="python"><code>model = SomeModel(settings)     # create
+model.fit(X_train, y_train)     # learn
+model.predict(X_test)           # use
+model.score(X_test, y_test)     # quick evaluation</code></pre>
+<p>This module is long. Take it one part at a time, and do the three
+projects as you reach them.</p>
+<figure>
+<svg viewBox="0 0 720 150" role="img" aria-label="ML workflow" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="g1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="13" text-anchor="middle" font-weight="700">
+<rect x="5" y="40" width="88" height="56" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="49" y="64">Define</text><text x="49" y="82">problem</text>
+<rect x="107" y="40" width="88" height="56" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="151" y="64">EDA</text><text x="151" y="82">(Module
+5)</text>
+<rect x="209" y="40" width="88" height="56" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="253" y="64">Features</text><text x="253" y="82">(Module
+7)</text>
+<rect x="311" y="40" width="88" height="56" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="355" y="64">Train</text><text x="355" y="82">models</text>
+<rect x="413" y="40" width="88" height="56" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="457" y="64">Evaluate</text><text x="457" y="82">metrics,
+CV</text>
+<rect x="515" y="40" width="88" height="56" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="559" y="64">Tune</text><text x="559" y="82">settings</text>
+<rect x="617" y="40" width="98" height="56" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="666" y="64">Test
+once,</text><text x="666" y="82">deploy</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#g1)"><path d="M93 68H104"/><path d="M195 68H206"/><path d="M297 68H308"/><path d="M399 68H410"/><path d="M501 68H512"/><path d="M603 68H614"/></g>
+<path d="M559 96 C559 135, 355 135, 355 100" stroke="#475569" stroke-width="2" fill="none" stroke-dasharray="5 4" marker-end="url(#g1)"/>
+<text x="457" y="140" text-anchor="middle" font-size="12" fill="#475569">repeat
+until good enough</text>
+</svg>
+<figcaption>
+The end-to-end supervised learning workflow used in every project below.
+</figcaption>
+</figure>
+<h2 id="part-1.-regression">Part 1. Regression</h2>
+<h3 id="simple-linear-regression">Simple linear regression</h3>
+<p>Fit a straight line through the data: ŷ = b₀ + b₁x. b₁ is the slope
+(how much y changes when x goes up by 1) and b₀ is the intercept (y when
+x = 0).</p>
+<p>The line is chosen to make the squared errors (residuals) as small as
+possible. This is called ordinary least squares (OLS).</p>
+<figure>
+<svg viewBox="0 0 720 250" role="img" aria-label="Linear regression residuals" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<path d="M50 220H420M50 220V20" stroke="#334155" stroke-width="2"/>
+<path d="M60 200L410 45" stroke="#2563eb" stroke-width="3"/>
+<g stroke="#db2777" stroke-width="2" stroke-dasharray="4 3"><path d="M100 160V182"/><path d="M150 175V160"/><path d="M200 120V138"/><path d="M250 140V116"/><path d="M300 75V94"/><path d="M350 95V72"/><path d="M390 40V54"/></g>
+<g fill="#0f172a"><circle cx="100" cy="160" r="5"/><circle cx="150" cy="175" r="5"/><circle cx="200" cy="120" r="5"/><circle cx="250" cy="140" r="5"/><circle cx="300" cy="75" r="5"/><circle cx="350" cy="95" r="5"/><circle cx="390" cy="40" r="5"/></g>
+<g font-size="13" fill="#475569"><text x="190" y="243">x (e.g. house
+size)</text><text x="8" y="15">y (price)</text></g>
+<g font-size="14"><text x="455" y="60" font-weight="700" fill="#2563eb">blue
+line: ŷ = b₀ +
+b₁x</text><text x="455" y="90" fill="#db2777" font-weight="700">pink
+dashes: residuals</text><text x="455" y="112">(actual −
+predicted)</text><text x="455" y="150">OLS picks b₀ and b₁ that
+make</text><text x="455" y="172">the sum of squared
+residuals</text><text x="455" y="194">as small as possible.</text></g>
+</svg>
+<figcaption>
+A regression line and its errors.
+</figcaption>
+</figure>
+<pre class="python"><code>import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+
+tips = sns.load_dataset(&quot;tips&quot;)
+X, y = tips[[&quot;total_bill&quot;]], tips[&quot;tip&quot;]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+lr = LinearRegression().fit(X_train, y_train)
+print(lr.intercept_, lr.coef_)    # tip ≈ 0.93 + 0.11 × bill (your numbers will vary slightly)</code></pre>
+<h3 id="multiple-and-polynomial-regression">Multiple and polynomial
+regression</h3>
+<p>Multiple regression uses several features: ŷ = b₀ + b₁x₁ + b₂x₂ + …
+Each coefficient is the effect of that feature while holding the others
+fixed.</p>
+<p>Polynomial regression adds powers of features (x², x³) so a “linear”
+model can fit curves. It is still linear in the coefficients.</p>
+<pre class="python"><code>from sklearn.preprocessing import PolynomialFeatures
+from sklearn.pipeline import make_pipeline
+
+X = tips[[&quot;total_bill&quot;, &quot;size&quot;]]
+multi = LinearRegression().fit(X, tips[&quot;tip&quot;])
+print(dict(zip(X.columns, multi.coef_.round(3))))
+
+poly = make_pipeline(PolynomialFeatures(degree=2, include_bias=False), LinearRegression())
+poly.fit(X, tips[&quot;tip&quot;])</code></pre>
+<p>High-degree polynomials overfit quickly. Degree 2 or 3 is usually the
+limit.</p>
+<p>Assumptions of linear regression worth checking: a roughly linear
+relationship, independent errors, errors with constant spread
+(homoscedasticity), roughly normal errors, and features that are not
+strongly correlated with each other (multicollinearity). Plot residuals
+against predictions: a random cloud is good; a funnel or curve means
+something is missing.</p>
+<h3 id="regression-metrics">Regression metrics</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Metric</th>
+<th>Formula idea</th>
+<th>Read it as</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MAE</td>
+<td>mean of |actual − predicted|</td>
+<td>average error, in the target’s units; robust to outliers</td>
+</tr>
+<tr class="even">
+<td>MSE</td>
+<td>mean of (actual − predicted)²</td>
+<td>punishes big errors heavily; units squared</td>
+</tr>
+<tr class="odd">
+<td>RMSE</td>
+<td>√MSE</td>
+<td>typical error in the target’s units</td>
+</tr>
+<tr class="even">
+<td>R²</td>
+<td>1 − (model’s squared error / squared error of always predicting the
+mean)</td>
+<td>share of variation explained; 1 is perfect, 0 is no better than the
+mean</td>
+</tr>
+<tr class="odd">
+<td>Adjusted R²</td>
+<td>R² penalised for the number of features</td>
+<td>use to compare models with different numbers of features</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+pred = lr.predict(X_test)
+mae = mean_absolute_error(y_test, pred)
+rmse = np.sqrt(mean_squared_error(y_test, pred))
+r2 = r2_score(y_test, pred)
+n, p = X_test.shape
+adj_r2 = 1 - (1 - r2) * (n - 1) / (n - p - 1)
+print(f&quot;MAE {mae:.2f}  RMSE {rmse:.2f}  R² {r2:.3f}  adj R² {adj_r2:.3f}&quot;)</code></pre>
+<p>Plain R² never goes down when you add a feature, even a useless one.
+Adjusted R² does, which is why it is better for comparing models.</p>
+<h3 id="regularisation-ridge-lasso-and-elastic-net">Regularisation:
+ridge, lasso and elastic net</h3>
+<p>With many features, linear regression can overfit by giving some
+features huge coefficients. Regularisation adds a penalty on coefficient
+size to the error the model minimises.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Penalty</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Ridge (L2)</td>
+<td>α × Σ b²</td>
+<td>Shrinks all coefficients toward 0; keeps every feature; good with
+correlated features</td>
+</tr>
+<tr class="even">
+<td>Lasso (L1)</td>
+<td>α × Σ |b|</td>
+<td>Can shrink some coefficients exactly to 0, so it also selects
+features</td>
+</tr>
+<tr class="odd">
+<td>Elastic net</td>
+<td>mix of L1 and L2 (<code>l1_ratio</code>)</td>
+<td>Feature selection like lasso, stability like ridge</td>
+</tr>
+</tbody>
+</table>
+<p>α (alpha) controls strength: 0 means plain linear regression; large α
+means a very simple model. Always scale features first, otherwise the
+penalty treats them unfairly.</p>
+<pre class="python"><code>from sklearn.linear_model import Ridge, Lasso, ElasticNet, RidgeCV, LassoCV, ElasticNetCV
+from sklearn.preprocessing import StandardScaler
+
+for model in [Ridge(alpha=1.0), Lasso(alpha=0.05), ElasticNet(alpha=0.05, l1_ratio=0.5)]:
+    pipe = make_pipeline(StandardScaler(), model).fit(X_train, y_train)
+    print(type(model).__name__, round(pipe.score(X_test, y_test), 3))
+
+lasso_cv = make_pipeline(StandardScaler(), LassoCV(cv=5)).fit(X_train, y_train)   # picks alpha for you</code></pre>
+<h3 id="worked-example-algerian-forest-fires">Worked example: Algerian
+forest fires</h3>
+<p>The syllabus pairs regularisation with the Algerian Forest Fires
+dataset (UCI): 244 days from two regions of Algeria in summer 2012, with
+weather (Temperature, RH, Ws, Rain) and fire-weather indices (FFMC, DMC,
+DC, ISI, BUI, FWI), plus a “fire / not fire” class. The task: predict
+FWI (fire weather index) with regression.</p>
+<pre class="python"><code># The UCI CSV holds two regional tables stacked, with a title row between them.
+ff = pd.read_csv(&quot;Algerian_forest_fires_dataset_UPDATE.csv&quot;, header=1)
+ff[&quot;Region&quot;] = 0
+ff.loc[122:, &quot;Region&quot;] = 1                                 # rows after the second header
+ff = ff.dropna().reset_index(drop=True)
+ff = ff[ff[&quot;day&quot;] != &quot;day&quot;]                                # drop the repeated header row
+ff.columns = ff.columns.str.strip()
+ff[&quot;Classes&quot;] = np.where(ff[&quot;Classes&quot;].str.strip().str.startswith(&quot;not&quot;), 0, 1)
+ff = ff.apply(pd.to_numeric, errors=&quot;coerce&quot;).dropna()
+
+# EDA first: correlations, distributions, fires by month and region
+sns.heatmap(ff.drop(columns=[&quot;day&quot;, &quot;month&quot;, &quot;year&quot;]).corr(), annot=True, fmt=&quot;.1f&quot;, cmap=&quot;coolwarm&quot;)
+
+X = ff.drop(columns=[&quot;FWI&quot;, &quot;day&quot;, &quot;month&quot;, &quot;year&quot;])
+y = ff[&quot;FWI&quot;]
+# Drop one of each pair of features correlated above 0.85 (e.g. BUI with DMC), using train data only
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.25, random_state=42)
+corr = X_tr.corr().abs()
+upper = corr.where(np.triu(np.ones(corr.shape), k=1).astype(bool))
+drop = [c for c in upper.columns if (upper[c] &gt; 0.85).any()]
+X_tr, X_te = X_tr.drop(columns=drop), X_te.drop(columns=drop)
+
+for name, m in {&quot;Linear&quot;: LinearRegression(), &quot;Ridge&quot;: RidgeCV(), &quot;Lasso&quot;: LassoCV(cv=5),
+                &quot;ElasticNet&quot;: ElasticNetCV(cv=5)}.items():
+    pipe = make_pipeline(StandardScaler(), m).fit(X_tr, y_tr)
+    pred = pipe.predict(X_te)
+    print(f&quot;{name:10s} MAE {mean_absolute_error(y_te, pred):.2f}  R² {r2_score(y_te, pred):.3f}&quot;)</code></pre>
+<p>You should see R² around 0.95 or higher for all four: the fire
+indices are calculated from the weather, so they predict FWI very well.
+Compare which features lasso keeps.</p>
+<h2 id="end-to-end-project-1-weather-prediction">End-to-end project 1:
+Weather prediction</h2>
+<p>The syllabus description for this project was copied from the
+image-scraping project, so here is a proper weather task.</p>
+<div class="project">
+<p><strong>Goal.</strong> Predict whether it will rain tomorrow from
+today’s weather.</p>
+<p><strong>Dataset.</strong> “Rain in Australia” on Kaggle
+(<code>weatherAUS.csv</code>, about 145,000 days from 49 locations):
+MinTemp, MaxTemp, Rainfall, Evaporation, Sunshine, wind direction and
+speed, Humidity9am/3pm, Pressure9am/3pm, Cloud9am/3pm, Temp9am/3pm,
+RainToday, and the target RainTomorrow.</p>
+<p><strong>Type.</strong> Binary classification, imbalanced (about 22%
+rainy days). Do it after Part 2.</p>
+</div>
+<p>Steps:</p>
+<ol type="1">
+<li>EDA: missing values (Sunshine, Evaporation and Cloud are 40 to 50%
+missing), class balance, rain by month and location.</li>
+<li>Features: parse <code>Date</code> into month (and sin/cos of month),
+encode wind directions (one-hot or as angles), encode RainToday as 0/1,
+drop rows where the target is missing.</li>
+<li>Split by time, not randomly: train on days before 2015, test on 2015
+onwards. Weather is a time series; a random split would let the model
+“see the future”.</li>
+<li>Models: logistic regression (scaled), random forest, XGBoost. Use
+<code>class_weight="balanced"</code> or tune the decision
+threshold.</li>
+<li>Evaluate with precision, recall, F1 and ROC-AUC on the rain class,
+not just accuracy. Always predicting “no rain” already gives 78%
+accuracy.</li>
+<li>Explain: which features matter most? (Humidity3pm, Pressure3pm,
+Sunshine and Cloud3pm usually top the list.)</li>
+</ol>
+<p>Stretch: predict tomorrow’s maximum temperature instead (regression)
+and compare linear regression, ridge and random forest by RMSE.</p>
+<h2
+id="part-2.-logistic-regression-and-how-to-evaluate-classifiers">Part 2.
+Logistic regression and how to evaluate classifiers</h2>
+<h3 id="intuition">Intuition</h3>
+<p>Logistic regression predicts a probability between 0 and 1. It
+computes a linear score z = b₀ + b₁x₁ + … like linear regression, then
+squeezes it through the sigmoid function σ(z) = 1 / (1 + e^(−z)). If the
+probability is above a threshold (0.5 by default), it predicts class
+1.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="Sigmoid function" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<path d="M40 190H440M240 20V200" stroke="#94a3b8" stroke-width="1.5"/>
+<path d="M40 30H440" stroke="#cbd5e1" stroke-dasharray="4 4"/>
+<path d="M40 110H440" stroke="#d97706" stroke-dasharray="6 4" stroke-width="2"/>
+<path d="M40 188 C150 186, 190 175, 215 150 C232 132, 248 88, 265 70 C290 45, 330 34, 440 32" stroke="#2563eb" stroke-width="3.5" fill="none"/>
+<g font-size="13" fill="#475569"><text x="445" y="36">1</text><text x="445" y="194">0</text><text x="45" y="104" fill="#d97706">0.5
+threshold</text><text x="215" y="215">z =
+0</text><text x="60" y="215">score z (linear part) →</text></g>
+<g font-size="14"><text x="510" y="60" font-weight="700">σ(z) = 1 / (1 +
+e^(−z))</text><text x="510" y="95">Large negative z → near
+0</text><text x="510" y="120">z = 0 → exactly
+0.5</text><text x="510" y="145">Large positive z → near
+1</text><text x="510" y="180" fill="#475569">Output reads as a
+probability,</text><text x="510" y="200" fill="#475569">e.g. 0.83 = 83%
+chance</text></g>
+</svg>
+<figcaption>
+The sigmoid turns any score into a probability.
+</figcaption>
+</figure>
+<p>It is trained by minimising log loss (cross-entropy), which heavily
+punishes confident wrong answers. Regularisation works as in regression:
+scikit-learn’s <code>C</code> is the inverse of strength (small C =
+strong regularisation), and <code>penalty</code> can be
+<code>"l2"</code>, <code>"l1"</code> or <code>"elasticnet"</code>.</p>
+<pre class="python"><code>from sklearn.linear_model import LogisticRegression
+from sklearn.datasets import load_breast_cancer
+X, y = load_breast_cancer(return_X_y=True, as_frame=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=0)
+
+clf = make_pipeline(StandardScaler(), LogisticRegression(C=1.0, max_iter=1000))
+clf.fit(X_train, y_train)
+proba = clf.predict_proba(X_test)[:, 1]
+pred = clf.predict(X_test)</code></pre>
+<h3 id="confusion-matrix-and-metrics">Confusion matrix and metrics</h3>
+<figure>
+<svg viewBox="0 0 720 260" role="img" aria-label="Confusion matrix" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="14" text-anchor="middle">
+<text x="245" y="22" font-weight="700">Predicted</text><text x="185" y="48">Positive</text><text x="305" y="48">Negative</text>
+<text x="40" y="125" font-weight="700" transform="rotate(-90 40 125)">Actual</text><text x="85" y="100">Positive</text><text x="85" y="180">Negative</text>
+<rect x="125" y="60" width="120" height="80" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="185" y="95" font-weight="700">TP</text><text x="185" y="117" font-size="12">true
+positive</text>
+<rect x="245" y="60" width="120" height="80" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="305" y="95" font-weight="700">FN</text><text x="305" y="117" font-size="12">missed
+(type II)</text>
+<rect x="125" y="140" width="120" height="80" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/><text x="185" y="175" font-weight="700">FP</text><text x="185" y="197" font-size="12">false
+alarm (type I)</text>
+<rect x="245" y="140" width="120" height="80" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="305" y="175" font-weight="700">TN</text><text x="305" y="197" font-size="12">true
+negative</text> </g>
+<g font-size="14"><text x="400" y="70"><tspan font-weight="700">Accuracy</tspan>
+= (TP + TN) /
+all</text><text x="400" y="105"><tspan font-weight="700">Precision</tspan>
+= TP / (TP +
+FP)</text><text x="420" y="124" font-size="12" fill="#475569">of those
+flagged, how many were
+right?</text><text x="400" y="158"><tspan font-weight="700">Recall</tspan>
+= TP / (TP +
+FN)</text><text x="420" y="177" font-size="12" fill="#475569">of the
+real positives, how many did we
+catch?</text><text x="400" y="211"><tspan font-weight="700">F1</tspan> =
+2·P·R / (P +
+R)</text><text x="420" y="230" font-size="12" fill="#475569">balance of
+precision and recall</text></g>
+</svg>
+<figcaption>
+The confusion matrix counts the four possible outcomes of a yes/no
+prediction.
+</figcaption>
+</figure>
+<pre class="python"><code>from sklearn.metrics import (confusion_matrix, ConfusionMatrixDisplay, classification_report,
+                             roc_auc_score, RocCurveDisplay)
+print(confusion_matrix(y_test, pred))
+print(classification_report(y_test, pred, digits=3))
+print(&quot;ROC-AUC:&quot;, roc_auc_score(y_test, proba))
+ConfusionMatrixDisplay.from_predictions(y_test, pred)
+RocCurveDisplay.from_predictions(y_test, proba)</code></pre>
+<p>Which metric matters depends on the cost of each mistake:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Prioritise</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Cancer screening, fraud alerts</td>
+<td>Recall</td>
+<td>Missing a real case is costly; a follow-up check handles false
+alarms</td>
+</tr>
+<tr class="even">
+<td>Spam filter, recommending a loan rejection</td>
+<td>Precision</td>
+<td>A false alarm (good email in spam) annoys or harms people</td>
+</tr>
+<tr class="odd">
+<td>Balanced costs</td>
+<td>F1 or accuracy</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Ranking quality across all thresholds</td>
+<td>ROC-AUC (or PR-AUC when the positive class is rare)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>You can trade precision against recall by moving the threshold:
+<code>pred = (proba &gt;= 0.3).astype(int)</code> catches more positives
+at the cost of more false alarms.</p>
+<h3 id="cross-validation">Cross-validation</h3>
+<p>A single train/test split can be lucky or unlucky. K-fold
+cross-validation splits the training data into k parts, trains k times,
+each time validating on a different part, and averages the scores.</p>
+<figure>
+<svg viewBox="0 0 720 200" role="img" aria-label="5-fold cross validation" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="13"> <text x="10" y="40">Fold
+1</text><text x="10" y="72">Fold 2</text><text x="10" y="104">Fold
+3</text><text x="10" y="136">Fold 4</text><text x="10" y="168">Fold
+5</text> <g stroke="#fff" stroke-width="2">
+<rect x="70" y="25" width="100" height="24" fill="#d97706"/><rect x="170" y="25" width="100" height="24" fill="#2563eb"/><rect x="270" y="25" width="100" height="24" fill="#2563eb"/><rect x="370" y="25" width="100" height="24" fill="#2563eb"/><rect x="470" y="25" width="100" height="24" fill="#2563eb"/>
+<rect x="70" y="57" width="100" height="24" fill="#2563eb"/><rect x="170" y="57" width="100" height="24" fill="#d97706"/><rect x="270" y="57" width="100" height="24" fill="#2563eb"/><rect x="370" y="57" width="100" height="24" fill="#2563eb"/><rect x="470" y="57" width="100" height="24" fill="#2563eb"/>
+<rect x="70" y="89" width="100" height="24" fill="#2563eb"/><rect x="170" y="89" width="100" height="24" fill="#2563eb"/><rect x="270" y="89" width="100" height="24" fill="#d97706"/><rect x="370" y="89" width="100" height="24" fill="#2563eb"/><rect x="470" y="89" width="100" height="24" fill="#2563eb"/>
+<rect x="70" y="121" width="100" height="24" fill="#2563eb"/><rect x="170" y="121" width="100" height="24" fill="#2563eb"/><rect x="270" y="121" width="100" height="24" fill="#2563eb"/><rect x="370" y="121" width="100" height="24" fill="#d97706"/><rect x="470" y="121" width="100" height="24" fill="#2563eb"/>
+<rect x="70" y="153" width="100" height="24" fill="#2563eb"/><rect x="170" y="153" width="100" height="24" fill="#2563eb"/><rect x="270" y="153" width="100" height="24" fill="#2563eb"/><rect x="370" y="153" width="100" height="24" fill="#2563eb"/><rect x="470" y="153" width="100" height="24" fill="#d97706"/>
+</g> <g fill="#475569"><text x="585" y="42">score
+0.81</text><text x="585" y="74">score
+0.84</text><text x="585" y="106">score
+0.79</text><text x="585" y="138">score
+0.83</text><text x="585" y="170">score 0.82</text></g>
+<rect x="70" y="186" width="14" height="10" fill="#2563eb"/><text x="90" y="196">train</text><rect x="140" y="186" width="14" height="10" fill="#d97706"/><text x="160" y="196">validate</text><text x="420" y="196" font-weight="700">mean
+0.818 ± 0.017</text> </g>
+</svg>
+<figcaption>
+5-fold cross-validation: every row is used for validation exactly once.
+</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>K-fold</td>
+<td>General default for regression</td>
+</tr>
+<tr class="even">
+<td>Stratified k-fold</td>
+<td>Classification; keeps class proportions in each fold</td>
+</tr>
+<tr class="odd">
+<td>Leave-one-out (LOOCV)</td>
+<td>Very small datasets (slow)</td>
+</tr>
+<tr class="even">
+<td>Group k-fold</td>
+<td>Several rows per patient/customer; keep each group in one fold</td>
+</tr>
+<tr class="odd">
+<td>Time series split</td>
+<td>Ordered data; always validate on later data than you train on</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.model_selection import cross_val_score, StratifiedKFold
+cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=0)
+scores = cross_val_score(clf, X_train, y_train, cv=cv, scoring=&quot;f1&quot;)
+print(scores.round(3), scores.mean().round(3))</code></pre>
+<h3 id="hyperparameter-tuning">Hyperparameter tuning</h3>
+<p>Parameters are learned from data (coefficients). Hyperparameters are
+settings you choose before training (C, max_depth, n_neighbors). Tune
+them with cross-validation on the training set.</p>
+<pre class="python"><code>from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+from scipy.stats import loguniform
+
+pipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=5000, solver=&quot;saga&quot;))
+grid = GridSearchCV(pipe,
+                    {&quot;logisticregression__C&quot;: [0.01, 0.1, 1, 10, 100],
+                     &quot;logisticregression__penalty&quot;: [&quot;l1&quot;, &quot;l2&quot;]},
+                    cv=cv, scoring=&quot;f1&quot;, n_jobs=-1)
+grid.fit(X_train, y_train)
+print(grid.best_params_, grid.best_score_.round(3))
+
+rand = RandomizedSearchCV(pipe, {&quot;logisticregression__C&quot;: loguniform(1e-3, 1e3)},
+                          n_iter=30, cv=cv, scoring=&quot;f1&quot;, random_state=0, n_jobs=-1).fit(X_train, y_train)</code></pre>
+<p>Grid search tries every combination; randomised search samples
+combinations and is better when there are many hyperparameters.</p>
+<h3 id="multiclass-classification">Multiclass classification</h3>
+<p>Logistic regression extends to more than two classes either by
+one-vs-rest (one binary model per class) or by the multinomial (softmax)
+form, which scikit-learn uses by default.</p>
+<pre class="python"><code>from sklearn.datasets import load_iris
+Xi, yi = load_iris(return_X_y=True)
+m = make_pipeline(StandardScaler(), LogisticRegression(max_iter=1000)).fit(Xi, yi)
+print(m.predict_proba(Xi[:2]).round(3))       # a probability for each of the 3 species</code></pre>
+<p>For multiclass metrics, <code>classification_report</code> shows
+per-class precision and recall, plus macro average (every class equal)
+and weighted average (by class size).</p>
+<h2 id="end-to-end-project-2-diabetes-prediction">End-to-end project 2:
+Diabetes prediction</h2>
+<div class="project">
+<p><strong>Goal.</strong> Predict whether a patient has diabetes from
+routine health measurements, as an early-warning screening tool.</p>
+<p><strong>Dataset.</strong> Pima Indians Diabetes Database (Kaggle,
+<code>diabetes.csv</code>, 768 women aged 21+): Pregnancies, Glucose,
+BloodPressure, SkinThickness, Insulin, BMI, DiabetesPedigreeFunction,
+Age, and Outcome (1 = diabetes, about 35%).</p>
+<p><strong>Skills used.</strong> EDA, impossible-value cleaning,
+pipelines, logistic regression, cross-validation, tuning, threshold
+choice, model comparison, saving a model.</p>
+</div>
+<h3 id="step-1.-load-and-clean">Step 1. Load and clean</h3>
+<pre class="python"><code>df = pd.read_csv(&quot;diabetes.csv&quot;)
+print(df.describe().T[[&quot;min&quot;, &quot;mean&quot;, &quot;max&quot;]])
+
+# Zeros in these columns are impossible (a living person has glucose &gt; 0): they mean &quot;missing&quot;
+zero_as_missing = [&quot;Glucose&quot;, &quot;BloodPressure&quot;, &quot;SkinThickness&quot;, &quot;Insulin&quot;, &quot;BMI&quot;]
+df[zero_as_missing] = df[zero_as_missing].replace(0, np.nan)
+print(df.isna().mean().round(2))       # Insulin ~49% missing, SkinThickness ~30%</code></pre>
+<h3 id="step-2.-eda">Step 2. EDA</h3>
+<pre class="python"><code>sns.countplot(x=&quot;Outcome&quot;, data=df)
+fig, ax = plt.subplots(2, 4, figsize=(16, 7))
+for a, col in zip(ax.flat, df.columns[:-1]):
+    sns.boxplot(data=df, x=&quot;Outcome&quot;, y=col, ax=a)
+plt.tight_layout()
+sns.heatmap(df.corr(), annot=True, fmt=&quot;.2f&quot;, cmap=&quot;coolwarm&quot;)</code></pre>
+<p>Expect glucose to separate the classes most clearly, followed by BMI
+and age.</p>
+<h3 id="step-3.-pipeline-and-model-comparison">Step 3. Pipeline and
+model comparison</h3>
+<pre class="python"><code>from sklearn.impute import SimpleImputer
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.svm import SVC
+from sklearn.neighbors import KNeighborsClassifier
+
+X, y = df.drop(columns=&quot;Outcome&quot;), df[&quot;Outcome&quot;]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+
+models = {
+    &quot;LogReg&quot;: LogisticRegression(max_iter=1000, class_weight=&quot;balanced&quot;),
+    &quot;Tree&quot;: DecisionTreeClassifier(max_depth=4, class_weight=&quot;balanced&quot;, random_state=0),
+    &quot;Forest&quot;: RandomForestClassifier(n_estimators=300, class_weight=&quot;balanced&quot;, random_state=0),
+    &quot;SVM&quot;: SVC(probability=True, class_weight=&quot;balanced&quot;),
+    &quot;KNN&quot;: KNeighborsClassifier(n_neighbors=15),
+}
+results = {}
+for name, model in models.items():
+    pipe = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler(), model)
+    results[name] = cross_val_score(pipe, X_train, y_train, cv=cv, scoring=&quot;recall&quot;).mean()
+print(pd.Series(results).sort_values(ascending=False).round(3))</code></pre>
+<p>For a screening tool, recall on the diabetic class matters most:
+missing a diabetic patient is worse than asking a healthy one to take a
+follow-up test. Also look at ROC-AUC and precision so recall is not
+bought with endless false alarms.</p>
+<h3 id="step-4.-tune-choose-a-threshold-test-once">Step 4. Tune, choose
+a threshold, test once</h3>
+<pre class="python"><code>best = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler(),
+                     LogisticRegression(max_iter=1000, class_weight=&quot;balanced&quot;))
+search = GridSearchCV(best, {&quot;logisticregression__C&quot;: [0.01, 0.1, 1, 10]}, cv=cv, scoring=&quot;roc_auc&quot;).fit(X_train, y_train)
+
+proba = search.predict_proba(X_test)[:, 1]
+for t in [0.3, 0.4, 0.5, 0.6]:
+    p = (proba &gt;= t).astype(int)
+    print(t, classification_report(y_test, p, output_dict=True)[&quot;1&quot;])</code></pre>
+<p>Pick the threshold that meets your recall target (for example at
+least 0.80) with the best precision. Typical results on this dataset:
+ROC-AUC about 0.82 to 0.85, accuracy about 0.75 to 0.78.</p>
+<h3 id="step-5.-explain-and-save">Step 5. Explain and save</h3>
+<pre class="python"><code>coefs = pd.Series(search.best_estimator_[-1].coef_[0], index=X.columns).sort_values()
+coefs.plot.barh(title=&quot;Standardised logistic regression coefficients&quot;)
+import joblib; joblib.dump(search.best_estimator_, &quot;diabetes_model.joblib&quot;)</code></pre>
+<p>Write a short model card: data used, intended use (screening support,
+not diagnosis), metrics at the chosen threshold, known limits (one
+population of women, small dataset), and who should not rely on it.</p>
+<p>Stretch: build a Streamlit form where a user enters values and sees
+the predicted risk.</p>
+<h2 id="part-3.-decision-trees">Part 3. Decision trees</h2>
+<h3 id="intuition-1">Intuition</h3>
+<p>A decision tree asks a series of yes/no questions about features,
+like a flowchart, until it reaches a prediction.</p>
+<figure>
+<svg viewBox="0 0 720 260" role="img" aria-label="Decision tree example" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g stroke="#475569" stroke-width="2"><path d="M360 60L200 120M360 60L520 120M200 160L110 210M200 160L290 210M520 160L450 210M520 160L630 210"/></g>
+<g font-size="14" text-anchor="middle">
+<rect x="270" y="20" width="180" height="40" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="360" y="45" font-weight="700">Glucose
+≤ 127?</text>
+<rect x="115" y="120" width="170" height="40" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="200" y="145" font-weight="700">Age
+≤ 28?</text>
+<rect x="435" y="120" width="170" height="40" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="520" y="145" font-weight="700">BMI
+≤ 29.9?</text>
+<rect x="45" y="210" width="130" height="40" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="110" y="235">No
+diabetes</text>
+<rect x="225" y="210" width="130" height="40" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="290" y="235">No
+diabetes</text>
+<rect x="385" y="210" width="130" height="40" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="450" y="235">No
+diabetes</text>
+<rect x="565" y="210" width="130" height="40" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="630" y="235">Diabetes</text>
+</g>
+<g font-size="12" fill="#475569"><text x="255" y="85">yes</text><text x="450" y="85">no</text><text x="130" y="190">yes</text><text x="255" y="190">no</text><text x="460" y="190">yes</text><text x="590" y="190">no</text></g>
+</svg>
+<figcaption>
+Each internal node splits on one feature; each leaf gives a prediction.
+(Thresholds are illustrative.)
+</figcaption>
+</figure>
+<p>At each node the tree tries every feature and every split point and
+picks the one that makes the two resulting groups purest.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th>For</th>
+<th>Formula idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Gini impurity</td>
+<td>Classification (default)</td>
+<td>1 − Σ pᵢ²; 0 when a node holds one class only</td>
+</tr>
+<tr class="even">
+<td>Entropy / information gain</td>
+<td>Classification</td>
+<td>−Σ pᵢ log₂ pᵢ; a split’s gain is the drop in entropy</td>
+</tr>
+<tr class="odd">
+<td>MSE (variance reduction)</td>
+<td>Regression</td>
+<td>Mean squared distance from the node’s mean</td>
+</tr>
+</tbody>
+</table>
+<p>For a numerical feature, candidate thresholds are the midpoints
+between sorted unique values. The tree checks each and keeps the
+best.</p>
+<h3 id="pruning">Pruning</h3>
+<p>A fully grown tree memorises the training data. Pruning keeps it
+general.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>How</th>
+<th>scikit-learn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Pre-pruning</td>
+<td>Stop growing early</td>
+<td><code>max_depth</code>, <code>min_samples_split</code>,
+<code>min_samples_leaf</code>, <code>max_leaf_nodes</code></td>
+</tr>
+<tr class="even">
+<td>Post-pruning</td>
+<td>Grow fully, then cut weak branches</td>
+<td>cost-complexity pruning, <code>ccp_alpha</code></td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor, plot_tree
+
+tree = DecisionTreeClassifier(max_depth=3, random_state=0).fit(X_train.fillna(X_train.median()), y_train)
+plt.figure(figsize=(16, 7)); plot_tree(tree, feature_names=X.columns, class_names=[&quot;no&quot;, &quot;yes&quot;], filled=True)
+
+# Post-pruning: try every alpha on the pruning path and keep the best by CV
+Xf = X_train.fillna(X_train.median())
+path = DecisionTreeClassifier(random_state=0).cost_complexity_pruning_path(Xf, y_train)
+scores = [cross_val_score(DecisionTreeClassifier(ccp_alpha=a, random_state=0), Xf, y_train, cv=5).mean()
+          for a in path.ccp_alphas]
+best_alpha = path.ccp_alphas[int(np.argmax(scores))]
+
+# Regression tree: each leaf predicts the mean of its training rows
+reg_tree = DecisionTreeRegressor(max_depth=4).fit(tips[[&quot;total_bill&quot;, &quot;size&quot;]], tips[&quot;tip&quot;])</code></pre>
+<p>Strengths: easy to explain, no scaling needed, handles mixed feature
+types and non-linear patterns. Weaknesses: unstable (small data changes
+can change the whole tree) and prone to overfitting. Ensembles (Part 6)
+fix both.</p>
+<h2 id="part-4.-support-vector-machines">Part 4. Support vector
+machines</h2>
+<h3 id="classifier-intuition">Classifier intuition</h3>
+<p>An SVM finds the boundary that separates the classes with the widest
+possible margin (gap). The points that touch the margin are the support
+vectors; they alone define the boundary.</p>
+<figure>
+<svg viewBox="0 0 720 250" role="img" aria-label="SVM margin" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<path d="M80 230L330 20" stroke="#0f172a" stroke-width="3"/>
+<path d="M40 200L290 -10" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<path d="M120 260L370 50" stroke="#64748b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<g fill="#2563eb"><circle cx="60" cy="60" r="7"/><circle cx="100" cy="100" r="7"/><circle cx="140" cy="40" r="7"/><circle cx="50" cy="140" r="7"/><circle cx="170" cy="91" r="9" stroke="#0f172a" stroke-width="3"/><circle cx="110" cy="141" r="9" stroke="#0f172a" stroke-width="3"/></g>
+<g fill="#db2777"><circle cx="300" cy="150" r="7"/><circle cx="350" cy="110" r="7"/><circle cx="320" cy="210" r="7"/><circle cx="380" cy="180" r="7"/><circle cx="245" cy="155" r="9" stroke="#0f172a" stroke-width="3"/><circle cx="285" cy="121" r="9" stroke="#0f172a" stroke-width="3"/></g>
+<g font-size="14"><text x="420" y="60" font-weight="700">Solid line:
+decision boundary</text><text x="420" y="90">Dashed lines: edges of the
+margin</text><text x="420" y="120">Ringed points: support
+vectors</text><text x="420" y="160" fill="#475569">SVM maximises the
+margin width.</text><text x="420" y="182" fill="#475569">C controls how
+many points may</text><text x="420" y="204" fill="#475569">sit inside it
+(soft margin).</text></g>
+</svg>
+<figcaption>
+Maximum-margin classifier.
+</figcaption>
+</figure>
+<p>Real data is rarely perfectly separable, so SVMs allow some points
+inside the margin or on the wrong side (a soft margin). Hyperparameter C
+sets the penalty: large C means fewer violations and a narrower margin
+(risk of overfitting); small C means a wider, more forgiving margin.</p>
+<h3 id="kernels">Kernels</h3>
+<p>When classes cannot be separated by a straight line, a kernel
+implicitly maps the data into a higher-dimensional space where they can,
+without computing that space explicitly (the “kernel trick”).</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kernel</th>
+<th>Shape of boundary</th>
+<th>Key settings</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>linear</code></td>
+<td>straight line / flat plane</td>
+<td>C</td>
+</tr>
+<tr class="even">
+<td><code>poly</code></td>
+<td>curved polynomial</td>
+<td>C, degree</td>
+</tr>
+<tr class="odd">
+<td><code>rbf</code> (default)</td>
+<td>flexible smooth blobs</td>
+<td>C, gamma (how far one point’s influence reaches; high gamma =
+wiggly)</td>
+</tr>
+<tr class="even">
+<td><code>sigmoid</code></td>
+<td>neural-network-like</td>
+<td>C, gamma</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.svm import SVC, SVR
+from sklearn.datasets import make_moons
+Xm, ym = make_moons(n_samples=400, noise=0.2, random_state=0)
+for k in [&quot;linear&quot;, &quot;poly&quot;, &quot;rbf&quot;]:
+    s = cross_val_score(make_pipeline(StandardScaler(), SVC(kernel=k)), Xm, ym, cv=5).mean()
+    print(k, round(s, 3))      # rbf wins on the curved &quot;moons&quot; shape
+
+svm_grid = GridSearchCV(make_pipeline(StandardScaler(), SVC()),
+                        {&quot;svc__C&quot;: [0.1, 1, 10, 100], &quot;svc__gamma&quot;: [0.01, 0.1, 1, &quot;scale&quot;]}, cv=5).fit(Xm, ym)</code></pre>
+<h3 id="support-vector-regression-svr">Support vector regression
+(SVR)</h3>
+<p>SVR fits a tube of width ε around the prediction line and ignores
+errors inside the tube; only points outside it affect the model.</p>
+<pre class="python"><code>svr = make_pipeline(StandardScaler(), SVR(kernel=&quot;rbf&quot;, C=10, epsilon=0.1))
+svr.fit(tips[[&quot;total_bill&quot;, &quot;size&quot;]], tips[&quot;tip&quot;])</code></pre>
+<p>SVMs need scaled features and get slow beyond roughly 50,000
+rows.</p>
+<h2 id="part-5.-naive-bayes">Part 5. Naive Bayes</h2>
+<h3 id="intuition-2">Intuition</h3>
+<p>Naive Bayes applies Bayes’ theorem (Module 6) to classification:
+P(class | features) ∝ P(class) × P(feature₁ | class) × P(feature₂ |
+class) × … The “naive” part is the assumption that features are
+independent of each other given the class. That is rarely true, yet the
+method works surprisingly well, especially for text, and it is very
+fast.</p>
+<h3 id="variants">Variants</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Variant</th>
+<th>Features</th>
+<th>Typical use</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GaussianNB</td>
+<td>Continuous, assumed normal within each class</td>
+<td>Sensor or medical measurements</td>
+</tr>
+<tr class="even">
+<td>MultinomialNB</td>
+<td>Counts (word counts)</td>
+<td>Text classification, spam</td>
+</tr>
+<tr class="odd">
+<td>BernoulliNB</td>
+<td>Binary (word present or not)</td>
+<td>Short texts</td>
+</tr>
+<tr class="even">
+<td>ComplementNB</td>
+<td>Counts, imbalanced classes</td>
+<td>Imbalanced text data</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.naive_bayes import GaussianNB, MultinomialNB
+from sklearn.feature_extraction.text import CountVectorizer
+
+print(cross_val_score(GaussianNB(), Xi, yi, cv=5).mean())   # iris
+
+texts = [&quot;win a free prize now&quot;, &quot;meeting at 10 tomorrow&quot;, &quot;free entry win cash&quot;,
+         &quot;lunch tomorrow?&quot;, &quot;claim your free reward&quot;, &quot;project report attached&quot;]
+labels = [1, 0, 1, 0, 1, 0]
+spam = make_pipeline(CountVectorizer(), MultinomialNB()).fit(texts, labels)
+print(spam.predict([&quot;free cash prize&quot;, &quot;report for the meeting&quot;]))   # [1 0]</code></pre>
+<h2
+id="end-to-end-project-3-medical-prediction-heart-disease">End-to-end
+project 3: Medical prediction (heart disease)</h2>
+<div class="project">
+<p><strong>Goal.</strong> Predict whether a patient has heart disease
+from clinical measurements, and explain the prediction.</p>
+<p><strong>Dataset.</strong> UCI Heart Disease (Cleveland), on Kaggle as
+<code>heart.csv</code> (303 or 1,025 rows depending on the version):
+age, sex, chest pain type (cp), resting blood pressure (trestbps),
+cholesterol (chol), fasting blood sugar (fbs), resting ECG (restecg),
+max heart rate (thalach), exercise angina (exang), ST depression
+(oldpeak), slope, number of major vessels (ca), thal, and target.</p>
+<p><strong>Type.</strong> Binary classification. Do it after Part 6 so
+you can compare ensembles too.</p>
+</div>
+<ol type="1">
+<li>Check the version: the 1,025-row Kaggle file contains many
+duplicates of the original 303. Drop duplicates before splitting, or
+your test score will be inflated by rows the model has already
+seen.</li>
+<li>Separate column types: numeric (age, trestbps, chol, thalach,
+oldpeak) and categorical codes (cp, restecg, slope, ca, thal). One-hot
+the categorical codes, because “cp = 3” is not three times “cp =
+1”.</li>
+<li>Compare logistic regression, decision tree, Naive Bayes, SVM, random
+forest and XGBoost with stratified 5-fold CV on recall and ROC-AUC.</li>
+<li>Tune the best two with <code>RandomizedSearchCV</code>.</li>
+<li>Explain: logistic regression coefficients, random forest feature
+importances, and SHAP values for a single patient
+(<code>pip install shap</code>;
+<code>shap.TreeExplainer(model)</code>).</li>
+<li>Report: confusion matrix at your chosen threshold, ROC curve, a
+model card with intended use and limits (small dataset from one hospital
+in the 1980s).</li>
+</ol>
+<h2 id="part-6.-ensembles-bagging-and-random-forest">Part 6. Ensembles,
+bagging and random forest</h2>
+<p>An ensemble combines many models so their errors cancel out. Bagging
+(bootstrap aggregating) trains each model on a random sample of rows
+drawn with replacement, then averages (regression) or votes
+(classification).</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="Bagging vs boosting" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="g2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="175" y="22">Bagging
+(random forest): parallel</text><text x="545" y="22">Boosting: one after
+another</text></g> <g font-size="13" text-anchor="middle">
+<rect x="125" y="35" width="100" height="32" rx="8" fill="#e2e8f0" stroke="#334155"/><text x="175" y="56">Training
+data</text>
+<rect x="20" y="100" width="90" height="34" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="65" y="122">Tree
+1</text>
+<rect x="130" y="100" width="90" height="34" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="175" y="122">Tree
+2</text>
+<rect x="240" y="100" width="90" height="34" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="285" y="122">Tree
+3 …</text>
+<rect x="105" y="170" width="140" height="34" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="175" y="192">Vote
+/ average</text>
+<rect x="390" y="100" width="80" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="430" y="122">Tree
+1</text>
+<rect x="505" y="100" width="80" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="545" y="122">Tree
+2</text>
+<rect x="620" y="100" width="80" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="660" y="122">Tree
+3 …</text>
+<rect x="475" y="170" width="140" height="34" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="545" y="192">Weighted
+sum</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#g2)"><path d="M150 67L75 97"/><path d="M175 67V97"/><path d="M200 67L275 97"/><path d="M65 134L150 167"/><path d="M175 134V167"/><path d="M285 134L200 167"/><path d="M470 117H502"/><path d="M585 117H617"/><path d="M430 134L520 167"/><path d="M545 134V167"/><path d="M660 134L570 167"/></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="175" y="222">each
+tree sees a random sample; reduces
+variance</text><text x="545" y="222">each tree fixes the previous
+errors; reduces
+bias</text><text x="487" y="92">errors</text><text x="602" y="92">errors</text></g>
+</svg>
+<figcaption>
+Bagging builds independent models in parallel; boosting builds them in
+sequence.
+</figcaption>
+</figure>
+<h3 id="random-forest">Random forest</h3>
+<p>A random forest is bagging with decision trees plus one extra trick:
+at each split, each tree only considers a random subset of features
+(<code>max_features</code>). This makes the trees more different from
+each other, so averaging them helps more.</p>
+<p>Out-of-bag (OOB) score: each tree’s bootstrap sample leaves out about
+a third of the rows. Predicting those left-out rows gives a free
+validation score without a separate validation set.</p>
+<pre class="python"><code>from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+rf = RandomForestClassifier(n_estimators=500, max_features=&quot;sqrt&quot;, min_samples_leaf=2,
+                            oob_score=True, n_jobs=-1, random_state=0)
+rf.fit(X_train.fillna(X_train.median()), y_train)
+print(&quot;OOB accuracy:&quot;, round(rf.oob_score_, 3))
+pd.Series(rf.feature_importances_, index=X.columns).sort_values().plot.barh()
+
+rf_grid = RandomizedSearchCV(RandomForestClassifier(random_state=0, n_jobs=-1), {
+    &quot;n_estimators&quot;: [200, 400, 800], &quot;max_depth&quot;: [None, 5, 10, 20],
+    &quot;min_samples_leaf&quot;: [1, 2, 5], &quot;max_features&quot;: [&quot;sqrt&quot;, 0.5, None]}, n_iter=20, cv=5, random_state=0)</code></pre>
+<h2 id="part-7.-boosting">Part 7. Boosting</h2>
+<p>Boosting builds trees one after another. Each new tree focuses on
+what the ensemble so far got wrong.</p>
+<p>Gradient boosting, in plain words, for regression:</p>
+<ol type="1">
+<li>Start with a simple prediction for everyone: the mean.</li>
+<li>Compute the residuals (actual − predicted).</li>
+<li>Fit a small tree to predict those residuals.</li>
+<li>Add that tree’s predictions, multiplied by a small learning rate
+(say 0.1), to the current predictions.</li>
+<li>Repeat steps 2 to 4 a few hundred times.</li>
+</ol>
+<p>For classification the same idea works on the gradient of the log
+loss, which is where the name comes from.</p>
+<p>XGBoost is a fast, regularised implementation of gradient boosting
+that wins many competitions on table-shaped data. LightGBM and CatBoost
+are popular alternatives.</p>
+<pre class="python"><code># pip install xgboost
+from xgboost import XGBClassifier, XGBRegressor
+from sklearn.ensemble import GradientBoostingClassifier, AdaBoostClassifier
+
+xgb = XGBClassifier(n_estimators=400, learning_rate=0.05, max_depth=4, subsample=0.8,
+                    colsample_bytree=0.8, eval_metric=&quot;logloss&quot;, random_state=0)
+print(cross_val_score(xgb, X_train, y_train, cv=cv, scoring=&quot;roc_auc&quot;).mean())   # handles NaN itself
+
+xgb_reg = XGBRegressor(n_estimators=600, learning_rate=0.05, max_depth=5)</code></pre>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hyperparameter</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>n_estimators</code></td>
+<td>Number of trees; more needs a lower learning rate</td>
+</tr>
+<tr class="even">
+<td><code>learning_rate</code></td>
+<td>Step size; smaller is slower but usually better</td>
+</tr>
+<tr class="odd">
+<td><code>max_depth</code></td>
+<td>Tree complexity; 3 to 8 is typical</td>
+</tr>
+<tr class="even">
+<td><code>subsample</code>, <code>colsample_bytree</code></td>
+<td>Row and column sampling, reduces overfitting</td>
+</tr>
+<tr class="odd">
+<td><code>reg_lambda</code>, <code>reg_alpha</code></td>
+<td>L2 and L1 regularisation</td>
+</tr>
+<tr class="even">
+<td><code>scale_pos_weight</code></td>
+<td>Weight for the positive class on imbalanced data</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-8.-k-nearest-neighbours">Part 8. K-nearest neighbours</h2>
+<p>KNN stores the training data. To predict a new point, it finds the k
+closest training points and takes a majority vote (classification) or
+their average (regression). There is no real training step.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="KNN" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<circle cx="200" cy="115" r="70" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="6 4"/>
+<g fill="#2563eb"><circle cx="160" cy="80" r="7"/><circle cx="240" cy="90" r="7"/><circle cx="170" cy="160" r="7"/><circle cx="80" cy="60" r="7"/><circle cx="60" cy="150" r="7"/></g>
+<g fill="#db2777"><circle cx="235" cy="155" r="7"/><circle cx="320" cy="140" r="7"/><circle cx="330" cy="60" r="7"/><circle cx="350" cy="190" r="7"/></g>
+<rect x="191" y="106" width="18" height="18" fill="#fef3c7" stroke="#0f172a" stroke-width="2.5"/><text x="200" y="120" font-size="13" text-anchor="middle" font-weight="700">?</text>
+<g font-size="14"><text x="420" y="60" font-weight="700">k = 4 nearest
+neighbours:</text><text x="420" y="85">3 blue, 1 pink → predict
+blue</text><text x="420" y="125" fill="#475569">Small k: wiggly
+boundary, overfits.</text><text x="420" y="147" fill="#475569">Large k:
+smooth boundary, may
+underfit.</text><text x="420" y="169" fill="#475569">Pick k by
+cross-validation;</text><text x="420" y="191" fill="#475569">odd k
+avoids ties in 2-class problems.</text></g>
+</svg>
+<figcaption>
+KNN classifies by asking the closest examples.
+</figcaption>
+</figure>
+<p>Variants and settings:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Setting</th>
+<th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>n_neighbors</code></td>
+<td>k</td>
+</tr>
+<tr class="even">
+<td><code>weights</code></td>
+<td><code>"uniform"</code> (every neighbour equal) or
+<code>"distance"</code> (closer neighbours count more)</td>
+</tr>
+<tr class="odd">
+<td><code>metric</code></td>
+<td><code>"euclidean"</code> (straight line), <code>"manhattan"</code>
+(grid distance), <code>"minkowski"</code>, <code>"cosine"</code></td>
+</tr>
+<tr class="even">
+<td><code>algorithm</code></td>
+<td><code>"brute"</code>, <code>"kd_tree"</code>,
+<code>"ball_tree"</code> (speed-ups for search)</td>
+</tr>
+<tr class="odd">
+<td>Radius neighbours</td>
+<td><code>RadiusNeighborsClassifier</code>: all points within a fixed
+radius instead of a fixed k</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+knn = GridSearchCV(make_pipeline(StandardScaler(), KNeighborsClassifier()),
+                   {&quot;kneighborsclassifier__n_neighbors&quot;: range(1, 31, 2),
+                    &quot;kneighborsclassifier__weights&quot;: [&quot;uniform&quot;, &quot;distance&quot;]}, cv=5).fit(Xm, ym)
+print(knn.best_params_)
+knn_reg = make_pipeline(StandardScaler(), KNeighborsRegressor(n_neighbors=7)).fit(tips[[&quot;total_bill&quot;, &quot;size&quot;]], tips[&quot;tip&quot;])</code></pre>
+<p>KNN must have scaled features, and prediction is slow on big datasets
+because it compares against every stored point.</p>
+<h2 id="choosing-an-algorithm">Choosing an algorithm</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Good first choices</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Need a quick, explainable baseline</td>
+<td>Linear / logistic regression</td>
+</tr>
+<tr class="even">
+<td>Must explain decisions with simple rules</td>
+<td>Decision tree (shallow)</td>
+</tr>
+<tr class="odd">
+<td>Tabular data, want strong accuracy</td>
+<td>Random forest, then XGBoost / LightGBM</td>
+</tr>
+<tr class="even">
+<td>Text classification, little data</td>
+<td>Naive Bayes, logistic regression</td>
+</tr>
+<tr class="odd">
+<td>Small to medium data with complex boundaries</td>
+<td>SVM with RBF kernel</td>
+</tr>
+<tr class="even">
+<td>Very few features, local patterns</td>
+<td>KNN</td>
+</tr>
+<tr class="odd">
+<td>Many correlated features</td>
+<td>Ridge, elastic net</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>R² is 0.92 on training data and 0.55 on test data. What is wrong?
+</summary>
+The model overfits. Use regularisation (ridge/lasso), fewer polynomial
+terms, or more data, and check with cross-validation.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>A fraud model has precision 0.95 and recall 0.30. Explain to a
+manager.
+</summary>
+When it flags a transaction, it is almost always right, but it catches
+only 30% of actual frauds. Lowering the threshold would catch more fraud
+at the cost of more false alarms.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Why might lasso set a coefficient exactly to zero but ridge never
+does?
+</summary>
+The L1 penalty has a sharp corner at zero, so the optimum often lands
+exactly on it; the L2 penalty is smooth and only shrinks coefficients
+toward zero.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Which models need feature scaling?
+</summary>
+Distance- or gradient-based ones: KNN, SVM, logistic and linear
+regression with regularisation, neural networks, PCA. Trees and tree
+ensembles do not.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Write code that compares 5 classifiers with stratified 5-fold CV on
+ROC-AUC.
+</summary></li>
+</ol>
+<pre class="python"><code>for name, m in models.items():
+    pipe = make_pipeline(SimpleImputer(strategy=&quot;median&quot;), StandardScaler(), m)
+    print(name, cross_val_score(pipe, X_train, y_train, cv=cv, scoring=&quot;roc_auc&quot;).mean().round(3))</code></pre>
+</details>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What does logistic regression output before the threshold?
+</summary>
+A probability between 0 and 1, from the sigmoid of a linear score.
+</details>
+<details>
+<summary>
+What is the out-of-bag score?
+</summary>
+Accuracy measured on the rows each tree did not see in its bootstrap
+sample; a free validation estimate for bagging models.
+</details>
+<details>
+<summary>
+Bagging vs boosting?
+</summary>
+Bagging trains independent models in parallel and averages them (reduces
+variance). Boosting trains models in sequence, each correcting the last
+(reduces bias).
+</details>
+<details>
+<summary>
+What does the C parameter do in an SVM?
+</summary>
+Sets the penalty for margin violations. Large C: narrow margin, fewer
+errors on training data. Small C: wider margin, more regularisation.
+</details>
+<details>
+<summary>
+Why is Naive Bayes “naive”?
+</summary>
+It assumes the features are independent of each other within each class.
+</details>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linear regression</td>
+<td><code>LinearRegression()</code></td>
+</tr>
+<tr class="even">
+<td>Regularised</td>
+<td><code>Ridge(alpha)</code>, <code>Lasso(alpha)</code>,
+<code>ElasticNet(alpha, l1_ratio)</code></td>
+</tr>
+<tr class="odd">
+<td>Logistic regression</td>
+<td><code>LogisticRegression(C, penalty, class_weight)</code></td>
+</tr>
+<tr class="even">
+<td>Tree</td>
+<td><code>DecisionTreeClassifier(max_depth, min_samples_leaf, ccp_alpha)</code></td>
+</tr>
+<tr class="odd">
+<td>SVM</td>
+<td><code>SVC(kernel, C, gamma)</code>, <code>SVR(epsilon)</code></td>
+</tr>
+<tr class="even">
+<td>Naive Bayes</td>
+<td><code>GaussianNB()</code>, <code>MultinomialNB()</code></td>
+</tr>
+<tr class="odd">
+<td>Random forest</td>
+<td><code>RandomForestClassifier(n_estimators, max_features, oob_score=True)</code></td>
+</tr>
+<tr class="even">
+<td>Boosting</td>
+<td><code>XGBClassifier(n_estimators, learning_rate, max_depth)</code></td>
+</tr>
+<tr class="odd">
+<td>KNN</td>
+<td><code>KNeighborsClassifier(n_neighbors, weights)</code></td>
+</tr>
+<tr class="even">
+<td>Regression metrics</td>
+<td><code>mean_absolute_error</code>, <code>mean_squared_error</code>,
+<code>r2_score</code></td>
+</tr>
+<tr class="odd">
+<td>Classification metrics</td>
+<td><code>confusion_matrix</code>, <code>classification_report</code>,
+<code>roc_auc_score</code></td>
+</tr>
+<tr class="even">
+<td>CV</td>
+<td><code>cross_val_score(pipe, X, y, cv=StratifiedKFold(5))</code></td>
+</tr>
+<tr class="odd">
+<td>Tuning</td>
+<td><code>GridSearchCV</code>, <code>RandomizedSearchCV</code></td>
+</tr>
+<tr class="even">
+<td>Save</td>
+<td><code>joblib.dump(model, "m.joblib")</code></td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 9 removes the labels: PCA, clustering, anomaly detection
+and time series, ending with a diamond price project.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-07-feature-engineering.html"><small>← Previous</small>Module 7 · Feature engineering</a>
+<a href="module-09-unsupervised-ml.html"><small>Next →</small>Module 9 · Unsupervised ML</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

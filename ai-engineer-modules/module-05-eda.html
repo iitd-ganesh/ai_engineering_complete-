@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 5 · Exploratory data analysis</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 5 of the AI Engineer course: a step-by-step EDA framework
+(understand, clean, univariate, bivariate, multivariate, outliers,
+insights) with Pandas, Matplotlib and Seaborn, a full walkthrough on
+student performance data, and guided EDA projects on red wine quality,
+forest fires, flight prices and Google Play Store apps.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 5 · EDA</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-a.-the-eda-framework"
+id="toc-part-a.-the-eda-framework">Part A. The EDA framework</a>
+<ul>
+<li><a href="#step-1.-understand-the-data-and-the-question"
+id="toc-step-1.-understand-the-data-and-the-question">Step 1. Understand
+the data and the question</a></li>
+<li><a href="#step-2.-clean" id="toc-step-2.-clean">Step 2.
+Clean</a></li>
+<li><a href="#step-3.-univariate-analysis-one-column-at-a-time"
+id="toc-step-3.-univariate-analysis-one-column-at-a-time">Step 3.
+Univariate analysis: one column at a time</a></li>
+<li><a href="#distribution-shapes-you-will-see"
+id="toc-distribution-shapes-you-will-see">Distribution shapes you will
+see</a></li>
+<li><a href="#step-4.-bivariate-analysis-two-columns-together"
+id="toc-step-4.-bivariate-analysis-two-columns-together">Step 4.
+Bivariate analysis: two columns together</a></li>
+<li><a href="#step-5.-multivariate-analysis"
+id="toc-step-5.-multivariate-analysis">Step 5. Multivariate
+analysis</a></li>
+<li><a href="#step-6.-outliers" id="toc-step-6.-outliers">Step 6.
+Outliers</a></li>
+<li><a href="#step-7.-write-insights"
+id="toc-step-7.-write-insights">Step 7. Write insights</a></li>
+</ul></li>
+<li><a href="#part-b.-full-walkthrough-student-performance-indicator"
+id="toc-part-b.-full-walkthrough-student-performance-indicator">Part B.
+Full walkthrough: student performance indicator</a>
+<ul>
+<li><a href="#understand-and-clean"
+id="toc-understand-and-clean">Understand and clean</a></li>
+<li><a href="#feature-engineering-for-analysis"
+id="toc-feature-engineering-for-analysis">Feature engineering for
+analysis</a></li>
+<li><a href="#univariate" id="toc-univariate">Univariate</a></li>
+<li><a href="#bivariate" id="toc-bivariate">Bivariate</a></li>
+<li><a href="#multivariate" id="toc-multivariate">Multivariate</a></li>
+<li><a href="#insights-you-should-be-able-to-write"
+id="toc-insights-you-should-be-able-to-write">Insights you should be
+able to write</a></li>
+</ul></li>
+<li><a href="#part-c.-guided-projects"
+id="toc-part-c.-guided-projects">Part C. Guided projects</a>
+<ul>
+<li><a href="#project-1-red-wine-quality"
+id="toc-project-1-red-wine-quality">Project 1: Red wine quality</a></li>
+<li><a href="#project-2-forest-fires"
+id="toc-project-2-forest-fires">Project 2: Forest fires</a></li>
+<li><a href="#project-3-flight-price"
+id="toc-project-3-flight-price">Project 3: Flight price</a></li>
+<li><a href="#project-4-google-play-store-apps"
+id="toc-project-4-google-play-store-apps">Project 4: Google Play Store
+apps</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#eda-checklist" id="toc-eda-checklist">EDA
+checklist</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 5: Exploratory data analysis (EDA)</h1>
+<p class="subtitle">Learn a repeatable way to explore any dataset, find
+its problems and its stories, and practise it on five real datasets.</p>
+<div class="meta"><span>Level 1 · Programming
+fundamentals</span><span>Study time: about 2 weeks</span><span>Projects:
+Student Performance, Red Wine, Forest Fires, Flight Price, Google Play
+Store</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Exploratory data analysis (EDA) is what you do the first time you
+meet a dataset. You look at it from every angle before you build
+anything. A good EDA answers three questions:</p>
+<ol type="1">
+<li>What is in this data, and can I trust it?</li>
+<li>What patterns, relationships and oddities does it contain?</li>
+<li>What does that mean for the decision or the model I am working
+on?</li>
+</ol>
+<p>In machine learning, EDA decides almost everything that follows:
+which columns to keep, how to fill missing values, which features to
+create, which model to try. People say that 80% of a data project is
+understanding and preparing the data. That is mostly EDA.</p>
+<p>This module has no new libraries. It uses Pandas, Matplotlib and
+Seaborn from Module 2. What is new is the method. You will learn one EDA
+framework, see it applied in full to student performance data, then
+apply it yourself to four more datasets from the syllabus.</p>
+<div class="remember">
+<p>All five datasets are free on Kaggle. Search for the names given in
+each project. Download the CSV, put it in a <code>data/</code> folder
+next to your notebook, and keep one notebook per dataset.</p>
+</div>
+<h2 id="part-a.-the-eda-framework">Part A. The EDA framework</h2>
+<p>Follow the same seven steps on every dataset. After a few projects
+you will do them without thinking.</p>
+<figure>
+<svg viewBox="0 0 720 300" role="img" aria-label="Seven step EDA framework" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="d1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="15" text-anchor="middle">
+<rect x="10" y="20" width="160" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="90" y="50" font-weight="700">1.
+Understand</text><text x="90" y="72" font-size="13">question,
+columns</text>
+<rect x="190" y="20" width="160" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="270" y="50" font-weight="700">2.
+Clean</text><text x="270" y="72" font-size="13">types, missing,
+dupes</text>
+<rect x="370" y="20" width="160" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="450" y="50" font-weight="700">3.
+Univariate</text><text x="450" y="72" font-size="13">one column at a
+time</text>
+<rect x="550" y="20" width="160" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="630" y="50" font-weight="700">4.
+Bivariate</text><text x="630" y="72" font-size="13">pairs of
+columns</text>
+<rect x="550" y="170" width="160" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="630" y="200" font-weight="700">5.
+Multivariate</text><text x="630" y="222" font-size="13">3+ columns,
+heatmap</text>
+<rect x="370" y="170" width="160" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="450" y="200" font-weight="700">6.
+Outliers</text><text x="450" y="222" font-size="13">find, explain,
+decide</text>
+<rect x="190" y="170" width="160" height="70" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="270" y="200" font-weight="700">7.
+Insights</text><text x="270" y="222" font-size="13">write the
+story</text> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#d1)"><path d="M170 55H186"/><path d="M350 55H366"/><path d="M530 55H546"/><path d="M630 90V166"/><path d="M550 205H534"/><path d="M370 205H354"/></g>
+<text x="20" y="200" font-size="13" fill="#475569">You often loop
+back:</text><text x="20" y="218" font-size="13" fill="#475569">an
+outlier sends
+you</text><text x="20" y="236" font-size="13" fill="#475569">back to
+cleaning.</text>
+<text x="360" y="285" font-size="13" fill="#475569" text-anchor="middle">Steps
+3 to 5 are about looking. Step 7 is about saying what you saw, in
+numbers.</text>
+</svg>
+<figcaption>
+A repeatable EDA routine.
+</figcaption>
+</figure>
+<h3 id="step-1.-understand-the-data-and-the-question">Step 1. Understand
+the data and the question</h3>
+<p>Before any code, write down: where the data came from, what one row
+represents, what each column means, and what question you are trying to
+answer. A dataset without a question leads to random charts.</p>
+<pre class="python"><code>import pandas as pd, numpy as np, matplotlib.pyplot as plt, seaborn as sns
+sns.set_theme(style=&quot;whitegrid&quot;)
+
+df = pd.read_csv(&quot;data/StudentsPerformance.csv&quot;)
+df.shape          # rows, columns
+df.head()         # first rows
+df.info()         # column types and non-null counts
+df.describe()     # summary of numeric columns
+df.describe(include=&quot;object&quot;)   # summary of text columns
+df.nunique()      # how many distinct values per column</code></pre>
+<p>Sort columns into types, because each type gets different charts:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Column type</th>
+<th>Example</th>
+<th>Charts</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Numerical, continuous</td>
+<td>price, score, temperature</td>
+<td>histogram, KDE, box plot</td>
+</tr>
+<tr class="even">
+<td>Numerical, discrete</td>
+<td>number of stops, rooms</td>
+<td>count plot, bar</td>
+</tr>
+<tr class="odd">
+<td>Categorical, nominal</td>
+<td>city, airline</td>
+<td>count plot, bar</td>
+</tr>
+<tr class="even">
+<td>Categorical, ordinal</td>
+<td>education level, rating band</td>
+<td>count plot in the right order</td>
+</tr>
+<tr class="odd">
+<td>Date / time</td>
+<td>date of journey</td>
+<td>line chart over time</td>
+</tr>
+<tr class="even">
+<td>Text</td>
+<td>review, app name</td>
+<td>word counts, top words</td>
+</tr>
+</tbody>
+</table>
+<h3 id="step-2.-clean">Step 2. Clean</h3>
+<pre class="python"><code>df.isna().sum().sort_values(ascending=False)     # missing values per column
+df.isna().mean().mul(100).round(1)               # as a percentage
+df.duplicated().sum()                            # duplicate rows
+df = df.drop_duplicates()
+df.columns = df.columns.str.strip().str.lower().str.replace(r&quot;[ /]&quot;, &quot;_&quot;, regex=True)</code></pre>
+<p>Rules of thumb for missing values (Module 7 goes deeper):</p>
+<ul>
+<li>Under about 5% missing in a column: fill with the median (numbers)
+or mode (categories), or drop those rows.</li>
+<li>A lot missing: ask why. Sometimes “missing” carries meaning (no
+rating because no one reviewed the app).</li>
+<li>Over about 60% missing: consider dropping the column.</li>
+</ul>
+<p>Also check for wrong types (numbers stored as text like “1,000+”),
+impossible values (age 250, negative price) and inconsistent labels
+(“Male”, “male”, “M”).</p>
+<h3 id="step-3.-univariate-analysis-one-column-at-a-time">Step 3.
+Univariate analysis: one column at a time</h3>
+<p>For each numerical column, look at the centre, spread and shape. For
+each categorical column, look at the counts.</p>
+<pre class="python"><code>num_cols = df.select_dtypes(&quot;number&quot;).columns
+cat_cols = df.select_dtypes(&quot;object&quot;).columns
+
+fig, axes = plt.subplots(len(num_cols), 2, figsize=(11, 3.2 * len(num_cols)))
+for i, col in enumerate(num_cols):
+    sns.histplot(df[col], kde=True, ax=axes[i, 0])
+    sns.boxplot(x=df[col], ax=axes[i, 1])
+plt.tight_layout()
+
+for col in cat_cols:
+    print(df[col].value_counts(normalize=True).round(3), &quot;\n&quot;)</code></pre>
+<p>What to look for: is the distribution symmetric or skewed? Are there
+several peaks (maybe two groups mixed together)? Is one category so rare
+it may need to be merged with others?</p>
+<h3 id="distribution-shapes-you-will-see">Distribution shapes you will
+see</h3>
+<figure>
+<svg viewBox="0 0 720 200" role="img" aria-label="Distribution shapes" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g fill="none" stroke-width="3">
+<path d="M20 150 C60 150, 80 40, 120 40 C160 40, 180 150, 220 150" stroke="#2563eb"/>
+<path d="M260 150 C270 150, 285 40, 310 40 C350 40, 400 140, 460 150" stroke="#16a34a"/>
+<path d="M500 150 C560 140, 610 40, 650 40 C675 40, 690 150, 700 150" stroke="#d97706"/>
+</g>
+<g stroke="#64748b" stroke-width="1.5"><path d="M15 150H225M255 150H465M495 150H705"/></g>
+<g stroke-dasharray="4 4" stroke-width="2"><path d="M120 40V150" stroke="#2563eb"/><path d="M310 40V150" stroke="#16a34a"/><path d="M345 70V150" stroke="#db2777"/></g>
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="120" y="180">Symmetric
+(normal)</text><text x="360" y="180">Right (positive)
+skew</text><text x="600" y="180">Left (negative) skew</text></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="120" y="25">mean
+≈ median</text><text x="360" y="25">mean &gt; median, long tail
+right</text><text x="600" y="25">mean &lt; median, long tail
+left</text></g>
+<g font-size="11" fill="#475569"><text x="290" y="100">median</text><text x="350" y="100" fill="#db2777">mean</text></g>
+</svg>
+<figcaption>
+Income, prices and app installs are usually right-skewed. Exam scores on
+an easy test are often left-skewed.
+</figcaption>
+</figure>
+<h3 id="step-4.-bivariate-analysis-two-columns-together">Step 4.
+Bivariate analysis: two columns together</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Pair</th>
+<th>How to look</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Number vs number</td>
+<td>scatter plot, correlation</td>
+<td><code>sns.scatterplot(x=, y=)</code>,
+<code>df[a].corr(df[b])</code></td>
+</tr>
+<tr class="even">
+<td>Category vs number</td>
+<td>box/violin plot, group means</td>
+<td><code>sns.boxplot(x=cat, y=num)</code>,
+<code>df.groupby(cat)[num].mean()</code></td>
+</tr>
+<tr class="odd">
+<td>Category vs category</td>
+<td>cross-table, stacked bar</td>
+<td><code>pd.crosstab(a, b, normalize="index")</code></td>
+</tr>
+<tr class="even">
+<td>Time vs number</td>
+<td>line chart</td>
+<td><code>df.groupby("month")[num].mean().plot()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Correlation (Pearson’s r) runs from −1 to +1. Around ±0.1 is weak,
+±0.3 moderate, ±0.5 and beyond strong. It only measures straight-line
+relationships, and it never proves cause. Ice-cream sales and drowning
+both rise in summer; one does not cause the other.</p>
+<h3 id="step-5.-multivariate-analysis">Step 5. Multivariate
+analysis</h3>
+<pre class="python"><code>plt.figure(figsize=(9, 7))
+sns.heatmap(df.corr(numeric_only=True), annot=True, fmt=&quot;.2f&quot;, cmap=&quot;coolwarm&quot;, center=0)
+
+sns.pairplot(df, hue=&quot;some_category&quot;, corner=True)          # every numeric pair at once
+sns.scatterplot(data=df, x=&quot;a&quot;, y=&quot;b&quot;, hue=&quot;c&quot;, size=&quot;d&quot;)   # 4 columns in one chart
+pd.pivot_table(df, values=&quot;num&quot;, index=&quot;cat1&quot;, columns=&quot;cat2&quot;, aggfunc=&quot;mean&quot;)</code></pre>
+<h3 id="step-6.-outliers">Step 6. Outliers</h3>
+<p>An outlier is a value far from the rest. It might be an error (a
+typo), or the most interesting row in the dataset (a fraud, a superstar
+app). Find them, explain them, then decide.</p>
+<p>The IQR rule is the standard way to flag them. IQR is the range of
+the middle 50% of the data (Q3 − Q1).</p>
+<pre class="python"><code>def iqr_outliers(s):
+    q1, q3 = s.quantile([0.25, 0.75])
+    iqr = q3 - q1
+    low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+    return s[(s &lt; low) | (s &gt; high)], (low, high)
+
+out, bounds = iqr_outliers(df[&quot;math_score&quot;])
+print(len(out), &quot;outliers outside&quot;, bounds)</code></pre>
+<p>Options: fix it if it is an error, keep it if it is real, cap it
+(<code>clip</code>) if it would distort a model, or analyse it
+separately.</p>
+<h3 id="step-7.-write-insights">Step 7. Write insights</h3>
+<p>A chart is not an insight. An insight is a sentence with a number
+that someone could act on:</p>
+<ul>
+<li>Weak: “Test preparation affects scores.”</li>
+<li>Strong: “Students who completed the test preparation course scored
+5.6 points higher in math on average (69.7 vs 64.1), and the gap is
+largest in writing (+9.9).”</li>
+</ul>
+<p>End every EDA with 5 to 8 such sentences, plus what they mean for the
+next step (for example “use writing score as a feature; drop column X
+because it is 70% missing”).</p>
+<h2 id="part-b.-full-walkthrough-student-performance-indicator">Part B.
+Full walkthrough: student performance indicator</h2>
+<div class="project">
+<p><strong>Dataset.</strong> “Students Performance in Exams” on Kaggle
+(<code>StudentsPerformance.csv</code>, 1,000 rows): gender,
+race/ethnicity (groups A to E), parental level of education, lunch
+(standard or free/reduced), test preparation course (completed or none),
+and math, reading and writing scores (0 to 100).</p>
+<p><strong>Question.</strong> Which background factors are linked to
+exam performance, and how strongly?</p>
+</div>
+<h3 id="understand-and-clean">Understand and clean</h3>
+<pre class="python"><code>df = pd.read_csv(&quot;data/StudentsPerformance.csv&quot;)
+df.columns = df.columns.str.strip().str.lower().str.replace(r&quot;[ /]&quot;, &quot;_&quot;, regex=True)
+print(df.shape)                 # (1000, 8)
+print(df.isna().sum().sum())    # 0 missing values
+print(df.duplicated().sum())    # 0 duplicates
+for c in df.select_dtypes(&quot;object&quot;):
+    print(c, df[c].unique())</code></pre>
+<p>This dataset is clean, which lets you focus on analysis. Real data
+usually is not; the guided projects later have messier data.</p>
+<h3 id="feature-engineering-for-analysis">Feature engineering for
+analysis</h3>
+<pre class="python"><code>df[&quot;total_score&quot;] = df[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]].sum(axis=1)
+df[&quot;average&quot;] = (df[&quot;total_score&quot;] / 3).round(2)
+df[&quot;passed_all&quot;] = (df[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]] &gt;= 40).all(axis=1)
+
+edu_order = [&quot;some high school&quot;, &quot;high school&quot;, &quot;some college&quot;,
+             &quot;associate&#39;s degree&quot;, &quot;bachelor&#39;s degree&quot;, &quot;master&#39;s degree&quot;]
+df[&quot;parental_level_of_education&quot;] = pd.Categorical(df[&quot;parental_level_of_education&quot;],
+                                                   categories=edu_order, ordered=True)</code></pre>
+<h3 id="univariate">Univariate</h3>
+<pre class="python"><code>fig, ax = plt.subplots(1, 3, figsize=(15, 4))
+for a, col in zip(ax, [&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]):
+    sns.histplot(df[col], kde=True, bins=30, ax=a)
+    a.axvline(df[col].mean(), color=&quot;red&quot;, ls=&quot;--&quot;, label=f&quot;mean {df[col].mean():.1f}&quot;)
+    a.legend()
+plt.tight_layout()
+
+print((df[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]] == 100).sum())   # full marks
+print((df[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]] &lt; 40).sum())     # below 40</code></pre>
+<p>You should find all three scores roughly bell-shaped with a slight
+left skew, math has the lowest mean (about 66), and a few students
+scored 0 to 20 in math.</p>
+<h3 id="bivariate">Bivariate</h3>
+<pre class="python"><code>fig, ax = plt.subplots(2, 2, figsize=(13, 9))
+sns.boxplot(data=df, x=&quot;gender&quot;, y=&quot;math_score&quot;, ax=ax[0, 0])
+sns.boxplot(data=df, x=&quot;lunch&quot;, y=&quot;average&quot;, ax=ax[0, 1])
+sns.boxplot(data=df, x=&quot;test_preparation_course&quot;, y=&quot;average&quot;, ax=ax[1, 0])
+sns.barplot(data=df, x=&quot;parental_level_of_education&quot;, y=&quot;average&quot;, ax=ax[1, 1], errorbar=None)
+ax[1, 1].tick_params(axis=&quot;x&quot;, rotation=30)
+plt.tight_layout()
+
+print(df.groupby(&quot;gender&quot;)[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]].mean().round(1))
+print(df.groupby(&quot;lunch&quot;)[&quot;average&quot;].mean().round(1))
+print(df.groupby(&quot;test_preparation_course&quot;)[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]].mean().round(1))
+print(df.groupby(&quot;race_ethnicity&quot;)[&quot;average&quot;].mean().round(1).sort_values())</code></pre>
+<h3 id="multivariate">Multivariate</h3>
+<pre class="python"><code>sns.heatmap(df[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;]].corr(), annot=True, cmap=&quot;Blues&quot;)
+sns.scatterplot(data=df, x=&quot;reading_score&quot;, y=&quot;writing_score&quot;, hue=&quot;test_preparation_course&quot;, alpha=.6)
+sns.pairplot(df[[&quot;math_score&quot;, &quot;reading_score&quot;, &quot;writing_score&quot;, &quot;gender&quot;]], hue=&quot;gender&quot;)
+
+pd.pivot_table(df, values=&quot;average&quot;, index=&quot;lunch&quot;, columns=&quot;test_preparation_course&quot;).round(1)</code></pre>
+<h3 id="insights-you-should-be-able-to-write">Insights you should be
+able to write</h3>
+<p>Run the code and check these against your own numbers:</p>
+<ol type="1">
+<li>Reading and writing scores are very strongly correlated (r ≈ 0.95);
+math correlates less strongly with both (≈ 0.8). A student strong in one
+subject is usually strong in all.</li>
+<li>Female students score higher on average in reading and writing; male
+students score higher in math.</li>
+<li>Lunch type is one of the biggest factors: students with standard
+lunch average about 8 to 9 points more than those on free/reduced lunch.
+Lunch type is likely a proxy for family income.</li>
+<li>Completing the test preparation course is linked to higher scores in
+all three subjects, with the largest gap in writing.</li>
+<li>Average scores rise with parental education, from “some high school”
+to “master’s degree”.</li>
+<li>Students with standard lunch and completed test preparation have the
+highest average of all four lunch × preparation groups.</li>
+</ol>
+<p>Next step if you were building a model: predict math score from the
+other columns (you will do exactly this in Module 8). Reading and
+writing scores will be the strongest features.</p>
+<h2 id="part-c.-guided-projects">Part C. Guided projects</h2>
+<p>Apply the seven steps on your own. Each guide gives the dataset, the
+cleaning you will need, and questions to answer. Aim for a notebook with
+clear headings for each step and 6 to 8 written insights at the end.</p>
+<h3 id="project-1-red-wine-quality">Project 1: Red wine quality</h3>
+<p><strong>Dataset.</strong> “Red Wine Quality” (UCI, also on Kaggle as
+<code>winequality-red.csv</code>). 1,599 wines, 11 chemical measurements
+(fixed acidity, volatile acidity, citric acid, residual sugar,
+chlorides, free and total sulfur dioxide, density, pH, sulphates,
+alcohol) and a quality score from 0 to 10 given by tasters.</p>
+<p>Notes: there are no missing values, but there are about 240 duplicate
+rows; decide whether to keep them (they may be different wines with
+identical measurements). Quality is mostly 5 or 6, so the data is
+imbalanced.</p>
+<pre class="python"><code>wine = pd.read_csv(&quot;data/winequality-red.csv&quot;)
+sns.countplot(x=&quot;quality&quot;, data=wine)
+corr = wine.corr()[&quot;quality&quot;].drop(&quot;quality&quot;).sort_values()
+corr.plot.barh(title=&quot;Correlation with quality&quot;)
+wine[&quot;good&quot;] = (wine[&quot;quality&quot;] &gt;= 7).astype(int)
+for col in [&quot;alcohol&quot;, &quot;volatile acidity&quot;, &quot;sulphates&quot;, &quot;citric acid&quot;]:
+    sns.boxplot(data=wine, x=&quot;quality&quot;, y=col); plt.show()</code></pre>
+<p>Questions: which properties are most linked to quality? (Expect
+alcohol positive, volatile acidity negative.) Which features are
+strongly correlated with each other (fixed acidity, citric acid,
+density, pH)? Which columns are skewed and might need a log transform
+before modelling?</p>
+<h3 id="project-2-forest-fires">Project 2: Forest fires</h3>
+<p><strong>Dataset.</strong> “Forest Fires” (UCI,
+<code>forestfires.csv</code>): 517 fires in Montesinho park, Portugal,
+with location on a 9×9 grid (X, Y), month, day, fire weather indices
+(FFMC, DMC, DC, ISI), temperature, humidity (RH), wind, rain, and burned
+area in hectares. (Module 8 uses a different one, the Algerian forest
+fires dataset. You can do this EDA on either.)</p>
+<p>Notes: <code>area</code> is extremely right-skewed; almost half the
+fires burned 0 ha (under 100 m²). Use <code>np.log1p(area)</code> for
+charts. Order months correctly with <code>pd.Categorical</code>.</p>
+<pre class="python"><code>ff = pd.read_csv(&quot;data/forestfires.csv&quot;)
+months = [&quot;jan&quot;,&quot;feb&quot;,&quot;mar&quot;,&quot;apr&quot;,&quot;may&quot;,&quot;jun&quot;,&quot;jul&quot;,&quot;aug&quot;,&quot;sep&quot;,&quot;oct&quot;,&quot;nov&quot;,&quot;dec&quot;]
+ff[&quot;month&quot;] = pd.Categorical(ff[&quot;month&quot;], categories=months, ordered=True)
+ff[&quot;log_area&quot;] = np.log1p(ff[&quot;area&quot;])
+ff[&quot;burned&quot;] = (ff[&quot;area&quot;] &gt; 0).astype(int)
+sns.countplot(x=&quot;month&quot;, data=ff)
+sns.heatmap(ff.pivot_table(index=&quot;Y&quot;, columns=&quot;X&quot;, values=&quot;area&quot;, aggfunc=&quot;count&quot;), annot=True)
+sns.scatterplot(data=ff, x=&quot;temp&quot;, y=&quot;RH&quot;, hue=&quot;burned&quot;)</code></pre>
+<p>Questions: which months and days have the most fires? Which parts of
+the park burn most often? Do temperature, humidity or wind relate to how
+big a fire gets? Why is predicting burned area hard here?</p>
+<h3 id="project-3-flight-price">Project 3: Flight price</h3>
+<p><strong>Dataset.</strong> “Flight Fare Prediction” (Kaggle, Indian
+domestic flights, file <code>Data_Train.xlsx</code>, about 10,700 rows):
+Airline, Date_of_Journey, Source, Destination, Route, Dep_Time,
+Arrival_Time, Duration, Total_Stops, Additional_Info, Price.</p>
+<p>Notes: this one needs real cleaning. Dates and times are text,
+Duration looks like “2h 50m”, stops are words.</p>
+<pre class="python"><code>fl = pd.read_excel(&quot;data/Data_Train.xlsx&quot;)
+fl = fl.dropna()                                     # 1 row with missing route/stops
+fl[&quot;journey&quot;] = pd.to_datetime(fl[&quot;Date_of_Journey&quot;], dayfirst=True)
+fl[&quot;day&quot;], fl[&quot;month&quot;] = fl[&quot;journey&quot;].dt.day, fl[&quot;journey&quot;].dt.month
+fl[&quot;weekday&quot;] = fl[&quot;journey&quot;].dt.day_name()
+fl[&quot;dep_hour&quot;] = pd.to_datetime(fl[&quot;Dep_Time&quot;], format=&quot;%H:%M&quot;).dt.hour
+
+def to_minutes(d):
+    h = int(d.split(&quot;h&quot;)[0]) if &quot;h&quot; in d else 0
+    m = int(d.split(&quot;m&quot;)[0].split()[-1]) if &quot;m&quot; in d else 0
+    return h * 60 + m
+fl[&quot;duration_min&quot;] = fl[&quot;Duration&quot;].apply(to_minutes)
+fl[&quot;stops&quot;] = fl[&quot;Total_Stops&quot;].replace({&quot;non-stop&quot;: &quot;0 stops&quot;}).str.split().str[0].astype(int)
+
+sns.boxplot(data=fl, x=&quot;Airline&quot;, y=&quot;Price&quot;); plt.xticks(rotation=60)
+sns.scatterplot(data=fl, x=&quot;duration_min&quot;, y=&quot;Price&quot;, hue=&quot;stops&quot;)
+fl.groupby(&quot;month&quot;)[&quot;Price&quot;].mean().plot.bar()</code></pre>
+<p>Questions: which airline is most and least expensive? How do stops
+and duration relate to price? Are some months or departure hours
+pricier? Are there extreme outliers (Jet Airways Business)?</p>
+<h3 id="project-4-google-play-store-apps">Project 4: Google Play Store
+apps</h3>
+<p><strong>Dataset.</strong> “Google Play Store Apps” (Kaggle,
+<code>googleplaystore.csv</code>, about 10,800 apps): App, Category,
+Rating, Reviews, Size, Installs, Type, Price, Content Rating, Genres,
+Last Updated, Current Ver, Android Ver. There is also
+<code>googleplaystore_user_reviews.csv</code> with sentiment.</p>
+<p>Notes: very messy. One row is shifted by a column (Category “1.9”),
+Reviews is text, Size has “M”, “k” and “Varies with device”, Installs
+looks like “1,000,000+”, Price looks like “$4.99”, and many apps appear
+more than once.</p>
+<pre class="python"><code>gp = pd.read_csv(&quot;data/googleplaystore.csv&quot;)
+gp = gp[gp[&quot;Category&quot;] != &quot;1.9&quot;]                         # drop the broken row
+gp = gp.drop_duplicates(subset=&quot;App&quot;)
+gp[&quot;Reviews&quot;] = gp[&quot;Reviews&quot;].astype(int)
+gp[&quot;Installs&quot;] = gp[&quot;Installs&quot;].str.replace(&quot;[+,]&quot;, &quot;&quot;, regex=True).astype(int)
+gp[&quot;Price&quot;] = gp[&quot;Price&quot;].str.replace(&quot;$&quot;, &quot;&quot;, regex=False).astype(float)
+
+def size_mb(s):
+    if s.endswith(&quot;M&quot;): return float(s[:-1])
+    if s.endswith(&quot;k&quot;): return float(s[:-1]) / 1024
+    return np.nan
+gp[&quot;size_mb&quot;] = gp[&quot;Size&quot;].apply(size_mb)
+gp[&quot;Last Updated&quot;] = pd.to_datetime(gp[&quot;Last Updated&quot;])
+
+gp[&quot;Category&quot;].value_counts().head(15).plot.barh()
+sns.histplot(gp[&quot;Rating&quot;].dropna(), bins=30)
+sns.boxplot(data=gp, x=&quot;Type&quot;, y=&quot;Rating&quot;)
+gp.groupby(&quot;Category&quot;)[&quot;Installs&quot;].sum().nlargest(10).plot.bar(logy=True)</code></pre>
+<p>Questions: which categories have the most apps, and which the most
+installs? Do paid apps rate higher than free ones? Does app size relate
+to rating or installs? What share of apps are rated above 4.5? Using the
+reviews file, which categories have the most negative sentiment?</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>A column’s mean is 52,000 and its median is 31,000. What does that
+tell you?
+</summary>
+The distribution is right-skewed: a few very large values pull the mean
+up. Report the median as the “typical” value, and consider a log
+transform for modelling.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Two columns have a correlation of 0.02. Can you conclude they are
+unrelated?
+</summary>
+No. Correlation only measures straight-line relationships. They might
+have a curved (U-shaped) relationship. Always look at the scatter plot.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Write a function that prints a quick EDA report for any DataFrame.
+</summary></li>
+</ol>
+<pre class="python"><code>def quick_eda(df):
+    print(&quot;Shape:&quot;, df.shape)
+    print(&quot;\nMissing %:\n&quot;, df.isna().mean().mul(100).round(1)[lambda s: s &gt; 0])
+    print(&quot;\nDuplicates:&quot;, df.duplicated().sum())
+    print(&quot;\nNumeric summary:\n&quot;, df.describe().T[[&quot;mean&quot;, &quot;50%&quot;, &quot;std&quot;, &quot;min&quot;, &quot;max&quot;]])
+    for c in df.select_dtypes(&quot;object&quot;):
+        print(f&quot;\n{c}: {df[c].nunique()} unique, top: {df[c].value_counts().head(3).to_dict()}&quot;)</code></pre>
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>How would you show whether the effect of test preparation differs by
+gender?
+</summary></li>
+</ol>
+<code>sns.barplot(data=df, x="gender", y="average", hue="test_preparation_course")</code>,
+or a pivot table with gender as rows and test preparation as columns.
+</details>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What are the three types of analysis by number of variables?
+</summary>
+Univariate (one column), bivariate (two columns) and multivariate (three
+or more).
+</details>
+<details>
+<summary>
+How does the IQR rule flag outliers?
+</summary>
+Values below Q1 − 1.5×IQR or above Q3 + 1.5×IQR, where IQR = Q3 − Q1.
+</details>
+<details>
+<summary>
+Which chart compares a numeric column across categories?
+</summary>
+A box plot (or violin plot), possibly with a bar chart of group means.
+</details>
+<details>
+<summary>
+Why use a log scale for app installs or fire area?
+</summary>
+Both are heavily right-skewed; a log scale spreads out the small values
+so you can see the pattern.
+</details>
+<details>
+<summary>
+Does a strong correlation prove one thing causes the other?
+</summary>
+No. A third factor may drive both, or the link may be coincidence. You
+need an experiment or careful reasoning to claim cause.
+</details>
+<h2 id="eda-checklist">EDA checklist</h2>
+<p>Copy this into the top of every EDA notebook and tick it off.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Step</th>
+<th>Done when you have…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Understand</td>
+<td>Written the question, what a row is, and a description of every
+column</td>
+</tr>
+<tr class="even">
+<td>Clean</td>
+<td>Fixed types, handled missing values and duplicates, recorded what
+you changed</td>
+</tr>
+<tr class="odd">
+<td>Univariate</td>
+<td>A histogram/box plot for every number, counts for every
+category</td>
+</tr>
+<tr class="even">
+<td>Bivariate</td>
+<td>Looked at the target against every other column</td>
+</tr>
+<tr class="odd">
+<td>Multivariate</td>
+<td>A correlation heatmap and at least one 3-variable chart</td>
+</tr>
+<tr class="even">
+<td>Outliers</td>
+<td>Listed them, explained them, decided what to do</td>
+</tr>
+<tr class="odd">
+<td>Insights</td>
+<td>6 to 8 sentences with numbers, plus next steps for modelling</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 6 gives you the statistics to back up your insights:
+distributions, hypothesis tests and p-values, so you can say whether a
+difference is real or just chance.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-04-sql-and-etl.html"><small>← Previous</small>Module 4 · SQL & ETL</a>
+<a href="module-06-statistics.html"><small>Next →</small>Module 6 · Statistics</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

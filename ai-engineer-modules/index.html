@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Engineer Course · Study material, modules 1 to 25</title>
+<meta name="claude:search" content="Index of beginner-friendly study material for all 25 modules of an AI Engineer course, from Python, SQL, statistics and machine learning to deep learning, NLP, computer vision, transformers, RAG and AI agents, plus a career and AI tools page. Each module has a hands-on project. Card grid with progress tracking and light and dark themes.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+
+.page{max-width:1150px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+.hero{padding:clamp(20px,4vw,40px) 0 24px;border-bottom:3px solid var(--accent);margin-bottom:8px}
+.hero h1{font:800 clamp(30px,1.3rem + 3vw,50px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;color:var(--ink);letter-spacing:-.02em}
+.hero p{color:var(--mute);font-size:clamp(17px,1rem + .4vw,20px);margin:0 0 10px;max-width:70ch}
+.prog{display:flex;align-items:center;gap:12px;font:600 14px system-ui,sans-serif;margin-top:16px;color:var(--mute)}
+.prog .track{flex:0 1 260px;height:10px;background:var(--code);border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.prog .fill{height:100%;width:0;background:var(--accent);transition:width .3s}
+h2.lvl{font:700 clamp(19px,1rem + .7vw,24px) system-ui,sans-serif;margin:36px 0 14px;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.card.done{border-left:5px solid #16a34a}
+.cover{display:block;padding:18px 18px 10px;text-decoration:none;color:var(--ink);flex:1}
+.num{font:700 12px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}
+.card h3{font-size:19px;line-height:1.3;margin:6px 0 8px}
+.card p{font-size:15px;line-height:1.55;color:var(--mute);margin:0 0 10px}
+.proj{background:var(--code);border-radius:10px;padding:8px 10px;color:var(--ink)!important;font-size:14px!important}
+.proj span{display:block;font:700 11px system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin-bottom:2px}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:10px 18px 14px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.foot label{display:flex;align-items:center;gap:6px;cursor:pointer;min-height:32px}
+.foot input{width:18px;height:18px;accent-color:var(--accent)}
+.extra{margin-top:36px;padding:18px;border:1px dashed var(--line);border-radius:16px;font:15px/1.6 system-ui,sans-serif;color:var(--mute)}
+.extra a{font-weight:600}
+.howto{font:16px/1.65 system-ui,sans-serif;max-width:75ch}
+.howto li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <span class="name">AI Engineer Course · Modules 1–25</span>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+</div>
+<div class="page">
+<header class="hero">
+<h1>AI Engineer study material: all 25 modules</h1>
+<p>Twenty-five study guides written in plain English, one for each module of the course syllabus, plus a bonus page on getting hired. Each guide explains every syllabus topic with examples, code and diagrams, then has practice questions, a quiz, a hands-on project and a cheat sheet.</p>
+<div class="prog"><div class="track"><div class="fill" id="donebar"></div></div><span><span id="donecount">0</span> of 26 pages done</span></div>
+</header>
+<section class="howto">
+<h2 class="lvl">How to study with these pages</h2>
+<ol>
+<li>Go in order. Each module uses the skills from the ones before it.</li>
+<li>Type every code example yourself in Jupyter or VS Code, then change it and predict what happens.</li>
+<li>Try the practice questions before opening the answers.</li>
+<li>Finish the module's project and put it on GitHub with a short README. By the end you will have a portfolio of more than 30 projects; the bonus page shows how to pick your best three.</li>
+<li>Tick "Done" on a card when you finish a module. Your progress is saved in this browser.</li>
+</ol>
+</section>
+<h2 class="lvl">Level 1 · Programming fundamentals</h2>
+<div class="grid">
+<article class="card"><a class="cover" href="module-01-python.html"><span class="num">Module 1</span>
+<h3>Python, from basics to advanced</h3><p>Variables, loops, functions, strings, lists, dictionaries, OOP, files and exceptions.</p>
+<p class="proj"><span>Project</span>Smart Price Comparison Tool · Image Scraper with Flask</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="1"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-02-numerical-python.html"><span class="num">Module 2</span>
+<h3>Numerical programming in Python</h3><p>NumPy arrays, Pandas cleaning and grouping, Matplotlib, Seaborn and Plotly charts.</p>
+<p class="proj"><span>Project</span>WhatsApp Chat Analysis · Covid-19 Impacts · Movie Recommender</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="2"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-03-ai-and-prompting.html"><span class="num">Module 3</span>
+<h3>AI foundations, APIs and real-world prompting</h3><p>How AI and LLMs work, calling an LLM API from Python, prompt techniques, RAG.</p>
+<p class="proj"><span>Project</span>Dynamic Mock Interviewer</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="3"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-04-sql-and-etl.html"><span class="num">Module 4</span>
+<h3>Database management and ETL with SQL</h3><p>MySQL and PostgreSQL, keys, constraints, queries, joins, subqueries, grouping, ETL.</p>
+<p class="proj"><span>Project</span>IPL Case Study · Smartphone Sorting · Music Store Analysis</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="4"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-05-eda.html"><span class="num">Module 5</span>
+<h3>Exploratory data analysis</h3><p>A seven-step EDA routine applied to five real datasets.</p>
+<p class="proj"><span>Project</span>Student Performance · Red Wine · Forest Fires · Flight Price · Play Store</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="5"> Done</label></div></article>
+</div>
+<h2 class="lvl">Level 2 · Applied ML engineering</h2>
+<div class="grid">
+<article class="card"><a class="cover" href="module-06-statistics.html"><span class="num">Module 6</span>
+<h3>Statistics for AI engineers</h3><p>Distributions, CLT, hypothesis tests, p-values, t, z, chi-square, F-test and ANOVA.</p>
+<p class="proj"><span>Project</span>A/B Test of a Checkout Page</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="6"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-07-feature-engineering.html"><span class="num">Module 7</span>
+<h3>Feature engineering</h3><p>Missing values, imbalance and SMOTE, outliers, scaling, PCA, encoding, pipelines.</p>
+<p class="proj"><span>Project</span>Titanic Feature Pipeline</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="7"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-08-supervised-ml.html"><span class="num">Module 8</span>
+<h3>Supervised machine learning</h3><p>Regression, logistic regression, trees, SVM, Naive Bayes, random forest, XGBoost, KNN.</p>
+<p class="proj"><span>Project</span>Weather · Diabetes · Heart Disease Prediction</p></a>
+<div class="foot"><span>≈ 5 weeks</span><label><input type="checkbox" data-m="8"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-09-unsupervised-ml.html"><span class="num">Module 9</span>
+<h3>Unsupervised ML and time series</h3><p>PCA, K-means, hierarchical, DBSCAN, anomaly detection, ARIMA forecasting.</p>
+<p class="proj"><span>Project</span>Diamond Price Prediction</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="9"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-10-deep-learning.html"><span class="num">Module 10</span>
+<h3>Neural networks and deep learning</h3><p>Perceptron to ANN, Keras and PyTorch, CNNs, object detection, YOLO, GANs.</p>
+<p class="proj"><span>Project</span>Credit Card Fraud Detection · CNN and GAN labs</p></a>
+<div class="foot"><span>≈ 5 weeks</span><label><input type="checkbox" data-m="10"> Done</label></div></article>
+</div>
+<h2 class="lvl">Level 3 · Deep learning, NLP, computer vision and automation</h2>
+<div class="grid">
+<article class="card"><a class="cover" href="module-11-deep-learning-for-ai-engineers.html"><span class="num">Module 11</span>
+<h3>Deep learning for AI engineers</h3><p>How networks learn, training tricks, CNN, RNN and transformer families, saving and serving models.</p>
+<p class="proj"><span>Project</span>Deploy an Image Classifier as an API</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="11"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-12-nlp.html"><span class="num">Module 12</span>
+<h3>Natural language processing</h3><p>Tokens, cleaning, stemming, regex, bag of words, TF-IDF, embeddings, speech to text.</p>
+<p class="proj"><span>Project</span>Voice-to-Text Converter · Smart Voice Response System</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="12"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-13-computer-vision.html"><span class="num">Module 13</span>
+<h3>Computer vision with OpenCV</h3><p>Images as arrays, filters, edges, contours, detection with YOLO, tracking, OCR.</p>
+<p class="proj"><span>Project</span>Object Tracking · Image Classification · Image to Text</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="13"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-14-ai-workflow-automation.html"><span class="num">Module 14</span>
+<h3>AI workflow automation</h3><p>Triggers, actions and AI steps with n8n, Zapier and Python; email, meetings and tasks.</p>
+<p class="proj"><span>Project</span>AI Office Assistant</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="14"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-15-multi-agent-systems.html"><span class="num">Module 15</span>
+<h3>Multi-agent systems and conversational bots</h3><p>Routers, specialist agents, hand-offs, shared memory, WhatsApp and web chat bots.</p>
+<p class="proj"><span>Project</span>Multi-Agent Customer Support Bot</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="15"> Done</label></div></article>
+</div>
+<h2 class="lvl">Level 4 · Advanced Gen AI ecosystem</h2>
+<div class="grid">
+<article class="card"><a class="cover" href="module-16-transformers.html"><span class="num">Module 16</span>
+<h3>Transformers</h3><p>Attention worked by hand, encoders and decoders, positional encoding, BERT, GPT, T5.</p>
+<p class="proj"><span>Project</span>Summarise and Translate Text</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="16"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-17-rnn.html"><span class="num">Module 17</span>
+<h3>Recurrent neural networks</h3><p>Hidden state, unrolling, vanishing gradients and why memory fades.</p>
+<p class="proj"><span>Project</span>Character-Level Text Generator</p></a>
+<div class="foot"><span>≈ 1 week</span><label><input type="checkbox" data-m="17"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-18-lstm.html"><span class="num">Module 18</span>
+<h3>LSTM</h3><p>Cell state and the three gates, GRU, sequence windows for forecasting.</p>
+<p class="proj"><span>Project</span>Delhi Temperature Forecast</p></a>
+<div class="foot"><span>≈ 1 week</span><label><input type="checkbox" data-m="18"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-19-forward-and-backprop.html"><span class="num">Module 19</span>
+<h3>Forward pass and backpropagation</h3><p>A tiny network worked step by step, chain rule, gradients, learning rate.</p>
+<p class="proj"><span>Project</span>Tiny Autograd Engine</p></a>
+<div class="foot"><span>≈ 1 week</span><label><input type="checkbox" data-m="19"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-20-cnn-tensorflow-pytorch-hf.html"><span class="num">Module 20</span>
+<h3>CNNs, TensorFlow, PyTorch and Hugging Face</h3><p>Convolutions and pooling, the two big frameworks, pipelines and the HF Hub.</p>
+<p class="proj"><span>Project</span>Telegram LLM Chatbot · Text-to-Speech Converter</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="20"> Done</label></div></article>
+</div>
+<h2 class="lvl">Level 5 · Advanced agentic AI</h2>
+<div class="grid">
+<article class="card"><a class="cover" href="module-21-agentic-ai.html"><span class="num">Module 21</span>
+<h3>Agentic AI and types of agents</h3><p>Reflex, model-based, goal-based, utility and learning agents; single vs multi-agent.</p>
+<p class="proj"><span>Project</span>Agent Types Simulator</p></a>
+<div class="foot"><span>≈ 1 week</span><label><input type="checkbox" data-m="21"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-22-decision-making.html"><span class="num">Module 22</span>
+<h3>Decision making in agents</h3><p>Expected utility, Bayes, bandits, Q-learning and LLMs as decision makers.</p>
+<p class="proj"><span>Project</span>Bandit · Q-Learning · LLM Decision Agent</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="22"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-23-langchain-langgraph-ollama.html"><span class="num">Module 23</span>
+<h3>LangChain, LangGraph and Ollama</h3><p>Chains, tools, agents, memory, state graphs and local models.</p>
+<p class="proj"><span>Project</span>Local Study Assistant</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="23"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-24-rag-datastax-langflow.html"><span class="num">Module 24</span>
+<h3>RAG, DataStax and Langflow</h3><p>Chunking, embeddings, retrieval quality, agentic RAG, Astra DB and visual flows.</p>
+<p class="proj"><span>Project</span>Course Q&amp;A Assistant on Astra DB</p></a>
+<div class="foot"><span>≈ 2 weeks</span><label><input type="checkbox" data-m="24"> Done</label></div></article>
+<article class="card"><a class="cover" href="module-25-bots-and-agents.html"><span class="num">Module 25</span>
+<h3>Bots and AI agents</h3><p>Agent design, tools and memory, architectures, testing, speed and deployment.</p>
+<p class="proj"><span>Project</span>RAG Agent · Plant Disease Agent · Personal Assistant</p></a>
+<div class="foot"><span>≈ 3 weeks</span><label><input type="checkbox" data-m="25"> Done</label></div></article>
+</div>
+<h2 class="lvl">Bonus · Career</h2>
+<div class="grid">
+<article class="card"><a class="cover" href="bonus-career-and-ai-tools.html"><span class="num">Bonus</span>
+<h3>Career preparation and AI tools</h3><p>ATS-friendly resume, portfolio, interview rounds and question bank, AI mock interviews, 20+ AI tools.</p>
+<p class="proj"><span>Project</span>Your Job-Ready Portfolio</p></a>
+<div class="foot"><span>≈ 1 week</span><label><input type="checkbox" data-m="B"> Done</label></div></article>
+</div>
+<p class="extra">Companion book for Module 3: <a href="https://claude.ai/artifact/Hhk2vkqko5nQtQ1yTcnWEX">Prompt Engineering in One Hour</a>. Levels 3 to 5 lean on diagrams to explain how things work; if a figure is unclear, read the text next to it and come back to it.</p>
+</div>
+<script>
+{
+  const root=document.documentElement;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));};
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  new MutationObserver(apply).observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+  let done=JSON.parse(store.get('aie-done')||'{}');
+  document.querySelectorAll('.card input[type=checkbox]').forEach(cb=>{
+    cb.checked=!!done[cb.dataset.m];cb.closest('.card').classList.toggle('done',cb.checked);
+    cb.addEventListener('change',()=>{done[cb.dataset.m]=cb.checked;store.set('aie-done',JSON.stringify(done));
+      cb.closest('.card').classList.toggle('done',cb.checked);count();});});
+  const count=()=>{const n=Object.values(done).filter(Boolean).length;document.getElementById('donecount').textContent=n;
+    document.getElementById('donebar').style.width=Math.round(n*100/26)+'%';};
+  count();
+}
+</script>
+</body>
+</html>

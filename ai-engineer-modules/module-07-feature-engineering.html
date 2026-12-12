@@ -1,0 +1,1273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 7 · Feature engineering for machine learning</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 7 of the AI Engineer course: AI vs ML vs DL vs data science,
+supervised, unsupervised and reinforcement learning,
+train/validation/test splits, bias, variance, overfitting and
+underfitting, missing values, imbalanced data and SMOTE, interpolation,
+outliers, feature extraction, scaling and normalisation, PCA, one-hot,
+label, ordinal and target-guided encoding, with a scikit-learn pipeline
+project on Titanic data.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 7 · Feature
+engineering</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#unit-1.-machine-learning-basics"
+id="toc-unit-1.-machine-learning-basics">Unit 1. Machine learning
+basics</a>
+<ul>
+<li><a href="#ai-vs-ml-vs-dl-vs-data-science"
+id="toc-ai-vs-ml-vs-dl-vs-data-science">AI vs ML vs DL vs data
+science</a></li>
+<li><a href="#three-ways-machines-learn"
+id="toc-three-ways-machines-learn">Three ways machines learn</a></li>
+<li><a href="#train-validation-and-test-sets"
+id="toc-train-validation-and-test-sets">Train, validation and test
+sets</a></li>
+<li><a href="#bias-variance-overfitting-and-underfitting"
+id="toc-bias-variance-overfitting-and-underfitting">Bias, variance,
+overfitting and underfitting</a></li>
+</ul></li>
+<li><a href="#unit-2.-cleaning-the-raw-material"
+id="toc-unit-2.-cleaning-the-raw-material">Unit 2. Cleaning the raw
+material</a>
+<ul>
+<li><a href="#handling-missing-values"
+id="toc-handling-missing-values">Handling missing values</a></li>
+<li><a href="#data-interpolation" id="toc-data-interpolation">Data
+interpolation</a></li>
+<li><a href="#handling-outliers" id="toc-handling-outliers">Handling
+outliers</a></li>
+<li><a href="#imbalanced-datasets-and-smote"
+id="toc-imbalanced-datasets-and-smote">Imbalanced datasets and
+SMOTE</a></li>
+</ul></li>
+<li><a href="#unit-3.-creating-and-scaling-features"
+id="toc-unit-3.-creating-and-scaling-features">Unit 3. Creating and
+scaling features</a>
+<ul>
+<li><a href="#feature-extraction-and-creation"
+id="toc-feature-extraction-and-creation">Feature extraction and
+creation</a></li>
+<li><a href="#feature-scaling" id="toc-feature-scaling">Feature
+scaling</a></li>
+<li><a href="#pca-principal-component-analysis"
+id="toc-pca-principal-component-analysis">PCA (principal component
+analysis)</a></li>
+</ul></li>
+<li><a href="#unit-4-and-5.-encoding-categorical-data"
+id="toc-unit-4-and-5.-encoding-categorical-data">Unit 4 and 5. Encoding
+categorical data</a>
+<ul>
+<li><a href="#nominal-one-hot-encoding"
+id="toc-nominal-one-hot-encoding">Nominal: one-hot encoding</a></li>
+<li><a href="#label-encoding-and-ordinal-encoding"
+id="toc-label-encoding-and-ordinal-encoding">Label encoding and ordinal
+encoding</a></li>
+<li><a href="#target-guided-ordinal-encoding"
+id="toc-target-guided-ordinal-encoding">Target-guided ordinal
+encoding</a></li>
+<li><a href="#which-encoder" id="toc-which-encoder">Which
+encoder?</a></li>
+</ul></li>
+<li><a href="#part-f.-putting-it-together-with-pipelines"
+id="toc-part-f.-putting-it-together-with-pipelines">Part F. Putting it
+together with pipelines</a></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-titanic-feature-engineering-pipeline"
+id="toc-project-titanic-feature-engineering-pipeline">Project: Titanic
+feature engineering pipeline</a>
+<ul>
+<li><a href="#step-1.-baseline" id="toc-step-1.-baseline">Step 1.
+Baseline</a></li>
+<li><a href="#step-2.-create-features"
+id="toc-step-2.-create-features">Step 2. Create features</a></li>
+<li><a href="#step-3.-preprocess-by-column-type"
+id="toc-step-3.-preprocess-by-column-type">Step 3. Preprocess by column
+type</a></li>
+<li><a href="#step-4.-ablation-which-steps-helped"
+id="toc-step-4.-ablation-which-steps-helped">Step 4. Ablation: which
+steps helped?</a></li>
+<li><a href="#step-5.-final-test-and-save"
+id="toc-step-5.-final-test-and-save">Step 5. Final test and
+save</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 7: Feature engineering</h1>
+<p class="subtitle">Turn raw columns into clean, well-scaled, numeric
+features that a model can learn from. Then build a full preprocessing
+pipeline for the Titanic dataset.</p>
+<div class="meta"><span>Level 2 · Applied ML
+engineering</span><span>Study time: about 2 weeks</span><span>Project:
+Titanic feature pipeline</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>A machine learning model only sees numbers. It does not know that
+“Delhi” is a city, that a blank cell means “unknown”, or that salary in
+rupees and age in years are on very different scales. Feature
+engineering is the work of turning raw data into inputs a model can
+learn from.</p>
+<p>It matters more than the choice of algorithm. A simple model with
+good features usually beats a fancy model with poor ones.</p>
+<p>This module uses scikit-learn, the standard Python ML library. It
+comes with Anaconda; otherwise
+<code>pip install scikit-learn imbalanced-learn</code>.</p>
+<pre class="python"><code>import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.model_selection import train_test_split</code></pre>
+<h2 id="unit-1.-machine-learning-basics">Unit 1. Machine learning
+basics</h2>
+<h3 id="ai-vs-ml-vs-dl-vs-data-science">AI vs ML vs DL vs data
+science</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Field</th>
+<th>Focus</th>
+<th>Typical output</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Artificial intelligence</td>
+<td>Machines doing tasks that need intelligence</td>
+<td>A chess engine, a chatbot</td>
+</tr>
+<tr class="even">
+<td>Machine learning</td>
+<td>Learning patterns from data to predict or decide</td>
+<td>A model that predicts house prices</td>
+</tr>
+<tr class="odd">
+<td>Deep learning</td>
+<td>ML with many-layer neural networks</td>
+<td>Image recognition, LLMs</td>
+</tr>
+<tr class="even">
+<td>Data science</td>
+<td>Getting insight from data using statistics, ML, visualisation and
+domain knowledge</td>
+<td>A dashboard, a report, a model, a decision</td>
+</tr>
+</tbody>
+</table>
+<p>AI, ML and DL are nested (each inside the one before). Data science
+overlaps with all three but also includes plain analysis with no
+learning at all.</p>
+<h3 id="three-ways-machines-learn">Three ways machines learn</h3>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="Types of machine learning" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g text-anchor="middle">
+<rect x="10" y="20" width="220" height="195" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="120" y="50" font-weight="700" font-size="17">Supervised</text>
+<g font-size="13"><text x="120" y="76">Data comes with
+answers</text><text x="120" y="96">(labels)</text><text x="120" y="126" font-weight="700">Regression</text><text x="120" y="144">predict
+a number:
+price</text><text x="120" y="172" font-weight="700">Classification</text><text x="120" y="190">predict
+a class: spam?</text></g>
+<rect x="250" y="20" width="220" height="195" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+<text x="360" y="50" font-weight="700" font-size="17">Unsupervised</text>
+<g font-size="13"><text x="360" y="76">No answers, find
+structure</text><text x="360" y="126" font-weight="700">Clustering</text><text x="360" y="144">customer
+segments</text><text x="360" y="172" font-weight="700">Dimensionality
+reduction</text><text x="360" y="190">PCA, anomaly detection</text></g>
+<rect x="490" y="20" width="220" height="195" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+<text x="600" y="50" font-weight="700" font-size="17">Reinforcement</text>
+<g font-size="13"><text x="600" y="76">An agent acts,
+gets</text><text x="600" y="96">rewards or
+penalties</text><text x="600" y="126" font-weight="700">Learns a
+strategy</text><text x="600" y="144">game playing,
+robots,</text><text x="600" y="162">ad bidding, RLHF for LLMs</text></g>
+</g>
+</svg>
+<figcaption>
+Modules 8 and 9 cover supervised and unsupervised learning in depth.
+</figcaption>
+</figure>
+<h3 id="train-validation-and-test-sets">Train, validation and test
+sets</h3>
+<p>You must judge a model on data it never saw while learning, or you
+will fool yourself.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Set</th>
+<th>Typical share</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training</td>
+<td>60 to 80%</td>
+<td>The model learns from it</td>
+</tr>
+<tr class="even">
+<td>Validation</td>
+<td>10 to 20%</td>
+<td>Choosing settings (hyperparameters) and comparing models</td>
+</tr>
+<tr class="odd">
+<td>Test</td>
+<td>10 to 20%</td>
+<td>One final, honest score at the very end</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>df = sns.load_dataset(&quot;titanic&quot;)
+X, y = df.drop(columns=&quot;survived&quot;), df[&quot;survived&quot;]
+X_train, X_temp, y_train, y_temp = train_test_split(X, y, test_size=0.3, random_state=42, stratify=y)
+X_val, X_test, y_val, y_test = train_test_split(X_temp, y_temp, test_size=0.5, random_state=42, stratify=y_temp)
+print(len(X_train), len(X_val), len(X_test))   # 623 134 134</code></pre>
+<p><code>stratify=y</code> keeps the same share of survivors in every
+set. Cross-validation (Module 8) replaces a fixed validation set when
+data is small.</p>
+<div class="warn">
+<p>Data leakage is the most common serious mistake in ML. If any
+information from the test set influences training, your score will look
+great and the model will fail in real use. So split first, then fit
+every transformer (imputer, scaler, encoder) on the training data only,
+and only apply it to validation and test data. Pipelines (Part F) do
+this for you.</p>
+</div>
+<h3 id="bias-variance-overfitting-and-underfitting">Bias, variance,
+overfitting and underfitting</h3>
+<figure>
+<svg viewBox="0 0 720 220" role="img" aria-label="Underfit, good fit, overfit" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="120" y="22">Underfitting</text><text x="360" y="22">Good
+fit</text><text x="600" y="22">Overfitting</text></g> <g fill="#334155">
+<circle cx="35" cy="160" r="4"/><circle cx="60" cy="130" r="4"/><circle cx="85" cy="110" r="4"/><circle cx="110" cy="100" r="4"/><circle cx="135" cy="96" r="4"/><circle cx="160" cy="104" r="4"/><circle cx="185" cy="120" r="4"/><circle cx="210" cy="148" r="4"/>
+<circle cx="275" cy="160" r="4"/><circle cx="300" cy="130" r="4"/><circle cx="325" cy="110" r="4"/><circle cx="350" cy="100" r="4"/><circle cx="375" cy="96" r="4"/><circle cx="400" cy="104" r="4"/><circle cx="425" cy="120" r="4"/><circle cx="450" cy="148" r="4"/>
+<circle cx="515" cy="160" r="4"/><circle cx="540" cy="130" r="4"/><circle cx="565" cy="110" r="4"/><circle cx="590" cy="100" r="4"/><circle cx="615" cy="96" r="4"/><circle cx="640" cy="104" r="4"/><circle cx="665" cy="120" r="4"/><circle cx="690" cy="148" r="4"/>
+</g>
+<path d="M25 125L220 120" stroke="#db2777" stroke-width="3" fill="none"/>
+<path d="M265 170 C300 110, 330 92, 362 94 C395 96, 430 110, 460 160" stroke="#16a34a" stroke-width="3" fill="none"/>
+<path d="M510 165 L515 160 L528 120 L540 130 L552 95 L565 110 L578 92 L590 100 L602 80 L615 96 L628 118 L640 104 L652 140 L665 120 L678 165 L690 148 L700 150" stroke="#d97706" stroke-width="3" fill="none"/>
+<g font-size="13" fill="#475569" text-anchor="middle"><text x="120" y="190">too
+simple: high bias</text><text x="120" y="208">bad on train and
+test</text><text x="360" y="190">captures the real
+pattern</text><text x="360" y="208">good on train and
+test</text><text x="600" y="190">memorises noise: high
+variance</text><text x="600" y="208">great on train, bad on
+test</text></g>
+</svg>
+<figcaption>
+The goal is the middle picture: a model that generalises to new data.
+</figcaption>
+</figure>
+<p>Bias is error from wrong assumptions (a straight line for a curved
+pattern). Variance is error from being too sensitive to the particular
+training data. Making a model more complex lowers bias but raises
+variance. This is the bias–variance trade-off.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Symptom</th>
+<th>Diagnosis</th>
+<th>Remedies</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Train score low, test score low</td>
+<td>Underfitting (high bias)</td>
+<td>More or better features, a more flexible model, less
+regularisation</td>
+</tr>
+<tr class="even">
+<td>Train score high, test score much lower</td>
+<td>Overfitting (high variance)</td>
+<td>More data, fewer features, regularisation, simpler model,
+cross-validation</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unit-2.-cleaning-the-raw-material">Unit 2. Cleaning the raw
+material</h2>
+<h3 id="handling-missing-values">Handling missing values</h3>
+<p>First understand why values are missing:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MCAR (missing completely at random)</td>
+<td>Missingness unrelated to anything</td>
+<td>A sensor randomly dropped readings</td>
+</tr>
+<tr class="even">
+<td>MAR (missing at random)</td>
+<td>Related to other observed columns</td>
+<td>Older people skip the “income” question more</td>
+</tr>
+<tr class="odd">
+<td>MNAR (missing not at random)</td>
+<td>Related to the missing value itself</td>
+<td>High earners hide their income</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>df = sns.load_dataset(&quot;titanic&quot;)
+print(df.isna().mean().mul(100).round(1).sort_values(ascending=False).head())
+# deck 77%, age 20%, embarked 0.2%</code></pre>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Code</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Drop rows</td>
+<td><code>df.dropna(subset=["embarked"])</code></td>
+<td>Very few rows missing</td>
+</tr>
+<tr class="even">
+<td>Drop column</td>
+<td><code>df.drop(columns="deck")</code></td>
+<td>Most values missing and little signal</td>
+</tr>
+<tr class="odd">
+<td>Mean / median</td>
+<td><code>SimpleImputer(strategy="median")</code></td>
+<td>Numeric, few missing; median if skewed</td>
+</tr>
+<tr class="even">
+<td>Mode</td>
+<td><code>SimpleImputer(strategy="most_frequent")</code></td>
+<td>Categorical</td>
+</tr>
+<tr class="odd">
+<td>Constant / “Missing” category</td>
+<td><code>SimpleImputer(strategy="constant", fill_value="Missing")</code></td>
+<td>When missing itself is informative</td>
+</tr>
+<tr class="even">
+<td>Missing indicator</td>
+<td><code>SimpleImputer(add_indicator=True)</code></td>
+<td>Adds a 0/1 “was missing” column</td>
+</tr>
+<tr class="odd">
+<td>Group-wise fill</td>
+<td><code>df["age"].fillna(df.groupby("pclass")["age"].transform("median"))</code></td>
+<td>A related column predicts the value</td>
+</tr>
+<tr class="even">
+<td>KNN imputer</td>
+<td><code>KNNImputer(n_neighbors=5)</code></td>
+<td>Fill from similar rows</td>
+</tr>
+<tr class="odd">
+<td>Iterative (model-based)</td>
+<td><code>IterativeImputer()</code></td>
+<td>Predict the missing column from others</td>
+</tr>
+</tbody>
+</table>
+<h3 id="data-interpolation">Data interpolation</h3>
+<p>For time series or ordered data, fill gaps from neighbouring values
+instead of a global average.</p>
+<pre class="python"><code>temps = pd.Series([21.0, 22.5, np.nan, np.nan, 26.0, 25.0],
+                  index=pd.date_range(&quot;2025-06-01&quot;, periods=6))
+print(temps.interpolate())                  # linear: 23.67, 24.83
+print(temps.interpolate(method=&quot;time&quot;))     # uses actual time gaps
+print(temps.ffill())                        # carry the last value forward</code></pre>
+<h3 id="handling-outliers">Handling outliers</h3>
+<pre class="python"><code>fare = df[&quot;fare&quot;]
+q1, q3 = fare.quantile([.25, .75]); iqr = q3 - q1
+low, high = q1 - 1.5 * iqr, q3 + 1.5 * iqr
+
+capped  = fare.clip(lower=low, upper=high)              # capping (winsorising)
+logged  = np.log1p(fare)                                # shrink the long tail
+trimmed = df[(fare &gt;= low) &amp; (fare &lt;= high)]            # remove (only if they are errors)
+
+z = (fare - fare.mean()) / fare.std()
+print((z.abs() &gt; 3).sum(), &quot;rows beyond 3 SD&quot;)          # z-score method, for roughly normal data</code></pre>
+<p>Tree-based models (Module 8) are barely affected by outliers. Linear
+models, KNN and neural networks are, so treat outliers before using
+them.</p>
+<h3 id="imbalanced-datasets-and-smote">Imbalanced datasets and
+SMOTE</h3>
+<p>In fraud detection, maybe 0.2% of transactions are fraud. A model
+that always says “not fraud” is 99.8% accurate and useless. That is the
+imbalance problem.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Better metric</td>
+<td>Use precision, recall, F1 or PR-AUC instead of accuracy (Module
+8)</td>
+</tr>
+<tr class="even">
+<td>Class weights</td>
+<td>Tell the model mistakes on the rare class cost more:
+<code>class_weight="balanced"</code></td>
+</tr>
+<tr class="odd">
+<td>Random undersampling</td>
+<td>Throw away some majority rows</td>
+</tr>
+<tr class="even">
+<td>Random oversampling</td>
+<td>Duplicate minority rows</td>
+</tr>
+<tr class="odd">
+<td>SMOTE</td>
+<td>Create new synthetic minority rows between existing ones</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<svg viewBox="0 0 720 210" role="img" aria-label="SMOTE" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="180" y="22">Before:
+3 minority points</text><text x="540" y="22">After SMOTE: new points on
+the lines</text></g>
+<g fill="#94a3b8"><circle cx="40" cy="60" r="5"/><circle cx="70" cy="150" r="5"/><circle cx="110" cy="90" r="5"/><circle cx="150" cy="170" r="5"/><circle cx="210" cy="50" r="5"/><circle cx="250" cy="160" r="5"/><circle cx="300" cy="80" r="5"/><circle cx="320" cy="180" r="5"/><circle cx="60" cy="110" r="5"/><circle cx="290" cy="130" r="5"/>
+<circle cx="400" cy="60" r="5"/><circle cx="430" cy="150" r="5"/><circle cx="470" cy="90" r="5"/><circle cx="510" cy="170" r="5"/><circle cx="570" cy="50" r="5"/><circle cx="610" cy="160" r="5"/><circle cx="660" cy="80" r="5"/><circle cx="680" cy="180" r="5"/><circle cx="420" cy="110" r="5"/><circle cx="650" cy="130" r="5"/></g>
+<g fill="#db2777"><circle cx="160" cy="100" r="7"/><circle cx="200" cy="125" r="7"/><circle cx="185" cy="80" r="7"/><circle cx="520" cy="100" r="7"/><circle cx="560" cy="125" r="7"/><circle cx="545" cy="80" r="7"/></g>
+<g stroke="#db2777" stroke-dasharray="4 3" stroke-width="1.5"><path d="M520 100L560 125M520 100L545 80M545 80L560 125"/></g>
+<g fill="#fff" stroke="#db2777" stroke-width="2.5"><circle cx="540" cy="112" r="6"/><circle cx="532" cy="90" r="6"/><circle cx="552" cy="102" r="6"/></g>
+<g font-size="13" fill="#475569"><text x="20" y="200">grey = majority
+class pink = minority class</text><text x="420" y="200">hollow pink =
+synthetic rows SMOTE created</text></g>
+</svg>
+<figcaption>
+SMOTE picks a minority point, picks one of its nearest minority
+neighbours, and creates a new point somewhere on the line between them.
+</figcaption>
+</figure>
+<pre class="python"><code>from sklearn.datasets import make_classification
+from imblearn.over_sampling import SMOTE
+from collections import Counter
+
+X, y = make_classification(n_samples=2000, weights=[0.95], n_features=6, random_state=1)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, stratify=y, random_state=1)
+print(Counter(y_tr))                                   # about {0: 1425, 1: 75}
+X_res, y_res = SMOTE(random_state=1).fit_resample(X_tr, y_tr)
+print(Counter(y_res))                                  # balanced</code></pre>
+<div class="warn">
+<p>Apply SMOTE to the training set only, never before the split, and
+never to the test set. The test set must look like real-world data,
+imbalance included.</p>
+</div>
+<h2 id="unit-3.-creating-and-scaling-features">Unit 3. Creating and
+scaling features</h2>
+<h3 id="feature-extraction-and-creation">Feature extraction and
+creation</h3>
+<p>Feature extraction turns raw data into more useful columns. Often
+this is where domain knowledge pays off most.</p>
+<pre class="python"><code>df = sns.load_dataset(&quot;titanic&quot;)
+df[&quot;family_size&quot;] = df[&quot;sibsp&quot;] + df[&quot;parch&quot;] + 1
+df[&quot;is_alone&quot;] = (df[&quot;family_size&quot;] == 1).astype(int)
+df[&quot;fare_per_person&quot;] = df[&quot;fare&quot;] / df[&quot;family_size&quot;]
+df[&quot;age_group&quot;] = pd.cut(df[&quot;age&quot;], bins=[0, 12, 18, 35, 60, 100],
+                         labels=[&quot;child&quot;, &quot;teen&quot;, &quot;young adult&quot;, &quot;adult&quot;, &quot;senior&quot;])
+
+# From dates
+orders = pd.DataFrame({&quot;ts&quot;: pd.to_datetime([&quot;2025-01-03 09:15&quot;, &quot;2025-01-04 22:40&quot;])})
+orders[&quot;hour&quot;] = orders.ts.dt.hour
+orders[&quot;is_weekend&quot;] = orders.ts.dt.dayofweek &gt;= 5
+orders[&quot;hour_sin&quot;] = np.sin(2 * np.pi * orders.hour / 24)   # cyclic: 23:00 is close to 00:00
+orders[&quot;hour_cos&quot;] = np.cos(2 * np.pi * orders.hour / 24)
+
+# From text
+reviews = pd.Series([&quot;Great phone!!&quot;, &quot;bad battery, bad screen&quot;])
+print(reviews.str.len(), reviews.str.count(&quot;!&quot;), reviews.str.split().str.len())</code></pre>
+<p>Other extraction examples: word counts or TF-IDF from text (Module
+12), edges and colour histograms from images (Module 13), and PCA
+components from many numeric columns (below).</p>
+<h3 id="feature-scaling">Feature scaling</h3>
+<p>Many algorithms compare distances or combine features linearly: KNN,
+SVM, K-means, linear and logistic regression with regularisation, PCA,
+and neural networks. If one feature is in lakhs (salary) and another is
+0 to 5 (rating), the big one dominates. Scaling puts features on
+comparable ranges. Tree-based models do not need it.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Formula</th>
+<th>Result</th>
+<th>Use when</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Standardisation (z-score)</td>
+<td>(x − mean) / std</td>
+<td>mean 0, std 1</td>
+<td>Default for most models</td>
+</tr>
+<tr class="even">
+<td>Min-max normalisation</td>
+<td>(x − min) / (max − min)</td>
+<td>range 0 to 1</td>
+<td>Bounded inputs, images, neural nets</td>
+</tr>
+<tr class="odd">
+<td>Robust scaling</td>
+<td>(x − median) / IQR</td>
+<td>centred on median</td>
+<td>Data with outliers</td>
+</tr>
+<tr class="even">
+<td>Unit vector (normalisation)</td>
+<td>x / ‖x‖ (per row)</td>
+<td>each row has length 1</td>
+<td>Text vectors, cosine similarity</td>
+</tr>
+<tr class="odd">
+<td>Log / power transform</td>
+<td>log(1 + x), Box-Cox, Yeo-Johnson</td>
+<td>less skew</td>
+<td>Right-skewed data</td>
+</tr>
+</tbody>
+</table>
+<pre class="python"><code>from sklearn.preprocessing import StandardScaler, MinMaxScaler, RobustScaler, Normalizer
+
+data = pd.DataFrame({&quot;salary&quot;: [30000, 45000, 52000, 61000, 250000], &quot;rating&quot;: [3.1, 4.0, 4.4, 2.8, 4.9]})
+print(StandardScaler().fit_transform(data).round(2))
+print(MinMaxScaler().fit_transform(data).round(2))
+print(RobustScaler().fit_transform(data).round(2))
+print(Normalizer(norm=&quot;l2&quot;).fit_transform(data).round(4))    # unit vectors, row by row</code></pre>
+<p>Always: <code>scaler.fit(X_train)</code>, then
+<code>scaler.transform(X_train)</code> and
+<code>scaler.transform(X_test)</code>. Never fit on test data.</p>
+<h3 id="pca-principal-component-analysis">PCA (principal component
+analysis)</h3>
+<p>PCA compresses many correlated features into a few new ones, called
+principal components, that keep most of the variation. The first
+component is the direction in which the data varies most; the second is
+the next-most, at right angles to the first; and so on.</p>
+<figure>
+<svg viewBox="0 0 720 250" role="img" aria-label="PCA directions" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="f1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#db2777"/></marker><marker id="f2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#16a34a"/></marker></defs>
+<path d="M40 220H400M40 220V20" stroke="#334155" stroke-width="2"/>
+<g fill="#2563eb" fill-opacity=".7"><circle cx="90" cy="190" r="5"/><circle cx="110" cy="170" r="5"/><circle cx="130" cy="178" r="5"/><circle cx="150" cy="150" r="5"/><circle cx="165" cy="160" r="5"/><circle cx="180" cy="135" r="5"/><circle cx="200" cy="128" r="5"/><circle cx="215" cy="140" r="5"/><circle cx="230" cy="110" r="5"/><circle cx="250" cy="105" r="5"/><circle cx="265" cy="88" r="5"/><circle cx="285" cy="92" r="5"/><circle cx="300" cy="70" r="5"/><circle cx="320" cy="62" r="5"/><circle cx="340" cy="55" r="5"/><circle cx="190" cy="150" r="5"/><circle cx="240" cy="125" r="5"/><circle cx="275" cy="75" r="5"/></g>
+<path d="M90 200L355 45" stroke="#db2777" stroke-width="3.5" marker-end="url(#f1)"/>
+<path d="M215 125L250 175" stroke="#16a34a" stroke-width="3.5" marker-end="url(#f2)"/>
+<g font-size="14" font-weight="700"><text x="300" y="40" fill="#db2777">PC1</text><text x="255" y="190" fill="#16a34a">PC2</text></g>
+<g font-size="13" fill="#475569"><text x="180" y="242">feature 1
+(e.g. height)</text><text x="10" y="15">feature 2 (weight)</text></g>
+<g font-size="14"><text x="440" y="70" font-weight="700">PC1 keeps most
+of the spread</text><text x="440" y="95">(say 92% of the
+variance),</text><text x="440" y="120">so 2 columns can become
+1</text><text x="440" y="145">with little information
+lost.</text><text x="440" y="185" fill="#475569">With 50 correlated
+columns, often</text><text x="440" y="205" fill="#475569">10 components
+keep 95%.</text></g>
+</svg>
+<figcaption>
+PCA rotates the axes to line up with the directions of greatest
+variation.
+</figcaption>
+</figure>
+<pre class="python"><code>from sklearn.decomposition import PCA
+from sklearn.datasets import load_wine
+
+X, y = load_wine(return_X_y=True)                 # 13 chemical features
+X_scaled = StandardScaler().fit_transform(X)       # always scale before PCA
+pca = PCA(n_components=0.95)                       # keep 95% of the variance
+X_pca = pca.fit_transform(X_scaled)
+print(X_pca.shape)                                 # (178, 10)
+print(pca.explained_variance_ratio_.round(3))
+
+X2 = PCA(n_components=2).fit_transform(X_scaled)
+sns.scatterplot(x=X2[:, 0], y=X2[:, 1], hue=y, palette=&quot;deep&quot;)   # 13-D data seen in 2-D</code></pre>
+<p>Uses: speed up training, reduce overfitting, remove correlation
+between features, and visualise high-dimensional data. Cost: components
+are mixtures of the original columns, so they are hard to explain.
+Module 9 covers the maths.</p>
+<h2 id="unit-4-and-5.-encoding-categorical-data">Unit 4 and 5. Encoding
+categorical data</h2>
+<p>Models need numbers, so categories must be encoded. The right method
+depends on whether the categories have an order.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="One-hot vs ordinal encoding" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" font-weight="700"><text x="20" y="25">One-hot
+(nominal: no order)</text><text x="400" y="25">Ordinal (has an
+order)</text></g> <g font-size="14">
+<rect x="20" y="40" width="80" height="30" fill="#e2e8f0" stroke="#94a3b8"/><text x="30" y="61" font-weight="700">city</text>
+<rect x="20" y="70" width="80" height="30" fill="#fff" stroke="#cbd5e1"/><text x="30" y="91">Delhi</text>
+<rect x="20" y="100" width="80" height="30" fill="#fff" stroke="#cbd5e1"/><text x="30" y="121">Pune</text>
+<rect x="20" y="130" width="80" height="30" fill="#fff" stroke="#cbd5e1"/><text x="30" y="151">Goa</text>
+<text x="112" y="105" font-size="22">→</text>
+<g fill="#dbeafe" stroke="#2563eb"><rect x="145" y="40" width="80" height="30"/><rect x="225" y="40" width="80" height="30"/><rect x="305" y="40" width="70" height="30"/></g>
+<text x="152" y="61" font-weight="700" font-size="12">city_Delhi</text><text x="232" y="61" font-weight="700" font-size="12">city_Pune</text><text x="312" y="61" font-weight="700" font-size="12">city_Goa</text>
+<g stroke="#cbd5e1" fill="#fff"><rect x="145" y="70" width="80" height="30"/><rect x="225" y="70" width="80" height="30"/><rect x="305" y="70" width="70" height="30"/><rect x="145" y="100" width="80" height="30"/><rect x="225" y="100" width="80" height="30"/><rect x="305" y="100" width="70" height="30"/><rect x="145" y="130" width="80" height="30"/><rect x="225" y="130" width="80" height="30"/><rect x="305" y="130" width="70" height="30"/></g>
+<g text-anchor="middle"><text x="185" y="91" font-weight="700">1</text><text x="265" y="91">0</text><text x="340" y="91">0</text><text x="185" y="121">0</text><text x="265" y="121" font-weight="700">1</text><text x="340" y="121">0</text><text x="185" y="151">0</text><text x="265" y="151">0</text><text x="340" y="151" font-weight="700">1</text></g>
+<rect x="400" y="40" width="110" height="30" fill="#e2e8f0" stroke="#94a3b8"/><text x="410" y="61" font-weight="700">size</text>
+<rect x="400" y="70" width="110" height="30" fill="#fff" stroke="#cbd5e1"/><text x="410" y="91">Small</text>
+<rect x="400" y="100" width="110" height="30" fill="#fff" stroke="#cbd5e1"/><text x="410" y="121">Large</text>
+<rect x="400" y="130" width="110" height="30" fill="#fff" stroke="#cbd5e1"/><text x="410" y="151">Medium</text>
+<text x="525" y="105" font-size="22">→</text>
+<rect x="560" y="40" width="110" height="30" fill="#dcfce7" stroke="#16a34a"/><text x="570" y="61" font-weight="700">size_code</text>
+<g stroke="#cbd5e1" fill="#fff"><rect x="560" y="70" width="110" height="30"/><rect x="560" y="100" width="110" height="30"/><rect x="560" y="130" width="110" height="30"/></g>
+<g text-anchor="middle"><text x="615" y="91">0</text><text x="615" y="121">2</text><text x="615" y="151">1</text></g>
+</g> <g font-size="13" fill="#475569"><text x="20" y="190">one new 0/1
+column per category, no fake order</text><text x="400" y="190">Small
+&lt; Medium &lt; Large kept as 0 &lt; 1 &lt;
+2</text><text x="20" y="215">Watch out: 1,000 cities would give 1,000
+columns.</text><text x="400" y="215">You must give the order
+yourself.</text></g>
+</svg>
+<figcaption>
+Choose the encoding by asking: do the categories have a natural order?
+</figcaption>
+</figure>
+<h3 id="nominal-one-hot-encoding">Nominal: one-hot encoding</h3>
+<pre class="python"><code>from sklearn.preprocessing import OneHotEncoder
+cities = pd.DataFrame({&quot;city&quot;: [&quot;Delhi&quot;, &quot;Pune&quot;, &quot;Goa&quot;, &quot;Delhi&quot;]})
+ohe = OneHotEncoder(handle_unknown=&quot;ignore&quot;, sparse_output=False)
+print(ohe.fit_transform(cities), ohe.get_feature_names_out())
+
+pd.get_dummies(cities, columns=[&quot;city&quot;], drop_first=True)   # quick Pandas version</code></pre>
+<p><code>drop_first=True</code> removes one column to avoid perfect
+redundancy (the “dummy variable trap”), which matters for plain linear
+regression. <code>handle_unknown="ignore"</code> stops crashes when the
+test set has a city the training set did not.</p>
+<p>For columns with many categories (high cardinality, like 1,000
+cities), group rare ones into “Other”
+(<code>OneHotEncoder(min_frequency=20)</code>) or use target or
+frequency encoding.</p>
+<h3 id="label-encoding-and-ordinal-encoding">Label encoding and ordinal
+encoding</h3>
+<pre class="python"><code>from sklearn.preprocessing import LabelEncoder, OrdinalEncoder
+
+# LabelEncoder: for the TARGET column only (y), e.g. &quot;cat&quot;/&quot;dog&quot; -&gt; 0/1
+y = LabelEncoder().fit_transform([&quot;cat&quot;, &quot;dog&quot;, &quot;dog&quot;, &quot;cat&quot;])
+
+# OrdinalEncoder: for ordered FEATURES; give the order explicitly
+sizes = pd.DataFrame({&quot;size&quot;: [&quot;Small&quot;, &quot;Large&quot;, &quot;Medium&quot;]})
+enc = OrdinalEncoder(categories=[[&quot;Small&quot;, &quot;Medium&quot;, &quot;Large&quot;]])
+print(enc.fit_transform(sizes))      # [[0], [2], [1]]</code></pre>
+<p>Do not label-encode nominal features like city for linear models:
+“Delhi=0, Goa=1, Pune=2” tells the model Pune is “more” than Goa. Tree
+models tolerate it better, but one-hot is safer.</p>
+<h3 id="target-guided-ordinal-encoding">Target-guided ordinal
+encoding</h3>
+<p>Order the categories by the average target value, then number them in
+that order. This gives the model an order that is actually related to
+what you are predicting.</p>
+<pre class="python"><code>df = sns.load_dataset(&quot;titanic&quot;).dropna(subset=[&quot;embark_town&quot;])
+train, test = train_test_split(df, test_size=0.2, random_state=0)
+
+order = train.groupby(&quot;embark_town&quot;)[&quot;survived&quot;].mean().sort_values().index
+mapping = {town: rank for rank, town in enumerate(order)}
+print(mapping)    # {&#39;Southampton&#39;: 0, &#39;Queenstown&#39;: 1, &#39;Cherbourg&#39;: 2} (lowest to highest survival)
+train[&quot;embark_rank&quot;] = train[&quot;embark_town&quot;].map(mapping)
+test[&quot;embark_rank&quot;] = test[&quot;embark_town&quot;].map(mapping)   # mapping learned on train only</code></pre>
+<p>A close cousin is mean (target) encoding, which replaces each
+category with its average target directly. scikit-learn’s
+<code>TargetEncoder</code> does this with built-in cross-fitting to
+avoid leakage.</p>
+<h3 id="which-encoder">Which encoder?</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Situation</th>
+<th>Encoder</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Few categories, no order (colour, city)</td>
+<td>One-hot</td>
+</tr>
+<tr class="even">
+<td>Ordered categories (low/medium/high, education)</td>
+<td>Ordinal with explicit order</td>
+</tr>
+<tr class="odd">
+<td>Target column for classification</td>
+<td>LabelEncoder</td>
+</tr>
+<tr class="even">
+<td>Many categories, strong link to target</td>
+<td>Target / target-guided encoding (fit on train only)</td>
+</tr>
+<tr class="odd">
+<td>Many categories, frequency matters</td>
+<td>Frequency (count) encoding:
+<code>df[c].map(df[c].value_counts())</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-f.-putting-it-together-with-pipelines">Part F. Putting it
+together with pipelines</h2>
+<p>A scikit-learn <code>Pipeline</code> chains steps so that
+<code>fit</code> learns everything from training data only and
+<code>predict</code> applies the same steps to new data. A
+<code>ColumnTransformer</code> sends different columns to different
+steps. This prevents leakage and makes your work reusable.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="ColumnTransformer pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="f3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="14" text-anchor="middle">
+<rect x="10" y="85" width="110" height="60" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="65" y="112" font-weight="700">Raw
+X</text><text x="65" y="131" font-size="12">all columns</text>
+<rect x="170" y="25" width="250" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="295" y="52" font-weight="700">Numeric
+columns</text><text x="295" y="74" font-size="13">median imputer →
+standard scaler</text>
+<rect x="170" y="135" width="250" height="70" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="295" y="162" font-weight="700">Categorical
+columns</text><text x="295" y="184" font-size="13">mode imputer →
+one-hot encoder</text>
+<rect x="470" y="85" width="100" height="60" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="520" y="112" font-weight="700">Combine</text><text x="520" y="131" font-size="12">side
+by side</text>
+<rect x="610" y="85" width="100" height="60" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="660" y="120" font-weight="700">Model</text>
+</g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#f3)"><path d="M120 105L166 65"/><path d="M120 125L166 168"/><path d="M420 60L466 102"/><path d="M420 170L466 130"/><path d="M570 115H606"/></g>
+</svg>
+<figcaption>
+One object that cleans, scales, encodes and predicts.
+</figcaption>
+</figure>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Why must the scaler be fitted on training data only?
+</summary>
+If it is fitted on all data, the test set’s mean and spread leak into
+training, so the test score is no longer an honest estimate of
+performance on unseen data.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>A column “education” has values: school, graduate, postgraduate,
+PhD. Which encoder?
+</summary>
+OrdinalEncoder with the explicit order school &lt; graduate &lt;
+postgraduate &lt; PhD.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Your model has 99% training accuracy and 71% test accuracy. What is
+happening and what would you try?
+</summary>
+Overfitting (high variance). Try regularisation, a simpler model, fewer
+or better features, more data, and cross-validation to tune.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Fill missing ages in Titanic using the median age of each passenger
+class and sex.
+</summary></li>
+</ol>
+<pre class="python"><code>df[&quot;age&quot;] = df[&quot;age&quot;].fillna(df.groupby([&quot;pclass&quot;, &quot;sex&quot;])[&quot;age&quot;].transform(&quot;median&quot;))</code></pre>
+(In a real project compute these medians on the training set only.)
+</details>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>When does feature scaling not matter?
+</summary>
+For tree-based models (decision trees, random forests, gradient
+boosting), which split on one feature at a time and do not compare
+distances across features.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Supervised vs unsupervised learning?
+</summary>
+Supervised learns from examples with known answers (labels);
+unsupervised finds structure in data without labels.
+</details>
+<details>
+<summary>
+What does SMOTE do?
+</summary>
+Creates synthetic minority-class rows by interpolating between a
+minority point and its nearest minority neighbours.
+</details>
+<details>
+<summary>
+Standardisation vs min-max scaling?
+</summary>
+Standardisation gives mean 0 and SD 1; min-max squeezes values into 0 to
+1. Min-max is more sensitive to outliers.
+</details>
+<details>
+<summary>
+Why scale before PCA?
+</summary>
+PCA follows variance; unscaled, a feature with big units would dominate
+the components just because of its units.
+</details>
+<details>
+<summary>
+Why is accuracy misleading on imbalanced data?
+</summary>
+Predicting only the majority class can score high accuracy while never
+finding the rare class you care about.
+</details>
+<h2 id="project-titanic-feature-engineering-pipeline">Project: Titanic
+feature engineering pipeline</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build a complete, leak-free preprocessing
+pipeline for the Titanic passenger data, create new features, and show
+how much each step improves a simple model.</p>
+<p><strong>Dataset.</strong> <code>sns.load_dataset("titanic")</code>,
+891 passengers. Target: <code>survived</code> (0/1).</p>
+<p><strong>Skills used.</strong> Missing values, outliers, feature
+creation, scaling, one-hot and ordinal encoding, ColumnTransformer,
+Pipeline, cross-validation.</p>
+</div>
+<h3 id="step-1.-baseline">Step 1. Baseline</h3>
+<p>Start with the simplest thing so you have a number to beat.</p>
+<pre class="python"><code>import numpy as np, pandas as pd, seaborn as sns
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.linear_model import LogisticRegression
+from sklearn.pipeline import Pipeline
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler, OneHotEncoder, OrdinalEncoder, FunctionTransformer
+
+df = sns.load_dataset(&quot;titanic&quot;)
+y = df[&quot;survived&quot;]
+X = df.drop(columns=[&quot;survived&quot;, &quot;alive&quot;])       # &#39;alive&#39; is the target in words: leakage!
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
+
+base_cols = [&quot;pclass&quot;, &quot;fare&quot;]
+base = Pipeline([(&quot;model&quot;, LogisticRegression())])
+print(&quot;Baseline CV accuracy:&quot;, cross_val_score(base, X_train[base_cols], y_train, cv=5).mean().round(3))</code></pre>
+<p>Notice the leakage trap: the dataset has a column <code>alive</code>
+(“yes”/“no”) which is the answer itself. Other columns such as
+<code>who</code> and <code>adult_male</code> are derived from sex and
+age; they are fine to use but add little.</p>
+<h3 id="step-2.-create-features">Step 2. Create features</h3>
+<pre class="python"><code>def add_features(d):
+    d = d.copy()
+    d[&quot;family_size&quot;] = d[&quot;sibsp&quot;] + d[&quot;parch&quot;] + 1
+    d[&quot;is_alone&quot;] = (d[&quot;family_size&quot;] == 1).astype(int)
+    d[&quot;fare_per_person&quot;] = d[&quot;fare&quot;] / d[&quot;family_size&quot;]
+    d[&quot;has_deck&quot;] = d[&quot;deck&quot;].notna().astype(int)        # missing deck is informative
+    return d
+
+feature_maker = FunctionTransformer(add_features)</code></pre>
+<h3 id="step-3.-preprocess-by-column-type">Step 3. Preprocess by column
+type</h3>
+<pre class="python"><code>num_cols = [&quot;age&quot;, &quot;fare&quot;, &quot;fare_per_person&quot;, &quot;family_size&quot;]
+cat_cols = [&quot;sex&quot;, &quot;embarked&quot;, &quot;who&quot;]
+ord_cols = [&quot;class&quot;]
+pass_cols = [&quot;is_alone&quot;, &quot;has_deck&quot;]
+
+numeric = Pipeline([
+    (&quot;impute&quot;, SimpleImputer(strategy=&quot;median&quot;, add_indicator=True)),
+    (&quot;log&quot;, FunctionTransformer(np.log1p, feature_names_out=&quot;one-to-one&quot;)),
+    (&quot;scale&quot;, StandardScaler()),
+])
+categorical = Pipeline([
+    (&quot;impute&quot;, SimpleImputer(strategy=&quot;most_frequent&quot;)),
+    (&quot;onehot&quot;, OneHotEncoder(handle_unknown=&quot;ignore&quot;)),
+])
+ordinal = Pipeline([
+    (&quot;impute&quot;, SimpleImputer(strategy=&quot;most_frequent&quot;)),
+    (&quot;ord&quot;, OrdinalEncoder(categories=[[&quot;Third&quot;, &quot;Second&quot;, &quot;First&quot;]])),
+])
+
+preprocess = ColumnTransformer([
+    (&quot;num&quot;, numeric, num_cols),
+    (&quot;cat&quot;, categorical, cat_cols),
+    (&quot;ord&quot;, ordinal, ord_cols),
+    (&quot;pass&quot;, &quot;passthrough&quot;, pass_cols),
+])
+
+full = Pipeline([
+    (&quot;features&quot;, feature_maker),
+    (&quot;prep&quot;, preprocess),
+    (&quot;model&quot;, LogisticRegression(max_iter=1000)),
+])
+scores = cross_val_score(full, X_train, y_train, cv=5)
+print(&quot;Engineered CV accuracy:&quot;, scores.mean().round(3), &quot;+/-&quot;, scores.std().round(3))</code></pre>
+<p>The <code>class</code> column in seaborn’s Titanic data is a
+categorical type; if the ordinal encoder complains, add
+<code>X["class"] = X["class"].astype(str)</code> before splitting.</p>
+<h3 id="step-4.-ablation-which-steps-helped">Step 4. Ablation: which
+steps helped?</h3>
+<p>Remove one idea at a time and record the cross-validated accuracy in
+a table:</p>
+<table>
+<thead>
+<tr class="header">
+<th>Version</th>
+<th>CV accuracy</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Baseline (pclass, fare)</td>
+<td>your number</td>
+</tr>
+<tr class="even">
+<td>+ sex and age</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>+ family features</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>+ has_deck</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>+ log transform</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>Full pipeline</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>This “ablation study” is how professionals prove which features
+matter.</p>
+<h3 id="step-5.-final-test-and-save">Step 5. Final test and save</h3>
+<pre class="python"><code>full.fit(X_train, y_train)
+print(&quot;Test accuracy:&quot;, full.score(X_test, y_test).round(3))
+
+import joblib
+joblib.dump(full, &quot;titanic_pipeline.joblib&quot;)
+model = joblib.load(&quot;titanic_pipeline.joblib&quot;)
+new_passenger = X_test.iloc[[0]]
+print(model.predict_proba(new_passenger))      # raw row in, probability out</code></pre>
+<p>Touch the test set once, at the end. Expect around 0.80 to 0.83
+accuracy; the baseline is usually near 0.68 to 0.70.</p>
+<p>Extensions: extract the title (Mr, Mrs, Miss, Master) from the
+<code>name</code> column of the Kaggle Titanic CSV and encode it; try
+<code>KNNImputer</code> for age; replace logistic regression with a
+random forest (Module 8) and check whether scaling still matters.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>scikit-learn</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Split</td>
+<td><code>train_test_split(X, y, test_size=.2, stratify=y, random_state=42)</code></td>
+</tr>
+<tr class="even">
+<td>Fill missing</td>
+<td><code>SimpleImputer(strategy="median" / "most_frequent")</code>,
+<code>KNNImputer</code></td>
+</tr>
+<tr class="odd">
+<td>Interpolate</td>
+<td><code>series.interpolate()</code>, <code>.ffill()</code></td>
+</tr>
+<tr class="even">
+<td>Outliers</td>
+<td>IQR rule, <code>clip</code>, <code>np.log1p</code></td>
+</tr>
+<tr class="odd">
+<td>Imbalance</td>
+<td><code>class_weight="balanced"</code>,
+<code>SMOTE().fit_resample</code> (train only)</td>
+</tr>
+<tr class="even">
+<td>Scale</td>
+<td><code>StandardScaler</code>, <code>MinMaxScaler</code>,
+<code>RobustScaler</code>, <code>Normalizer</code></td>
+</tr>
+<tr class="odd">
+<td>Reduce</td>
+<td><code>PCA(n_components=0.95)</code> after scaling</td>
+</tr>
+<tr class="even">
+<td>Encode nominal</td>
+<td><code>OneHotEncoder(handle_unknown="ignore")</code></td>
+</tr>
+<tr class="odd">
+<td>Encode ordinal</td>
+<td><code>OrdinalEncoder(categories=[[...]])</code></td>
+</tr>
+<tr class="even">
+<td>Encode target</td>
+<td><code>LabelEncoder</code></td>
+</tr>
+<tr class="odd">
+<td>Combine</td>
+<td><code>ColumnTransformer</code> + <code>Pipeline</code></td>
+</tr>
+<tr class="even">
+<td>Evaluate</td>
+<td><code>cross_val_score(pipe, X_train, y_train, cv=5)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 8 trains supervised models on features like these:
+regression, logistic regression, trees, SVMs, Naive Bayes, ensembles and
+KNN.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-06-statistics.html"><small>← Previous</small>Module 6 · Statistics</a>
+<a href="module-08-supervised-ml.html"><small>Next →</small>Module 8 · Supervised ML</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 4 · SQL, databases and ETL</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 4 of the AI Engineer course: installing MySQL and PostgreSQL,
+database basics, data types, keys, ER diagrams, DDL, constraints, ALTER,
+INSERT, SELECT, UPDATE, DELETE, aggregate and scalar functions, joins,
+subqueries, sorting, grouping and a Python ETL pipeline, with three case
+studies: IPL, smartphones and a music store.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 4 · SQL &amp;
+ETL</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-a.-setup-and-fundamentals"
+id="toc-part-a.-setup-and-fundamentals">Part A. Setup and
+fundamentals</a>
+<ul>
+<li><a href="#install-the-software"
+id="toc-install-the-software">Install the software</a></li>
+<li><a href="#what-is-a-database" id="toc-what-is-a-database">What is a
+database?</a></li>
+<li><a href="#the-parts-of-sql" id="toc-the-parts-of-sql">The parts of
+SQL</a></li>
+<li><a href="#learning-resources" id="toc-learning-resources">Learning
+resources</a></li>
+</ul></li>
+<li><a href="#part-b.-create-drop-and-design"
+id="toc-part-b.-create-drop-and-design">Part B. Create, drop and
+design</a>
+<ul>
+<li><a href="#create-and-drop-a-database"
+id="toc-create-and-drop-a-database">Create and drop a database</a></li>
+<li><a href="#create-a-table-and-insert-rows"
+id="toc-create-a-table-and-insert-rows">Create a table and insert
+rows</a></li>
+<li><a href="#data-types" id="toc-data-types">Data types</a></li>
+<li><a href="#keys" id="toc-keys">Keys</a></li>
+<li><a href="#er-diagram-an-e-commerce-example"
+id="toc-er-diagram-an-e-commerce-example">ER diagram: an e-commerce
+example</a></li>
+<li><a href="#cardinality-of-relationships"
+id="toc-cardinality-of-relationships">Cardinality of
+relationships</a></li>
+</ul></li>
+<li><a href="#part-c.-ddl-constraints-and-alter"
+id="toc-part-c.-ddl-constraints-and-alter">Part C. DDL, constraints and
+ALTER</a>
+<ul>
+<li><a href="#ddl-on-tables" id="toc-ddl-on-tables">DDL on
+tables</a></li>
+<li><a href="#data-integrity-and-constraints"
+id="toc-data-integrity-and-constraints">Data integrity and
+constraints</a></li>
+<li><a href="#referential-actions"
+id="toc-referential-actions">Referential actions</a></li>
+<li><a href="#alter-table" id="toc-alter-table">ALTER TABLE</a></li>
+<li><a href="#adding-editing-and-dropping-constraints"
+id="toc-adding-editing-and-dropping-constraints">Adding, editing and
+dropping constraints</a></li>
+</ul></li>
+<li><a href="#part-d.-reading-and-changing-data"
+id="toc-part-d.-reading-and-changing-data">Part D. Reading and changing
+data</a>
+<ul>
+<li><a href="#insert" id="toc-insert">INSERT</a></li>
+<li><a href="#select-the-query-you-will-write-most"
+id="toc-select-the-query-you-will-write-most">SELECT: the query you will
+write most</a></li>
+<li><a href="#filtering-with-where"
+id="toc-filtering-with-where">Filtering with WHERE</a></li>
+<li><a href="#the-order-sql-runs-a-query-in"
+id="toc-the-order-sql-runs-a-query-in">The order SQL runs a query
+in</a></li>
+<li><a href="#update-and-delete" id="toc-update-and-delete">UPDATE and
+DELETE</a></li>
+<li><a href="#aggregate-and-scalar-functions"
+id="toc-aggregate-and-scalar-functions">Aggregate and scalar
+functions</a></li>
+</ul></li>
+<li><a href="#part-e.-joins" id="toc-part-e.-joins">Part E.
+Joins</a></li>
+<li><a href="#part-f.-subqueries-sorting-and-grouping"
+id="toc-part-f.-subqueries-sorting-and-grouping">Part F. Subqueries,
+sorting and grouping</a>
+<ul>
+<li><a href="#subqueries" id="toc-subqueries">Subqueries</a></li>
+<li><a href="#sorting" id="toc-sorting">Sorting</a></li>
+<li><a href="#grouping" id="toc-grouping">Grouping</a></li>
+<li><a href="#window-functions-bonus-used-in-the-case-studies"
+id="toc-window-functions-bonus-used-in-the-case-studies">Window
+functions (bonus, used in the case studies)</a></li>
+</ul></li>
+<li><a href="#part-g.-etl-with-python-and-sql"
+id="toc-part-g.-etl-with-python-and-sql">Part G. ETL with Python and
+SQL</a></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#case-study-1-indian-premier-league"
+id="toc-case-study-1-indian-premier-league">Case study 1: Indian Premier
+League</a></li>
+<li><a href="#case-study-2-sorting-smartphone-data"
+id="toc-case-study-2-sorting-smartphone-data">Case study 2: Sorting
+smartphone data</a></li>
+<li><a href="#case-study-3-music-store-analysis"
+id="toc-case-study-3-music-store-analysis">Case study 3: Music store
+analysis</a></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 4: Database management and ETL with SQL</h1>
+<p class="subtitle">Store data properly, ask it questions with SQL, and
+move it between systems. Then analyse IPL cricket, smartphone and music
+store data.</p>
+<div class="meta"><span>Level 1 · Programming
+fundamentals</span><span>Study time: about 3 weeks</span><span>Projects:
+IPL case study, Smartphone sorting, Music Store analysis</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Almost every company keeps its important data (customers, orders,
+payments, users) in a relational database, and SQL is the language to
+talk to it. AI engineers use SQL to pull training data, to log model
+predictions, and to give LLM agents a database they can query.</p>
+<p>SQL reads almost like English:
+<code>SELECT name FROM students WHERE marks &gt; 80</code>. You will
+pick it up fast. The trick is practice, so run every query in this
+module yourself.</p>
+<div class="remember">
+<p>Plan: install one database (MySQL is the main one in this module),
+create the practice tables in Part B, then run every example. The three
+case studies at the end each take an evening or two.</p>
+</div>
+<h2 id="part-a.-setup-and-fundamentals">Part A. Setup and
+fundamentals</h2>
+<h3 id="install-the-software">Install the software</h3>
+<p>You only need one of these to follow the module. Learn the others
+later; the SQL is 95% the same.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Software</th>
+<th>What it is</th>
+<th>Install notes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>MySQL Server + MySQL Workbench</td>
+<td>The most popular open-source database, with a visual editor.</td>
+<td>dev.mysql.com/downloads, choose “MySQL Installer” on Windows.
+Remember the root password you set.</td>
+</tr>
+<tr class="even">
+<td>XAMPP</td>
+<td>A bundle with MariaDB (a MySQL twin), Apache and phpMyAdmin. Easiest
+on old laptops.</td>
+<td>apachefriends.org. Start “MySQL” in the XAMPP control panel, then
+open phpMyAdmin at <code>http://localhost/phpmyadmin</code>.</td>
+</tr>
+<tr class="odd">
+<td>PostgreSQL + pgAdmin</td>
+<td>A powerful open-source database used widely in startups and for AI
+apps (it supports vector search with pgvector).</td>
+<td>postgresql.org/download. pgAdmin is installed with it.</td>
+</tr>
+</tbody>
+</table>
+<p>To practise without installing anything, use an online editor such as
+sqliteonline.com or db-fiddle.com.</p>
+<h3 id="what-is-a-database">What is a database?</h3>
+<p>A database is an organised store of data. A relational database keeps
+data in tables (like spreadsheets) and links the tables through shared
+columns. Software that manages it is called an RDBMS (Relational
+Database Management System): MySQL, PostgreSQL, SQL Server, Oracle and
+SQLite are all RDBMSs.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Word</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Table</td>
+<td>A set of rows about one kind of thing, such as
+<code>customers</code></td>
+</tr>
+<tr class="even">
+<td>Row (record)</td>
+<td>One item, such as one customer</td>
+</tr>
+<tr class="odd">
+<td>Column (field)</td>
+<td>One property, such as <code>email</code></td>
+</tr>
+<tr class="even">
+<td>Schema</td>
+<td>The design: which tables exist, their columns and how they
+connect</td>
+</tr>
+<tr class="odd">
+<td>Query</td>
+<td>A question or command written in SQL</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-parts-of-sql">The parts of SQL</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Group</th>
+<th>Commands</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>DDL (Data Definition Language)</td>
+<td><code>CREATE</code>, <code>ALTER</code>, <code>DROP</code>,
+<code>TRUNCATE</code></td>
+<td>Building and changing structure</td>
+</tr>
+<tr class="even">
+<td>DML (Data Manipulation Language)</td>
+<td><code>INSERT</code>, <code>UPDATE</code>, <code>DELETE</code></td>
+<td>Changing data</td>
+</tr>
+<tr class="odd">
+<td>DQL (Data Query Language)</td>
+<td><code>SELECT</code></td>
+<td>Reading data</td>
+</tr>
+<tr class="even">
+<td>DCL (Data Control Language)</td>
+<td><code>GRANT</code>, <code>REVOKE</code></td>
+<td>Permissions</td>
+</tr>
+<tr class="odd">
+<td>TCL (Transaction Control)</td>
+<td><code>COMMIT</code>, <code>ROLLBACK</code></td>
+<td>Grouping changes into all-or-nothing units</td>
+</tr>
+</tbody>
+</table>
+<h3 id="learning-resources">Learning resources</h3>
+<p>Keep a one-page SQL cheat sheet next to you (there is one at the end
+of this page). For practice, use LeetCode’s SQL 50, HackerRank SQL, and
+SQLZoo. For datasets, Kaggle has the IPL, smartphone and Chinook music
+store data used below. “Learning SQL” by Alan Beaulieu is a friendly
+book if you want one.</p>
+<h2 id="part-b.-create-drop-and-design">Part B. Create, drop and
+design</h2>
+<h3 id="create-and-drop-a-database">Create and drop a database</h3>
+<pre class="sql"><code>CREATE DATABASE college;
+CREATE DATABASE IF NOT EXISTS college;   -- no error if it already exists
+USE college;                              -- MySQL: work inside it
+DROP DATABASE IF EXISTS old_project;      -- deletes everything inside it. Careful!</code></pre>
+<h3 id="create-a-table-and-insert-rows">Create a table and insert
+rows</h3>
+<pre class="sql"><code>CREATE TABLE students (
+    student_id  INT AUTO_INCREMENT PRIMARY KEY,
+    name        VARCHAR(100) NOT NULL,
+    email       VARCHAR(150) UNIQUE,
+    city        VARCHAR(50) DEFAULT &#39;Delhi&#39;,
+    marks       DECIMAL(5,2) CHECK (marks BETWEEN 0 AND 100),
+    joined_on   DATE
+);
+
+INSERT INTO students (name, email, city, marks, joined_on) VALUES
+(&#39;Asha&#39;,  &#39;asha@uni.in&#39;,  &#39;Delhi&#39;,  88.5, &#39;2024-07-01&#39;),
+(&#39;Ravi&#39;,  &#39;ravi@uni.in&#39;,  &#39;Pune&#39;,   72.0, &#39;2024-07-03&#39;),
+(&#39;Neha&#39;,  &#39;neha@uni.in&#39;,  &#39;Delhi&#39;,  95.0, &#39;2024-07-01&#39;),
+(&#39;Karan&#39;, &#39;karan@uni.in&#39;, &#39;Mumbai&#39;, 54.5, &#39;2024-07-10&#39;),
+(&#39;Zoya&#39;,  NULL,           &#39;Pune&#39;,   NULL, &#39;2024-07-12&#39;);</code></pre>
+<p>In PostgreSQL, use <code>SERIAL</code> or
+<code>GENERATED ALWAYS AS IDENTITY</code> instead of
+<code>AUTO_INCREMENT</code>. In XAMPP and MySQL the commands above work
+as-is.</p>
+<h3 id="data-types">Data types</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Holds</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>INT</code>, <code>BIGINT</code>, <code>SMALLINT</code></td>
+<td>Whole numbers</td>
+<td>age, quantity</td>
+</tr>
+<tr class="even">
+<td><code>DECIMAL(p, s)</code></td>
+<td>Exact decimals (p digits, s after the point)</td>
+<td>money: <code>DECIMAL(10,2)</code></td>
+</tr>
+<tr class="odd">
+<td><code>FLOAT</code>, <code>DOUBLE</code></td>
+<td>Approximate decimals</td>
+<td>sensor readings</td>
+</tr>
+<tr class="even">
+<td><code>CHAR(n)</code></td>
+<td>Fixed-length text</td>
+<td>country code <code>IN</code></td>
+</tr>
+<tr class="odd">
+<td><code>VARCHAR(n)</code></td>
+<td>Variable-length text up to n</td>
+<td>names, emails</td>
+</tr>
+<tr class="even">
+<td><code>TEXT</code></td>
+<td>Long text</td>
+<td>reviews</td>
+</tr>
+<tr class="odd">
+<td><code>DATE</code>, <code>TIME</code>, <code>DATETIME</code>,
+<code>TIMESTAMP</code></td>
+<td>Dates and times</td>
+<td>order date</td>
+</tr>
+<tr class="even">
+<td><code>BOOLEAN</code></td>
+<td>True or false (stored as 1/0 in MySQL)</td>
+<td>is_active</td>
+</tr>
+<tr class="odd">
+<td><code>ENUM('a','b')</code></td>
+<td>One value from a fixed list (MySQL)</td>
+<td>status</td>
+</tr>
+<tr class="even">
+<td><code>JSON</code></td>
+<td>JSON documents</td>
+<td>settings</td>
+</tr>
+</tbody>
+</table>
+<div class="warn">
+<p>Never store money in <code>FLOAT</code>. Floating-point numbers are
+approximate, so ₹0.10 + ₹0.20 may not equal exactly ₹0.30. Use
+<code>DECIMAL</code>.</p>
+</div>
+<h3 id="keys">Keys</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Key</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Primary key</td>
+<td>Uniquely identifies each row. Cannot be NULL. One per table.</td>
+</tr>
+<tr class="even">
+<td>Candidate key</td>
+<td>Any column (or set) that could be the primary key, such as email or
+Aadhaar number.</td>
+</tr>
+<tr class="odd">
+<td>Alternate key</td>
+<td>A candidate key that was not chosen as primary key.</td>
+</tr>
+<tr class="even">
+<td>Composite key</td>
+<td>A key made of two or more columns together, such as (order_id,
+product_id).</td>
+</tr>
+<tr class="odd">
+<td>Foreign key</td>
+<td>A column that points to the primary key of another table. It links
+tables.</td>
+</tr>
+<tr class="even">
+<td>Surrogate key</td>
+<td>An artificial ID with no real-world meaning, such as an
+auto-increment number.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="er-diagram-an-e-commerce-example">ER diagram: an e-commerce
+example</h3>
+<p>An ER (Entity-Relationship) diagram shows tables as boxes and the
+links between them. Here is a small Amazon-style shop.</p>
+<figure>
+<svg viewBox="0 0 720 330" role="img" aria-label="E-commerce ER diagram" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="13">
+<rect x="10" y="20" width="170" height="130" rx="8" fill="#fff" stroke="#2563eb" stroke-width="2"/><rect x="10" y="20" width="170" height="30" rx="8" fill="#2563eb"/><text x="95" y="40" fill="#fff" font-weight="700" text-anchor="middle">customers</text>
+<text x="20" y="70">🔑
+customer_id</text><text x="20" y="92">name</text><text x="20" y="114">email</text><text x="20" y="136">city</text>
+<rect x="275" y="20" width="170" height="130" rx="8" fill="#fff" stroke="#16a34a" stroke-width="2"/><rect x="275" y="20" width="170" height="30" rx="8" fill="#16a34a"/><text x="360" y="40" fill="#fff" font-weight="700" text-anchor="middle">orders</text>
+<text x="285" y="70">🔑 order_id</text><text x="285" y="92">🔗
+customer_id</text><text x="285" y="114">order_date</text><text x="285" y="136">status</text>
+<rect x="275" y="190" width="170" height="130" rx="8" fill="#fff" stroke="#d97706" stroke-width="2"/><rect x="275" y="190" width="170" height="30" rx="8" fill="#d97706"/><text x="360" y="210" fill="#fff" font-weight="700" text-anchor="middle">order_items</text>
+<text x="285" y="240">🔑🔗 order_id</text><text x="285" y="262">🔑🔗
+product_id</text><text x="285" y="284">quantity</text><text x="285" y="306">price_paid</text>
+<rect x="540" y="190" width="170" height="130" rx="8" fill="#fff" stroke="#db2777" stroke-width="2"/><rect x="540" y="190" width="170" height="30" rx="8" fill="#db2777"/><text x="625" y="210" fill="#fff" font-weight="700" text-anchor="middle">products</text>
+<text x="550" y="240">🔑
+product_id</text><text x="550" y="262">name</text><text x="550" y="284">category</text><text x="550" y="306">price</text>
+</g>
+<g stroke="#334155" stroke-width="2" fill="none"><path d="M180 85H275"/><path d="M360 150V190"/><path d="M445 255H540"/></g>
+<g font-size="13" font-weight="700" fill="#334155"><text x="186" y="78">1</text><text x="258" y="78">N</text><text x="366" y="166">1</text><text x="350" y="186">N</text><text x="450" y="248">N</text><text x="525" y="248">1</text></g>
+<g font-size="12" fill="#475569"><text x="190" y="105">places</text><text x="380" y="172">contains</text><text x="470" y="275">is
+for</text></g> <text x="10" y="190" font-size="12" fill="#475569">🔑
+primary key 🔗 foreign key</text>
+</svg>
+<figcaption>
+One customer places many orders. One order has many items. Each item
+refers to one product.
+</figcaption>
+</figure>
+<h3 id="cardinality-of-relationships">Cardinality of relationships</h3>
+<p>Cardinality says how many rows on one side relate to how many on the
+other.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Type</th>
+<th>Example</th>
+<th>How to build it</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>One-to-one (1:1)</td>
+<td>A person and their passport</td>
+<td>Foreign key with a UNIQUE constraint</td>
+</tr>
+<tr class="even">
+<td>One-to-many (1:N)</td>
+<td>A customer and their orders</td>
+<td>Foreign key on the “many” side
+(<code>orders.customer_id</code>)</td>
+</tr>
+<tr class="odd">
+<td>Many-to-many (M:N)</td>
+<td>Orders and products</td>
+<td>A junction table (<code>order_items</code>) with two foreign
+keys</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-c.-ddl-constraints-and-alter">Part C. DDL, constraints and
+ALTER</h2>
+<h3 id="ddl-on-tables">DDL on tables</h3>
+<pre class="sql"><code>CREATE TABLE logs (id INT, message TEXT);
+TRUNCATE TABLE logs;     -- removes all rows, keeps the table. Fast, cannot filter.
+DROP TABLE logs;         -- removes the table and its data completely</code></pre>
+<p><code>DELETE FROM logs;</code> also removes all rows, but it goes row
+by row, can use <code>WHERE</code>, and can be rolled back inside a
+transaction. <code>TRUNCATE</code> is faster and resets the
+auto-increment counter.</p>
+<h3 id="data-integrity-and-constraints">Data integrity and
+constraints</h3>
+<p>Constraints are rules the database enforces, so bad data cannot get
+in. That is data integrity.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Constraint</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NOT NULL</code></td>
+<td>Must have a value</td>
+</tr>
+<tr class="even">
+<td><code>UNIQUE</code></td>
+<td>No two rows can share the value</td>
+</tr>
+<tr class="odd">
+<td><code>PRIMARY KEY</code></td>
+<td>NOT NULL + UNIQUE, identifies the row</td>
+</tr>
+<tr class="even">
+<td><code>AUTO_INCREMENT</code></td>
+<td>Database fills in the next number</td>
+</tr>
+<tr class="odd">
+<td><code>CHECK</code></td>
+<td>Value must pass a condition</td>
+</tr>
+<tr class="even">
+<td><code>DEFAULT</code></td>
+<td>Value used when none is given</td>
+</tr>
+<tr class="odd">
+<td><code>FOREIGN KEY</code></td>
+<td>Value must exist in the parent table</td>
+</tr>
+</tbody>
+</table>
+<pre class="sql"><code>CREATE TABLE customers (
+    customer_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(150) UNIQUE
+);
+
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT,
+    amount DECIMAL(10,2) CHECK (amount &gt; 0),
+    status VARCHAR(20) DEFAULT &#39;placed&#39;,
+    CONSTRAINT fk_orders_customer
+        FOREIGN KEY (customer_id) REFERENCES customers(customer_id)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+);</code></pre>
+<h3 id="referential-actions">Referential actions</h3>
+<p>What should happen to orders when their customer is deleted?</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Action</th>
+<th>Effect on child rows</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>RESTRICT</code> / <code>NO ACTION</code></td>
+<td>Block the delete while child rows exist (the default)</td>
+</tr>
+<tr class="even">
+<td><code>CASCADE</code></td>
+<td>Delete (or update) the child rows too</td>
+</tr>
+<tr class="odd">
+<td><code>SET NULL</code></td>
+<td>Set the foreign key in the child rows to NULL</td>
+</tr>
+<tr class="even">
+<td><code>SET DEFAULT</code></td>
+<td>Set it to the column’s default (not supported by MySQL’s InnoDB
+engine; works in PostgreSQL)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="alter-table">ALTER TABLE</h3>
+<pre class="sql"><code>ALTER TABLE students ADD COLUMN phone VARCHAR(15);
+ALTER TABLE students ADD COLUMN age INT AFTER name;       -- MySQL: choose position
+ALTER TABLE students MODIFY COLUMN phone VARCHAR(20) NOT NULL;   -- MySQL
+-- PostgreSQL: ALTER TABLE students ALTER COLUMN phone TYPE VARCHAR(20);
+ALTER TABLE students RENAME COLUMN phone TO mobile;
+ALTER TABLE students DROP COLUMN mobile;</code></pre>
+<h3 id="adding-editing-and-dropping-constraints">Adding, editing and
+dropping constraints</h3>
+<pre class="sql"><code>ALTER TABLE students ADD CONSTRAINT uq_email UNIQUE (email);
+ALTER TABLE students ADD CONSTRAINT chk_marks CHECK (marks &gt;= 0);
+ALTER TABLE students DROP INDEX uq_email;          -- MySQL drops UNIQUE via its index
+ALTER TABLE students DROP CHECK chk_marks;         -- MySQL 8
+ALTER TABLE orders DROP FOREIGN KEY fk_orders_customer;
+-- PostgreSQL uses one form for all: ALTER TABLE t DROP CONSTRAINT name;</code></pre>
+<p>MySQL has no “edit constraint” command. To change one, drop it and
+add it again with the new rule. Name your constraints
+(<code>CONSTRAINT fk_orders_customer ...</code>) so this is easy. A
+common problem: adding a constraint fails because existing rows already
+break it. Fix or remove those rows first.</p>
+<h2 id="part-d.-reading-and-changing-data">Part D. Reading and changing
+data</h2>
+<h3 id="insert">INSERT</h3>
+<pre class="sql"><code>INSERT INTO students (name, city) VALUES (&#39;Ira&#39;, &#39;Goa&#39;);                 -- only some columns
+INSERT INTO students VALUES (NULL, &#39;Dev&#39;, &#39;dev@uni.in&#39;, &#39;Pune&#39;, 80, &#39;2024-08-01&#39;);  -- all columns, in order
+INSERT INTO students (name, marks) VALUES (&#39;A&#39;, 60), (&#39;B&#39;, 70), (&#39;C&#39;, 80); -- many rows
+INSERT INTO toppers (name, marks) SELECT name, marks FROM students WHERE marks &gt; 90;</code></pre>
+<h3 id="select-the-query-you-will-write-most">SELECT: the query you will
+write most</h3>
+<pre class="sql"><code>SELECT * FROM students;                            -- all columns
+SELECT name, marks FROM students;                  -- some columns
+SELECT name AS student_name, marks / 10 AS cgpa    -- alias and expression
+FROM students;
+SELECT name, &#39;Batch 2024&#39; AS batch FROM students;  -- constant value
+SELECT DISTINCT city FROM students;                -- unique values
+SELECT DISTINCT city, joined_on FROM students;     -- unique combinations</code></pre>
+<h3 id="filtering-with-where">Filtering with WHERE</h3>
+<pre class="sql"><code>SELECT * FROM students WHERE city = &#39;Delhi&#39;;
+SELECT * FROM students WHERE marks &gt;= 70 AND city &lt;&gt; &#39;Delhi&#39;;
+SELECT * FROM students WHERE marks BETWEEN 60 AND 90;        -- both ends included
+SELECT * FROM students WHERE city IN (&#39;Pune&#39;, &#39;Mumbai&#39;);
+SELECT * FROM students WHERE city NOT IN (&#39;Pune&#39;, &#39;Mumbai&#39;);
+SELECT * FROM students WHERE name LIKE &#39;A%&#39;;                 -- starts with A
+SELECT * FROM students WHERE email IS NULL;                  -- never use = NULL</code></pre>
+<h3 id="the-order-sql-runs-a-query-in">The order SQL runs a query
+in</h3>
+<p>You write <code>SELECT</code> first, but the database runs it in a
+different order. Knowing this explains many errors, such as why you
+cannot use a SELECT alias inside WHERE.</p>
+<figure>
+<svg viewBox="0 0 720 150" role="img" aria-label="SQL logical order" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="14" text-anchor="middle" font-weight="700">
+<rect x="5" y="40" width="85" height="50" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="47" y="70">FROM</text>
+<rect x="107" y="40" width="85" height="50" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="149" y="70">WHERE</text>
+<rect x="209" y="40" width="100" height="50" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="259" y="70">GROUP
+BY</text>
+<rect x="326" y="40" width="85" height="50" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="368" y="70">HAVING</text>
+<rect x="428" y="40" width="85" height="50" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="470" y="70">SELECT</text>
+<rect x="530" y="40" width="100" height="50" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="580" y="70">ORDER
+BY</text>
+<rect x="647" y="40" width="68" height="50" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="681" y="70">LIMIT</text>
+</g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#c1)"><path d="M90 65H104"/><path d="M192 65H206"/><path d="M309 65H323"/><path d="M411 65H425"/><path d="M513 65H527"/><path d="M630 65H644"/></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="98" y="115">pick
+and filter rows</text><text x="310" y="115">make groups, filter
+groups</text><text x="470" y="115">choose
+columns</text><text x="620" y="115">sort and cut</text></g>
+</svg>
+<figcaption>
+Logical order of a SQL query. JOINs happen as part of FROM.
+</figcaption>
+</figure>
+<h3 id="update-and-delete">UPDATE and DELETE</h3>
+<pre class="sql"><code>UPDATE students SET city = &#39;Bengaluru&#39; WHERE student_id = 4;
+UPDATE students SET marks = marks + 5, city = &#39;Pune&#39; WHERE marks &lt; 60;   -- multiple columns
+DELETE FROM students WHERE student_id = 5;
+DELETE FROM students WHERE city = &#39;Pune&#39; AND marks IS NULL;              -- multiple conditions</code></pre>
+<div class="warn">
+<p>An <code>UPDATE</code> or <code>DELETE</code> without
+<code>WHERE</code> changes every row. Run the same condition as a
+<code>SELECT</code> first to see which rows you are about to touch.
+MySQL Workbench has “safe update mode” on by default for this
+reason.</p>
+</div>
+<h3 id="aggregate-and-scalar-functions">Aggregate and scalar
+functions</h3>
+<p>Aggregate functions turn many rows into one value. Scalar functions
+work on each value separately.</p>
+<pre class="sql"><code>SELECT COUNT(*), COUNT(email), MAX(marks), MIN(marks), AVG(marks), SUM(marks)
+FROM students;            -- COUNT(column) skips NULLs; COUNT(*) counts rows
+
+SELECT ABS(-7), ROUND(72.456, 1), CEIL(4.2), FLOOR(4.8);   -- 7, 72.5, 5, 4
+SELECT name, ROUND(marks) FROM students;</code></pre>
+<h2 id="part-e.-joins">Part E. Joins</h2>
+<p>A join combines rows from two tables using a matching column.</p>
+<figure>
+<svg viewBox="0 0 730 210" role="img" aria-label="Join types" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs>
+<clipPath id="jA1"><circle cx="70" cy="85" r="50"/></clipPath><clipPath id="jA2"><circle cx="250" cy="85" r="50"/></clipPath><clipPath id="jA3"><circle cx="430" cy="85" r="50"/></clipPath>
+</defs> <g stroke="#334155" stroke-width="2">
+<circle cx="70" cy="85" r="50" fill="#fff"/><circle cx="130" cy="85" r="50" fill="#fff" fill-opacity="0"/>
+<circle cx="130" cy="85" r="50" fill="#2563eb" fill-opacity=".55" clip-path="url(#jA1)" stroke="none"/>
+<circle cx="70" cy="85" r="50" fill="none"/><circle cx="130" cy="85" r="50" fill="none"/>
+<circle cx="250" cy="85" r="50" fill="#16a34a" fill-opacity=".55"/><circle cx="310" cy="85" r="50" fill="none"/>
+<circle cx="490" cy="85" r="50" fill="#d97706" fill-opacity=".55"/><circle cx="430" cy="85" r="50" fill="none"/>
+<circle cx="610" cy="85" r="50" fill="#db2777" fill-opacity=".55"/><circle cx="670" cy="85" r="50" fill="#db2777" fill-opacity=".55"/>
+</g>
+<g font-size="15" font-weight="700" text-anchor="middle"><text x="100" y="165">INNER
+JOIN</text><text x="280" y="165">LEFT
+JOIN</text><text x="460" y="165">RIGHT
+JOIN</text><text x="640" y="165">FULL OUTER JOIN</text></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="100" y="185">only
+matches</text><text x="280" y="185">all of left +
+matches</text><text x="460" y="185">all of right +
+matches</text><text x="640" y="185">everything from both</text>
+<text x="70" y="30">A</text><text x="130" y="30">B</text><text x="250" y="30">A</text><text x="310" y="30">B</text><text x="430" y="30">A</text><text x="490" y="30">B</text><text x="610" y="30">A</text><text x="670" y="30">B</text></g>
+</svg>
+<figcaption>
+Shaded areas are the rows each join returns. A is the left table, B the
+right.
+</figcaption>
+</figure>
+<pre class="sql"><code>-- INNER JOIN: customers who have orders
+SELECT c.name, o.order_id, o.amount
+FROM customers c
+INNER JOIN orders o ON o.customer_id = c.customer_id;
+
+-- LEFT JOIN: every customer, with orders if any (NULL if none)
+SELECT c.name, o.order_id
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id;
+
+-- Customers who never ordered
+SELECT c.name FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+WHERE o.order_id IS NULL;
+
+-- RIGHT JOIN is the mirror of LEFT JOIN.
+-- FULL OUTER JOIN: PostgreSQL has it; in MySQL combine LEFT and RIGHT with UNION.
+SELECT * FROM a LEFT JOIN b ON a.id = b.id
+UNION
+SELECT * FROM a RIGHT JOIN b ON a.id = b.id;
+
+-- CROSS JOIN: every row of A with every row of B (Cartesian product)
+SELECT s.size, c.colour FROM sizes s CROSS JOIN colours c;
+
+-- SELF JOIN: a table joined to itself, e.g. employees and their managers
+SELECT e.name AS employee, m.name AS manager
+FROM employees e
+LEFT JOIN employees m ON e.manager_id = m.employee_id;</code></pre>
+<p>Set operations stack results vertically. Both queries must return the
+same number of columns:</p>
+<pre class="sql"><code>SELECT city FROM students UNION SELECT city FROM teachers;      -- unique cities
+SELECT city FROM students UNION ALL SELECT city FROM teachers;  -- keeps duplicates
+SELECT city FROM students INTERSECT SELECT city FROM teachers;  -- in both (MySQL 8.0.31+, PostgreSQL)
+SELECT city FROM students EXCEPT SELECT city FROM teachers;     -- in first only</code></pre>
+<h2 id="part-f.-subqueries-sorting-and-grouping">Part F. Subqueries,
+sorting and grouping</h2>
+<h3 id="subqueries">Subqueries</h3>
+<p>A subquery is a query inside another query.</p>
+<pre class="sql"><code>-- Scalar subquery: returns one value
+SELECT name, marks FROM students
+WHERE marks &gt; (SELECT AVG(marks) FROM students);
+
+-- Row subquery: returns one row
+SELECT * FROM students
+WHERE (city, marks) = (SELECT city, MAX(marks) FROM students WHERE city = &#39;Delhi&#39; GROUP BY city);
+
+-- Table subquery: returns a table you can select from
+SELECT city, avg_marks FROM (
+    SELECT city, AVG(marks) AS avg_marks FROM students GROUP BY city
+) AS city_stats
+WHERE avg_marks &gt; 70;
+
+-- Correlated subquery: runs once per outer row, uses the outer row&#39;s values
+SELECT s.name, s.city, s.marks FROM students s
+WHERE s.marks = (SELECT MAX(s2.marks) FROM students s2 WHERE s2.city = s.city);</code></pre>
+<h3 id="sorting">Sorting</h3>
+<pre class="sql"><code>SELECT * FROM students ORDER BY marks DESC;             -- highest first
+SELECT * FROM students ORDER BY city ASC, marks DESC;   -- sort by city, then marks within city
+SELECT * FROM students ORDER BY marks DESC LIMIT 10;    -- top 10
+SELECT * FROM students ORDER BY marks DESC LIMIT 1 OFFSET 1;   -- the 2nd highest</code></pre>
+<h3 id="grouping">Grouping</h3>
+<p><code>GROUP BY</code> puts rows with the same value into a group so
+aggregate functions run per group. <code>HAVING</code> filters groups
+(WHERE filters rows before grouping).</p>
+<pre class="sql"><code>SELECT city, COUNT(*) AS students, ROUND(AVG(marks), 1) AS avg_marks
+FROM students
+GROUP BY city
+HAVING COUNT(*) &gt;= 2
+ORDER BY avg_marks DESC;
+
+SELECT city, YEAR(joined_on) AS yr, COUNT(*)      -- group by several columns
+FROM students GROUP BY city, YEAR(joined_on);</code></pre>
+<h3 id="window-functions-bonus-used-in-the-case-studies">Window
+functions (bonus, used in the case studies)</h3>
+<p>Window functions calculate across related rows without collapsing
+them into one.</p>
+<pre class="sql"><code>SELECT name, city, marks,
+       RANK()       OVER (ORDER BY marks DESC)                    AS overall_rank,
+       DENSE_RANK() OVER (PARTITION BY city ORDER BY marks DESC)  AS rank_in_city,
+       AVG(marks)   OVER (PARTITION BY city)                      AS city_avg
+FROM students;</code></pre>
+<h2 id="part-g.-etl-with-python-and-sql">Part G. ETL with Python and
+SQL</h2>
+<p>ETL means Extract, Transform, Load: take data from a source, clean
+and reshape it, and put it into a database where it can be queried. It
+is the daily work of data engineering and the first step of most ML
+projects.</p>
+<figure>
+<svg viewBox="0 0 720 170" role="img" aria-label="ETL pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="c2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle" font-size="14">
+<rect x="10" y="40" width="190" height="90" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="105" y="75" font-weight="700" font-size="17">Extract</text><text x="105" y="98">CSV,
+APIs, websites,</text><text x="105" y="116">other databases</text>
+<rect x="265" y="40" width="190" height="90" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="360" y="75" font-weight="700" font-size="17">Transform</text><text x="360" y="98">clean,
+fix types, dedupe,</text><text x="360" y="116">join, compute
+columns</text>
+<rect x="520" y="40" width="190" height="90" rx="14" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="615" y="75" font-weight="700" font-size="17">Load</text><text x="615" y="98">write
+into MySQL /</text><text x="615" y="116">PostgreSQL tables</text> </g>
+<g stroke="#475569" stroke-width="2.5" marker-end="url(#c2)"><path d="M200 85H261"/><path d="M455 85H516"/></g>
+</svg>
+<figcaption>
+Every data pipeline is some version of these three steps.
+</figcaption>
+</figure>
+<pre class="python"><code># pip install pandas sqlalchemy pymysql
+import pandas as pd
+from sqlalchemy import create_engine, text
+
+engine = create_engine(&quot;mysql+pymysql://root:YOUR_PASSWORD@localhost:3306/college&quot;)
+# PostgreSQL: create_engine(&quot;postgresql+psycopg2://user:pass@localhost:5432/college&quot;)
+
+# Extract
+raw = pd.read_csv(&quot;new_students.csv&quot;)
+
+# Transform
+raw[&quot;name&quot;] = raw[&quot;name&quot;].str.strip().str.title()
+raw[&quot;email&quot;] = raw[&quot;email&quot;].str.lower()
+raw = raw.drop_duplicates(subset=&quot;email&quot;)
+raw[&quot;marks&quot;] = pd.to_numeric(raw[&quot;marks&quot;], errors=&quot;coerce&quot;).clip(0, 100)
+
+# Load
+raw.to_sql(&quot;students_staging&quot;, engine, if_exists=&quot;replace&quot;, index=False)
+with engine.begin() as conn:
+    conn.execute(text(&quot;&quot;&quot;
+        INSERT INTO students (name, email, city, marks)
+        SELECT name, email, city, marks FROM students_staging
+        WHERE email NOT IN (SELECT email FROM students WHERE email IS NOT NULL)
+    &quot;&quot;&quot;))
+
+print(pd.read_sql(&quot;SELECT city, COUNT(*) n FROM students GROUP BY city&quot;, engine))</code></pre>
+<p>Loading into a staging table first, then inserting only new rows, is
+a safe pattern: a broken file never damages the main table.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<p>Use the <code>students</code> table from Part B.</p>
+<details>
+<summary>
+<ol type="1">
+<li>Show the name and marks of the top 3 students from Delhi.
+</summary></li>
+</ol>
+<pre class="sql"><code>SELECT name, marks FROM students
+WHERE city = &#39;Delhi&#39;
+ORDER BY marks DESC
+LIMIT 3;</code></pre>
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Count students per city, but only cities with an average mark above
+70.
+</summary></li>
+</ol>
+<pre class="sql"><code>SELECT city, COUNT(*) AS n, AVG(marks) AS avg_marks
+FROM students
+GROUP BY city
+HAVING AVG(marks) &gt; 70;</code></pre>
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Find the student(s) with the second-highest marks, handling ties.
+</summary></li>
+</ol>
+<pre class="sql"><code>SELECT name, marks FROM students
+WHERE marks = (SELECT MAX(marks) FROM students
+               WHERE marks &lt; (SELECT MAX(marks) FROM students));</code></pre>
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>List every customer and the total they have spent, including
+customers who spent nothing (show 0).
+</summary></li>
+</ol>
+<pre class="sql"><code>SELECT c.name, COALESCE(SUM(o.amount), 0) AS total_spent
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.customer_id
+GROUP BY c.customer_id, c.name
+ORDER BY total_spent DESC;</code></pre>
+</details>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>What is the difference between WHERE and HAVING?
+</summary>
+WHERE filters individual rows before grouping. HAVING filters groups
+after GROUP BY, so it can use aggregate functions like COUNT or AVG.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+DELETE vs TRUNCATE vs DROP?
+</summary>
+DELETE removes chosen rows (can use WHERE). TRUNCATE removes all rows
+quickly and keeps the table. DROP removes the table itself.
+</details>
+<details>
+<summary>
+How do you model a many-to-many relationship?
+</summary>
+With a junction table that has foreign keys to both tables, such as
+order_items between orders and products.
+</details>
+<details>
+<summary>
+Why does <code>WHERE email = NULL</code> return nothing?
+</summary>
+NULL means unknown, and comparing anything with unknown is unknown, not
+true. Use <code>IS NULL</code>.
+</details>
+<details>
+<summary>
+What does ON DELETE CASCADE do?
+</summary>
+When a parent row is deleted, its child rows are deleted automatically.
+</details>
+<details>
+<summary>
+Which runs first, WHERE or SELECT?
+</summary>
+WHERE. That is why an alias defined in SELECT cannot be used in WHERE.
+</details>
+<h2 id="case-study-1-indian-premier-league">Case study 1: Indian Premier
+League</h2>
+<div class="project">
+<p><strong>Goal.</strong> Answer the five syllabus questions about IPL
+batting using SQL.</p>
+<p><strong>Data.</strong> The Kaggle “IPL Complete Dataset (2008–2024)”
+or similar has <code>deliveries.csv</code> (one row per ball) and
+<code>matches.csv</code>. Column names vary slightly between versions;
+the queries below use
+<code>match_id, inning, batting_team, bowling_team, over, ball, batter, bowler, batsman_runs, extras_type, total_runs, is_wicket</code>.
+Rename to match your file.</p>
+</div>
+<p>Load the data: create the database <code>ipl</code>, then in MySQL
+Workbench right-click the schema → Table Data Import Wizard → pick
+<code>deliveries.csv</code>. Or use the Pandas <code>to_sql</code> code
+from Part G.</p>
+<p>Top 5 run scorers:</p>
+<pre class="sql"><code>SELECT batter, SUM(batsman_runs) AS runs
+FROM deliveries
+GROUP BY batter
+ORDER BY runs DESC
+LIMIT 5;</code></pre>
+<p>The batter with the 2nd most sixes:</p>
+<pre class="sql"><code>SELECT batter, COUNT(*) AS sixes
+FROM deliveries
+WHERE batsman_runs = 6
+GROUP BY batter
+ORDER BY sixes DESC
+LIMIT 1 OFFSET 1;</code></pre>
+<p>MS Dhoni and Virat Kohli against every team (names as they appear in
+the data, e.g. ‘MS Dhoni’, ‘V Kohli’):</p>
+<pre class="sql"><code>SELECT batter, bowling_team,
+       SUM(batsman_runs) AS runs,
+       SUM(CASE WHEN extras_type IS NULL OR extras_type &lt;&gt; &#39;wides&#39; THEN 1 ELSE 0 END) AS balls,
+       ROUND(100 * SUM(batsman_runs) /
+             SUM(CASE WHEN extras_type IS NULL OR extras_type &lt;&gt; &#39;wides&#39; THEN 1 ELSE 0 END), 1) AS strike_rate
+FROM deliveries
+WHERE batter IN (&#39;MS Dhoni&#39;, &#39;V Kohli&#39;)
+GROUP BY batter, bowling_team
+ORDER BY batter, runs DESC;</code></pre>
+<p>Top 10 batters by number of centuries (a subquery first finds every
+innings score):</p>
+<pre class="sql"><code>SELECT batter, COUNT(*) AS centuries
+FROM (
+    SELECT match_id, batter, SUM(batsman_runs) AS innings_runs
+    FROM deliveries
+    GROUP BY match_id, batter
+) AS innings
+WHERE innings_runs &gt;= 100
+GROUP BY batter
+ORDER BY centuries DESC
+LIMIT 10;</code></pre>
+<p>Top 5 strike rates (minimum 1,000 balls faced, so a player with 3
+lucky balls does not win):</p>
+<pre class="sql"><code>SELECT batter,
+       SUM(batsman_runs) AS runs,
+       COUNT(*) AS balls,
+       ROUND(SUM(batsman_runs) * 100.0 / COUNT(*), 2) AS strike_rate
+FROM deliveries
+WHERE extras_type IS NULL OR extras_type &lt;&gt; &#39;wides&#39;
+GROUP BY batter
+HAVING COUNT(*) &gt;= 1000
+ORDER BY strike_rate DESC
+LIMIT 5;</code></pre>
+<p>Explore further: best economy rate among bowlers, the team with the
+most wins per season (from <code>matches</code>), and the highest
+partnership.</p>
+<h2 id="case-study-2-sorting-smartphone-data">Case study 2: Sorting
+smartphone data</h2>
+<p>Data: the Kaggle “smartphones” dataset (about 1,000 phones) with
+columns like
+<code>brand_name, model, price, rating, num_rear_cameras, num_front_cameras, screen_size, ppi, battery_capacity</code>.
+Import it into a table <code>smartphones</code>.</p>
+<pre class="sql"><code>-- Top 5 Samsung phones with the biggest screens
+SELECT model, screen_size FROM smartphones
+WHERE brand_name = &#39;samsung&#39;
+ORDER BY screen_size DESC LIMIT 5;
+
+-- All phones by total cameras, most first
+SELECT model, num_rear_cameras + num_front_cameras AS total_cameras
+FROM smartphones ORDER BY total_cameras DESC;
+
+-- By pixel density, highest first
+SELECT model, ppi FROM smartphones ORDER BY ppi DESC;
+
+-- The phone with the 2nd largest battery
+SELECT model, battery_capacity FROM smartphones
+ORDER BY battery_capacity DESC LIMIT 1 OFFSET 1;
+
+-- Name and rating of the worst-rated Apple phone
+SELECT model, rating FROM smartphones
+WHERE brand_name = &#39;apple&#39; AND rating IS NOT NULL
+ORDER BY rating ASC LIMIT 1;
+
+-- Alphabetically by brand, then by rating (high to low)
+SELECT brand_name, model, rating FROM smartphones
+ORDER BY brand_name ASC, rating DESC;
+
+-- Alphabetically by brand, then by price (low to high)
+SELECT brand_name, model, price FROM smartphones
+ORDER BY brand_name ASC, price ASC;</code></pre>
+<p>If the brand is stored with capitals, compare with
+<code>LOWER(brand_name) = 'samsung'</code>.</p>
+<h2 id="case-study-3-music-store-analysis">Case study 3: Music store
+analysis</h2>
+<div class="project">
+<p><strong>Goal.</strong> Act as a data analyst for a digital music
+store and answer business questions with joins, aggregates and window
+functions.</p>
+<p><strong>Data.</strong> The “Chinook” sample database (free on GitHub
+as <code>lerocha/chinook-database</code>, with scripts for MySQL and
+PostgreSQL). Tables include <code>customer</code>,
+<code>employee</code>, <code>invoice</code>, <code>invoice_line</code>,
+<code>track</code>, <code>album</code>, <code>artist</code>,
+<code>genre</code>, <code>media_type</code>, <code>playlist</code>.
+Column names below follow the MySQL version
+(e.g. <code>CustomerId</code>); the PostgreSQL version uses snake_case
+(<code>customer_id</code>).</p>
+</div>
+<p>Run the script for your database, then work through these questions
+in order of difficulty.</p>
+<p>Easy:</p>
+<pre class="sql"><code>-- Q1. Who is the most senior employee? (the person who reports to nobody)
+SELECT FirstName, LastName, Title FROM Employee WHERE ReportsTo IS NULL;
+
+-- Q2. Which countries have the most invoices?
+SELECT BillingCountry, COUNT(*) AS invoices
+FROM Invoice GROUP BY BillingCountry ORDER BY invoices DESC;
+
+-- Q3. Which city earns the most? (to plan a promotional event)
+SELECT BillingCity, ROUND(SUM(Total), 2) AS revenue
+FROM Invoice GROUP BY BillingCity ORDER BY revenue DESC LIMIT 1;
+
+-- Q4. Who is the best customer (spent the most)?
+SELECT c.CustomerId, c.FirstName, c.LastName, ROUND(SUM(i.Total), 2) AS spent
+FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
+GROUP BY c.CustomerId, c.FirstName, c.LastName
+ORDER BY spent DESC LIMIT 1;</code></pre>
+<p>Moderate:</p>
+<pre class="sql"><code>-- Q5. Email, name and genre of all Rock listeners, ordered by email
+SELECT DISTINCT c.Email, c.FirstName, c.LastName
+FROM Customer c
+JOIN Invoice i      ON i.CustomerId = c.CustomerId
+JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+JOIN Track t        ON t.TrackId = il.TrackId
+JOIN Genre g        ON g.GenreId = t.GenreId
+WHERE g.Name = &#39;Rock&#39;
+ORDER BY c.Email;
+
+-- Q6. Top 10 rock artists by number of tracks
+SELECT ar.Name AS artist, COUNT(*) AS rock_tracks
+FROM Track t
+JOIN Album al  ON al.AlbumId = t.AlbumId
+JOIN Artist ar ON ar.ArtistId = al.ArtistId
+JOIN Genre g   ON g.GenreId = t.GenreId
+WHERE g.Name = &#39;Rock&#39;
+GROUP BY ar.ArtistId, ar.Name
+ORDER BY rock_tracks DESC LIMIT 10;
+
+-- Q7. Tracks longer than the average length, longest first
+SELECT Name, Milliseconds FROM Track
+WHERE Milliseconds &gt; (SELECT AVG(Milliseconds) FROM Track)
+ORDER BY Milliseconds DESC;</code></pre>
+<p>Advanced:</p>
+<pre class="sql"><code>-- Q8. How much has each customer spent on the best-selling artist?
+WITH best_artist AS (
+    SELECT ar.ArtistId, ar.Name, SUM(il.UnitPrice * il.Quantity) AS sales
+    FROM InvoiceLine il
+    JOIN Track t   ON t.TrackId = il.TrackId
+    JOIN Album al  ON al.AlbumId = t.AlbumId
+    JOIN Artist ar ON ar.ArtistId = al.ArtistId
+    GROUP BY ar.ArtistId, ar.Name
+    ORDER BY sales DESC LIMIT 1
+)
+SELECT c.FirstName, c.LastName, ba.Name AS artist,
+       ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS spent
+FROM Invoice i
+JOIN Customer c     ON c.CustomerId = i.CustomerId
+JOIN InvoiceLine il ON il.InvoiceId = i.InvoiceId
+JOIN Track t        ON t.TrackId = il.TrackId
+JOIN Album al       ON al.AlbumId = t.AlbumId
+JOIN best_artist ba ON ba.ArtistId = al.ArtistId
+GROUP BY c.CustomerId, c.FirstName, c.LastName, ba.Name
+ORDER BY spent DESC;
+
+-- Q9. Most popular genre in each country (ties included)
+WITH genre_sales AS (
+    SELECT i.BillingCountry AS country, g.Name AS genre, COUNT(*) AS purchases,
+           RANK() OVER (PARTITION BY i.BillingCountry ORDER BY COUNT(*) DESC) AS rnk
+    FROM InvoiceLine il
+    JOIN Invoice i ON i.InvoiceId = il.InvoiceId
+    JOIN Track t   ON t.TrackId = il.TrackId
+    JOIN Genre g   ON g.GenreId = t.GenreId
+    GROUP BY i.BillingCountry, g.Name
+)
+SELECT country, genre, purchases FROM genre_sales WHERE rnk = 1 ORDER BY country;
+
+-- Q10. Top-spending customer in each country
+WITH spend AS (
+    SELECT c.Country, c.FirstName, c.LastName, SUM(i.Total) AS spent,
+           RANK() OVER (PARTITION BY c.Country ORDER BY SUM(i.Total) DESC) AS rnk
+    FROM Customer c JOIN Invoice i ON i.CustomerId = c.CustomerId
+    GROUP BY c.CustomerId, c.Country, c.FirstName, c.LastName
+)
+SELECT Country, FirstName, LastName, ROUND(spent, 2) AS spent
+FROM spend WHERE rnk = 1 ORDER BY Country;</code></pre>
+<p><code>WITH name AS (...)</code> is a CTE (Common Table Expression), a
+named subquery that makes long queries readable.</p>
+<p>To finish the project, write a one-page report: the three most
+valuable markets, the genre to promote in each, and the customers to
+target with a loyalty offer. Back each point with a query result.
+Optional: load the query results into Pandas and draw bar charts with
+the skills from Module 2.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>SQL</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Create table</td>
+<td><code>CREATE TABLE t (id INT PRIMARY KEY, ...);</code></td>
+</tr>
+<tr class="even">
+<td>Add column</td>
+<td><code>ALTER TABLE t ADD COLUMN c TYPE;</code></td>
+</tr>
+<tr class="odd">
+<td>Insert</td>
+<td><code>INSERT INTO t (a, b) VALUES (1, 2), (3, 4);</code></td>
+</tr>
+<tr class="even">
+<td>Read</td>
+<td><code>SELECT a, b FROM t WHERE ... ORDER BY ... LIMIT n;</code></td>
+</tr>
+<tr class="odd">
+<td>Unique values</td>
+<td><code>SELECT DISTINCT a FROM t;</code></td>
+</tr>
+<tr class="even">
+<td>Range / list</td>
+<td><code>BETWEEN x AND y</code>, <code>IN (...)</code>,
+<code>LIKE 'A%'</code>, <code>IS NULL</code></td>
+</tr>
+<tr class="odd">
+<td>Update / delete</td>
+<td><code>UPDATE t SET a = 1 WHERE ...;</code>
+<code>DELETE FROM t WHERE ...;</code></td>
+</tr>
+<tr class="even">
+<td>Totals</td>
+<td><code>COUNT, SUM, AVG, MIN, MAX</code> + <code>GROUP BY</code> +
+<code>HAVING</code></td>
+</tr>
+<tr class="odd">
+<td>Join</td>
+<td><code>FROM a JOIN b ON a.id = b.a_id</code> (INNER, LEFT,
+RIGHT)</td>
+</tr>
+<tr class="even">
+<td>Subquery</td>
+<td><code>WHERE x &gt; (SELECT AVG(x) FROM t)</code></td>
+</tr>
+<tr class="odd">
+<td>Rank</td>
+<td><code>RANK() OVER (PARTITION BY g ORDER BY v DESC)</code></td>
+</tr>
+<tr class="even">
+<td>Python → SQL</td>
+<td><code>df.to_sql(...)</code>,
+<code>pd.read_sql(query, engine)</code></td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 5 takes data out of tables and into exploratory data
+analysis: finding patterns, problems and stories in five real
+datasets.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-03-ai-and-prompting.html"><small>← Previous</small>Module 3 · AI, APIs & prompting</a>
+<a href="module-05-eda.html"><small>Next →</small>Module 5 · Exploratory data analysis</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

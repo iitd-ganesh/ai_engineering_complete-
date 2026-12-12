@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 11 · Deep learning for AI engineers</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 11 of the AI Engineer course: foundations of neural networks,
+training and optimisation (vanishing and exploding gradients, batch
+norm, dropout, initialisation, hyperparameters), CNNs, RNNs, LSTMs and
+GRUs, transformers and attention, generative models (VAE, GAN,
+diffusion), and MLOps for deep learning (quantisation, pruning, GPUs,
+Docker, FastAPI, Triton), with a model deployment project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 11 · DL for AI
+engineers</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-foundations-in-one-page"
+id="toc-part-1.-foundations-in-one-page">Part 1. Foundations, in one
+page</a></li>
+<li><a href="#part-2.-training-deep-networks-well"
+id="toc-part-2.-training-deep-networks-well">Part 2. Training deep
+networks well</a>
+<ul>
+<li><a href="#problem-1-vanishing-and-exploding-gradients"
+id="toc-problem-1-vanishing-and-exploding-gradients">Problem 1:
+vanishing and exploding gradients</a></li>
+<li><a href="#problem-2-overfitting"
+id="toc-problem-2-overfitting">Problem 2: overfitting</a></li>
+<li><a href="#problem-3-unstable-or-slow-training"
+id="toc-problem-3-unstable-or-slow-training">Problem 3: unstable or slow
+training</a></li>
+<li><a href="#problem-4-choosing-hyperparameters"
+id="toc-problem-4-choosing-hyperparameters">Problem 4: choosing
+hyperparameters</a></li>
+</ul></li>
+<li><a href="#part-3.-cnns-for-computer-vision"
+id="toc-part-3.-cnns-for-computer-vision">Part 3. CNNs for computer
+vision</a></li>
+<li><a href="#part-4.-rnns-and-sequence-modelling"
+id="toc-part-4.-rnns-and-sequence-modelling">Part 4. RNNs and sequence
+modelling</a></li>
+<li><a href="#part-5.-transformers-and-attention"
+id="toc-part-5.-transformers-and-attention">Part 5. Transformers and
+attention</a></li>
+<li><a href="#part-6.-generative-deep-models"
+id="toc-part-6.-generative-deep-models">Part 6. Generative deep
+models</a></li>
+<li><a href="#part-7.-mlops-from-notebook-to-users"
+id="toc-part-7.-mlops-from-notebook-to-users">Part 7. MLOps: from
+notebook to users</a>
+<ul>
+<li><a href="#making-models-smaller-and-faster"
+id="toc-making-models-smaller-and-faster">Making models smaller and
+faster</a></li>
+<li><a href="#hardware" id="toc-hardware">Hardware</a></li>
+<li><a href="#serving-options" id="toc-serving-options">Serving
+options</a></li>
+<li><a href="#monitoring" id="toc-monitoring">Monitoring</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-deploy-an-image-classifier-as-an-api"
+id="toc-project-deploy-an-image-classifier-as-an-api">Project: Deploy an
+image classifier as an API</a>
+<ul>
+<li><a href="#step-1.-the-model" id="toc-step-1.-the-model">Step 1. The
+model</a></li>
+<li><a href="#step-2.-the-api" id="toc-step-2.-the-api">Step 2. The
+API</a></li>
+<li><a href="#step-3.-docker" id="toc-step-3.-docker">Step 3.
+Docker</a></li>
+<li><a href="#step-4.-measure-and-optimise"
+id="toc-step-4.-measure-and-optimise">Step 4. Measure and
+optimise</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 11: Deep learning for AI engineers</h1>
+<p class="subtitle">See the whole deep learning family in one picture,
+from the perceptron to transformers and diffusion models, and learn how
+to take a trained model into production.</p>
+<div class="meta"><span>Level 3 · Deep learning, NLP &amp; computer
+vision</span><span>Study time: about 3 weeks</span><span>Project: Deploy
+an image classifier as an API</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Module 10 taught you to build and train networks. This module steps
+back and connects the pieces: why each architecture exists, which
+problem it solved, and what an AI engineer (as opposed to a researcher)
+has to do to make a model useful to real users.</p>
+<p>The focus is on understanding. Code is kept short. Where a topic has
+its own module later (RNNs in 17, LSTMs in 18, transformers in 16, CNNs
+in 20), this page gives the big picture and the later module goes
+deeper.</p>
+<figure>
+<svg viewBox="0 0 720 330" role="img" aria-label="Map of deep learning architectures" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="k1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="270" y="10" width="180" height="56" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="360" y="34" font-weight="700" font-size="15">Neuron
+/ perceptron</text><text x="360" y="54" font-size="12">weights, bias,
+activation</text>
+<rect x="270" y="100" width="180" height="56" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="360" y="124" font-weight="700" font-size="15">Dense
+network (MLP)</text><text x="360" y="144" font-size="12">tables of
+numbers</text>
+<rect x="10" y="200" width="160" height="62" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="90" y="224" font-weight="700" font-size="15">CNN</text><text x="90" y="244" font-size="12">images,
+grids</text>
+<rect x="190" y="200" width="160" height="62" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="270" y="224" font-weight="700" font-size="15">RNN
+→ LSTM / GRU</text><text x="270" y="244" font-size="12">sequences, step
+by step</text>
+<rect x="370" y="200" width="160" height="62" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="450" y="224" font-weight="700" font-size="15">Transformer</text><text x="450" y="244" font-size="12">attention,
+all at once</text>
+<rect x="550" y="200" width="160" height="62" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="630" y="224" font-weight="700" font-size="15">Generative
+models</text><text x="630" y="244" font-size="12">VAE, GAN,
+diffusion</text>
+<rect x="350" y="280" width="200" height="40" rx="10" fill="#fff7ed" stroke="#d97706"/><text x="450" y="305" font-size="13" font-weight="700">LLMs:
+GPT, Claude, Gemini</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#k1)"><path d="M360 66V96"/><path d="M300 156L110 196"/><path d="M340 156L280 196"/><path d="M380 156L440 196"/><path d="M420 156L610 196"/><path d="M350 231H366"/><path d="M450 262V276"/></g>
+<text x="358" y="190" font-size="11" fill="#475569" text-anchor="middle">replaced
+by</text>
+</svg>
+<figcaption>
+Every architecture is built from the same neurons. They differ in how
+neurons are connected, which matches the shape of the data.
+</figcaption>
+</figure>
+<h2 id="part-1.-foundations-in-one-page">Part 1. Foundations, in one
+page</h2>
+<p>You met all of this in Module 10. Here is the chain of ideas in plain
+words, so the rest of the module has a base.</p>
+<ol type="1">
+<li>From linear regression to a neuron. Linear regression computes w·x +
+b. A neuron does the same and then applies an activation function. With
+a sigmoid activation, one neuron is logistic regression.</li>
+<li>From one neuron to a network. Stack neurons in layers. The
+activations between layers are what let the network learn curves instead
+of only straight lines.</li>
+<li>Forward propagation. Data flows from inputs through each layer to a
+prediction.</li>
+<li>Loss function. A single number for how wrong the predictions are:
+mean squared error for numbers, cross-entropy for classes.</li>
+<li>Backpropagation. The chain rule from calculus gives, for every
+weight, how much the loss would change if that weight changed a little
+(its gradient).</li>
+<li>Gradient descent. Move every weight a small step against its
+gradient. Repeat over many mini-batches and epochs.</li>
+</ol>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Building block</th>
+<th>What it is</th>
+<th>Learned or chosen?</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Weights</td>
+<td>Strength of each connection</td>
+<td>Learned</td>
+</tr>
+<tr class="even">
+<td>Biases</td>
+<td>A shift added in each neuron</td>
+<td>Learned</td>
+</tr>
+<tr class="odd">
+<td>Activation</td>
+<td>Non-linear squeeze (ReLU, sigmoid, tanh, GELU)</td>
+<td>Chosen</td>
+</tr>
+<tr class="even">
+<td>Loss</td>
+<td>Measure of error</td>
+<td>Chosen</td>
+</tr>
+<tr class="odd">
+<td>Optimiser</td>
+<td>Rule for updating weights (SGD, Adam, AdamW)</td>
+<td>Chosen</td>
+</tr>
+<tr class="even">
+<td>Learning rate, batch size, epochs</td>
+<td>Training settings (hyperparameters)</td>
+<td>Chosen</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-2.-training-deep-networks-well">Part 2. Training deep
+networks well</h2>
+<p>Deep networks are powerful but fragile to train. Four problems come
+up again and again, and each has a standard fix.</p>
+<h3 id="problem-1-vanishing-and-exploding-gradients">Problem 1:
+vanishing and exploding gradients</h3>
+<p>Backpropagation multiplies gradients layer by layer. If each layer
+multiplies by a number smaller than 1 (as sigmoid and tanh do when
+saturated), the gradient shrinks towards zero by the time it reaches the
+early layers, and they stop learning. If each multiplies by more than 1,
+the gradient blows up and training crashes into NaN values.</p>
+<figure>
+<svg viewBox="0 0 720 220" role="img" aria-label="Vanishing and exploding gradients" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="14" font-weight="700"><text x="20" y="25">Gradient size
+flowing back through 6 layers</text></g>
+<g font-size="13" fill="#475569"><text x="20" y="200">layer 6 (output) ←
+… ← layer 1 (input)</text></g>
+<g fill="#2563eb"><rect x="60" y="110" width="60" height="16"/><rect x="140" y="110" width="30" height="16"/><rect x="190" y="110" width="15" height="16"/><rect x="225" y="110" width="8" height="16"/><rect x="253" y="110" width="4" height="16"/><rect x="277" y="110" width="2" height="16"/></g>
+<text x="60" y="100" font-size="13" fill="#2563eb" font-weight="700">×
+0.5 each layer → vanishes (early layers barely learn)</text>
+<g fill="#db2777"><rect x="60" y="160" width="10" height="16"/><rect x="90" y="160" width="20" height="16"/><rect x="130" y="160" width="40" height="16"/><rect x="190" y="160" width="80" height="16"/><rect x="290" y="160" width="160" height="16"/><rect x="470" y="160" width="230" height="16"/></g>
+<text x="60" y="152" font-size="13" fill="#db2777" font-weight="700">× 2
+each layer → explodes (training becomes unstable)</text>
+<g font-size="13"><text x="420" y="60" font-weight="700">Fixes</text><text x="420" y="80">ReLU-family
+activations · He / Xavier init</text><text x="420" y="100">batch norm ·
+residual (skip) connections</text><text x="420" y="120">gradient
+clipping · LSTM / GRU gates</text></g>
+</svg>
+<figcaption>
+Small multiplications compound into nothing; large ones compound into
+chaos.
+</figcaption>
+</figure>
+<h3 id="problem-2-overfitting">Problem 2: overfitting</h3>
+<p>A network with millions of weights can memorise its training data.
+Signs: training loss keeps falling while validation loss rises. Fixes,
+in the order to try them: more data or data augmentation, dropout,
+weight decay (L2), early stopping, a smaller model.</p>
+<h3 id="problem-3-unstable-or-slow-training">Problem 3: unstable or slow
+training</h3>
+<p>Batch normalisation rescales each layer’s inputs within a mini-batch
+so later layers see a steady range of values. Layer normalisation does
+the same across a single example’s features and is what transformers
+use. Both let you use higher learning rates and reach good results in
+fewer epochs.</p>
+<h3 id="problem-4-choosing-hyperparameters">Problem 4: choosing
+hyperparameters</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hyperparameter</th>
+<th>Good starting point</th>
+<th>If training is…</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Learning rate</td>
+<td>1e-3 for Adam, 3e-4 for transformers</td>
+<td>Loss jumps or is NaN: lower it. Loss falls very slowly: raise
+it.</td>
+</tr>
+<tr class="even">
+<td>Batch size</td>
+<td>32 to 256</td>
+<td>Out of GPU memory: lower it (and lower the learning rate a
+little).</td>
+</tr>
+<tr class="odd">
+<td>Epochs</td>
+<td>Enough that early stopping triggers</td>
+<td>Validation loss rising: stop earlier.</td>
+</tr>
+<tr class="even">
+<td>Dropout</td>
+<td>0.1 to 0.5</td>
+<td>Overfitting: raise it. Underfitting: lower it.</td>
+</tr>
+<tr class="odd">
+<td>Weight decay</td>
+<td>1e-4 to 1e-2 (AdamW)</td>
+<td>Overfitting: raise it.</td>
+</tr>
+</tbody>
+</table>
+<p>A learning-rate finder (increase the rate each batch and plot loss)
+and a warm-up period (start small, ramp up) are two cheap tricks that
+make training much more reliable.</p>
+<div class="tip">
+<p>Change one thing at a time and keep a log of each run (settings and
+validation score). Tools like TensorBoard, Weights &amp; Biases or
+MLflow do this for you.</p>
+</div>
+<h2 id="part-3.-cnns-for-computer-vision">Part 3. CNNs for computer
+vision</h2>
+<p>Images are grids where nearby pixels belong together. A convolutional
+layer slides small filters across the image, so the same feature
+detector (an edge, a corner, a patch of fur) is used everywhere. Pooling
+shrinks the map. Stacking layers builds a spatial hierarchy: edges, then
+textures, then parts, then whole objects.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Term</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Convolution</td>
+<td>A small filter multiplied with each patch of the image and
+summed</td>
+</tr>
+<tr class="even">
+<td>Stride</td>
+<td>How far the filter moves each step; stride 2 halves the size</td>
+</tr>
+<tr class="odd">
+<td>Padding</td>
+<td>Zeros added around the border to control output size</td>
+</tr>
+<tr class="even">
+<td>Pooling</td>
+<td>Keep the max (or average) of each small block</td>
+</tr>
+<tr class="odd">
+<td>Receptive field</td>
+<td>How much of the original image one deep neuron “sees”</td>
+</tr>
+</tbody>
+</table>
+<p>Classic architectures to know: ResNet (skip connections let networks
+reach 100+ layers) and EfficientNet (scales depth, width and image
+resolution together, giving strong accuracy for its size). Vision
+transformers (ViT) now compete with CNNs on large datasets. For object
+detection, models such as YOLO and Faster R-CNN predict boxes and labels
+(Module 10, Part 5 and 6).</p>
+<h2 id="part-4.-rnns-and-sequence-modelling">Part 4. RNNs and sequence
+modelling</h2>
+<p>Text, speech, sensor readings and prices are sequences: order carries
+meaning. A recurrent network reads one item per time step and carries a
+hidden state, a running memory of what it has seen.</p>
+<figure>
+<svg viewBox="0 0 720 210" role="img" aria-label="RNN unrolled" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="k2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle" font-size="14">
+<g fill="#dbeafe" stroke="#2563eb" stroke-width="2"><rect x="60" y="80" width="100" height="50" rx="10"/><rect x="230" y="80" width="100" height="50" rx="10"/><rect x="400" y="80" width="100" height="50" rx="10"/><rect x="570" y="80" width="100" height="50" rx="10"/></g>
+<g font-weight="700"><text x="110" y="110">RNN
+cell</text><text x="280" y="110">RNN
+cell</text><text x="450" y="110">RNN
+cell</text><text x="620" y="110">RNN cell</text></g>
+<g><text x="110" y="190">“the”</text><text x="280" y="190">“movie”</text><text x="450" y="190">“was”</text><text x="620" y="190">“great”</text></g>
+<g fill="#16a34a" font-weight="700"><text x="195" y="96">h₁</text><text x="365" y="96">h₂</text><text x="535" y="96">h₃</text><text x="620" y="40">h₄
+→ positive</text></g> </g>
+<g stroke="#475569" stroke-width="2.5" fill="none" marker-end="url(#k2)"><path d="M110 172V134"/><path d="M280 172V134"/><path d="M450 172V134"/><path d="M620 172V134"/><path d="M160 105H226"/><path d="M330 105H396"/><path d="M500 105H566"/><path d="M620 80V50"/></g>
+<text x="20" y="20" font-size="13" fill="#475569">the same cell (same
+weights) is reused at every time step</text>
+</svg>
+<figcaption>
+An RNN “unrolled” over a sentence. The hidden state h carries
+information forward.
+</figcaption>
+</figure>
+<p>The weakness: information from early steps must survive many
+multiplications to influence late steps, so plain RNNs forget long-range
+context (the vanishing gradient again). Two gated designs fix much of
+this:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>Idea</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LSTM (1997)</td>
+<td>Adds a separate cell state, a “conveyor belt” of memory, with
+forget, input and output gates that decide what to drop, add and reveal
+(Module 18)</td>
+</tr>
+<tr class="even">
+<td>GRU (2014)</td>
+<td>A lighter LSTM with two gates (update and reset); often as good,
+faster to train</td>
+</tr>
+</tbody>
+</table>
+<p>The remaining limit is that every RNN processes tokens one after
+another. That makes training on huge datasets slow, because the steps
+cannot run in parallel.</p>
+<h2 id="part-5.-transformers-and-attention">Part 5. Transformers and
+attention</h2>
+<p>Attention lets every token look directly at every other token and
+decide how much each one matters to it. No memory has to be passed along
+a chain, so long-range links are easy, and all tokens can be processed
+in parallel on a GPU. That parallelism is what made today’s large
+language models possible.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="Self attention" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" text-anchor="middle">
+<g fill="#f1f5f9" stroke="#334155" stroke-width="1.5"><rect x="20" y="170" width="70" height="36" rx="8"/><rect x="100" y="170" width="80" height="36" rx="8"/><rect x="190" y="170" width="90" height="36" rx="8"/><rect x="290" y="170" width="80" height="36" rx="8"/><rect x="380" y="170" width="90" height="36" rx="8"/><rect x="480" y="170" width="50" height="36" rx="8"/><rect x="540" y="170" width="70" height="36" rx="8"/><rect x="620" y="170" width="80" height="36" rx="8"/></g>
+<text x="55" y="194">The</text><text x="140" y="194">animal</text><text x="235" y="194">didn’t</text><text x="330" y="194">cross</text><text x="425" y="194">because</text><text x="505" y="194" font-weight="700" fill="#db2777">it</text><text x="575" y="194">was</text><text x="660" y="194">tired</text>
+</g>
+<g fill="none" stroke="#db2777"><path d="M505 170 C460 60, 200 60, 140 166" stroke-width="7" stroke-opacity=".8"/><path d="M505 170 C580 110, 640 110, 660 166" stroke-width="4" stroke-opacity=".6"/><path d="M505 170 C470 130, 360 130, 330 166" stroke-width="1.5" stroke-opacity=".5"/><path d="M505 170 C480 120, 100 100, 55 166" stroke-width="1" stroke-opacity=".4"/></g>
+<g font-size="13" fill="#475569"><text x="230" y="60">thick line = high
+attention weight</text><text x="230" y="80">“it” attends mostly to
+“animal”, then “tired”</text></g>
+</svg>
+<figcaption>
+Self-attention: each word builds its meaning from the words it pays
+attention to.
+</figcaption>
+</figure>
+<p>Key pieces, explained fully in Module 16:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Piece</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Self-attention</td>
+<td>Each token mixes in information from all other tokens, weighted by
+relevance</td>
+</tr>
+<tr class="even">
+<td>Multi-head attention</td>
+<td>Several attention “heads” in parallel, each free to track a
+different kind of relationship (grammar, coreference, topic)</td>
+</tr>
+<tr class="odd">
+<td>Positional encoding</td>
+<td>Adds word-order information, since attention by itself ignores
+order</td>
+</tr>
+<tr class="even">
+<td>Encoder</td>
+<td>Reads the whole input and builds rich representations (BERT is
+encoder-only; good for classification and search)</td>
+</tr>
+<tr class="odd">
+<td>Decoder</td>
+<td>Generates output one token at a time, looking only at earlier tokens
+(GPT, Claude and most chat LLMs are decoder-only)</td>
+</tr>
+<tr class="even">
+<td>Encoder-decoder</td>
+<td>Encoder reads, decoder writes (T5, original translation
+transformer)</td>
+</tr>
+</tbody>
+</table>
+<h2 id="part-6.-generative-deep-models">Part 6. Generative deep
+models</h2>
+<p>Discriminative models answer “which class is this?”. Generative
+models learn what the data itself looks like, so they can produce new
+examples.</p>
+<figure>
+<svg viewBox="0 0 720 300" role="img" aria-label="VAE GAN diffusion compared" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="k3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="15" font-weight="700"><text x="20" y="28">VAE</text><text x="20" y="128">GAN</text><text x="20" y="228">Diffusion</text></g>
+<g font-size="13" text-anchor="middle">
+<rect x="100" y="10" width="80" height="34" rx="8" fill="#f1f5f9" stroke="#334155"/><text x="140" y="32">image</text>
+<rect x="210" y="10" width="90" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="255" y="32">encoder</text>
+<rect x="330" y="10" width="110" height="34" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="385" y="32">latent
+code z</text>
+<rect x="470" y="10" width="90" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="515" y="32">decoder</text>
+<rect x="590" y="10" width="110" height="34" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="645" y="32">reconstruction</text>
+<rect x="100" y="110" width="80" height="34" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="140" y="132">noise</text>
+<rect x="210" y="110" width="100" height="34" rx="8" fill="#dbeafe" stroke="#2563eb"/><text x="260" y="132">generator</text>
+<rect x="340" y="110" width="80" height="34" rx="8" fill="#fce7f3" stroke="#db2777"/><text x="380" y="132">fake</text>
+<rect x="450" y="110" width="120" height="34" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="510" y="132">discriminator</text>
+<rect x="600" y="110" width="100" height="34" rx="8" fill="#f1f5f9" stroke="#334155"/><text x="650" y="132">real
+or fake?</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#k3)"><path d="M180 27H206"/><path d="M300 27H326"/><path d="M440 27H466"/><path d="M560 27H586"/><path d="M180 127H206"/><path d="M310 127H336"/><path d="M420 127H446"/><path d="M570 127H596"/></g>
+<g>
+<rect x="100" y="205" width="60" height="60" fill="#16a34a" fill-opacity=".9"/><rect x="200" y="205" width="60" height="60" fill="#16a34a" fill-opacity=".6"/><rect x="300" y="205" width="60" height="60" fill="#94a3b8" fill-opacity=".6"/><rect x="400" y="205" width="60" height="60" fill="#94a3b8"/>
+<g fill="#fff" fill-opacity=".8"><circle cx="215" cy="220" r="3"/><circle cx="240" cy="250" r="3"/><circle cx="310" cy="215" r="3"/><circle cx="335" cy="240" r="3"/><circle cx="350" cy="225" r="3"/><circle cx="320" cy="255" r="3"/><circle cx="410" cy="215" r="3"/><circle cx="430" cy="230" r="3"/><circle cx="445" cy="210" r="3"/><circle cx="420" cy="255" r="3"/><circle cx="450" cy="245" r="3"/><circle cx="405" cy="240" r="3"/></g>
+</g>
+<path d="M170 196H460" stroke="#db2777" stroke-width="2" marker-end="url(#k3)"/><text x="315" y="190" font-size="12" text-anchor="middle" fill="#db2777">training:
+add noise step by step</text>
+<path d="M460 280H170" stroke="#2563eb" stroke-width="2" marker-end="url(#k3)"/><text x="315" y="296" font-size="12" text-anchor="middle" fill="#2563eb">generation:
+learn to remove noise step by step</text>
+<g font-size="12" fill="#475569"><text x="500" y="225">start from pure
+noise,</text><text x="500" y="242">denoise ~20–50
+steps,</text><text x="500" y="259">guided by a text prompt</text></g>
+</svg>
+<figcaption>
+Three ways to generate data.
+</figcaption>
+</figure>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Model</th>
+<th>How it learns</th>
+<th>Strengths</th>
+<th>Weaknesses</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Variational autoencoder (VAE)</td>
+<td>Compress data into a smooth latent space and rebuild it; sample new
+points from that space</td>
+<td>Stable training, meaningful latent space (good for
+interpolation)</td>
+<td>Outputs tend to be blurry</td>
+</tr>
+<tr class="even">
+<td>GAN</td>
+<td>Generator and discriminator compete (Module 10)</td>
+<td>Sharp, fast generation</td>
+<td>Unstable training, mode collapse</td>
+</tr>
+<tr class="odd">
+<td>Diffusion model</td>
+<td>Learn to reverse a gradual noising process</td>
+<td>Highest quality and variety, controllable with text prompts</td>
+<td>Slow (many denoising steps), expensive to train</td>
+</tr>
+</tbody>
+</table>
+<p>Stable Diffusion combines ideas: a VAE compresses images into a small
+latent space, a diffusion model denoises in that space (cheaper than
+full-size pixels), and a text encoder steers it with your prompt.</p>
+<h2 id="part-7.-mlops-from-notebook-to-users">Part 7. MLOps: from
+notebook to users</h2>
+<p>A model in a notebook helps nobody. MLOps is the engineering that
+gets it to users reliably, quickly and cheaply, and keeps it
+working.</p>
+<figure>
+<svg viewBox="0 0 720 200" role="img" aria-label="Deployment pipeline" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="k4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g font-size="13" text-anchor="middle">
+<rect x="5" y="40" width="100" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="55" y="70" font-weight="700">Trained</text><text x="55" y="88">model
+file</text>
+<rect x="125" y="40" width="110" height="70" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="180" y="70" font-weight="700">Optimise</text><text x="180" y="88">quantise,
+prune,</text><text x="180" y="103">export ONNX</text>
+<rect x="255" y="40" width="110" height="70" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="310" y="70" font-weight="700">Serve</text><text x="310" y="88">FastAPI
+or</text><text x="310" y="103">Triton server</text>
+<rect x="385" y="40" width="110" height="70" rx="10" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="440" y="70" font-weight="700">Package</text><text x="440" y="88">Docker
+image</text>
+<rect x="515" y="40" width="90" height="70" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/><text x="560" y="70" font-weight="700">Deploy</text><text x="560" y="88">cloud,
+GPU</text>
+<rect x="625" y="40" width="90" height="70" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2"/><text x="670" y="70" font-weight="700">Monitor</text><text x="670" y="88">latency,
+drift</text> </g>
+<g stroke="#475569" stroke-width="2" marker-end="url(#k4)"><path d="M105 75H121"/><path d="M235 75H251"/><path d="M365 75H381"/><path d="M495 75H511"/><path d="M605 75H621"/></g>
+<path d="M670 110 C670 175, 55 175, 55 114" stroke="#475569" stroke-width="2" fill="none" stroke-dasharray="6 4" marker-end="url(#k4)"/>
+<text x="360" y="190" text-anchor="middle" font-size="12" fill="#475569">when
+quality drops on new data, retrain and redeploy</text>
+</svg>
+<figcaption>
+The path from a trained model to a monitored service.
+</figcaption>
+</figure>
+<h3 id="making-models-smaller-and-faster">Making models smaller and
+faster</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Technique</th>
+<th>Idea</th>
+<th>Typical gain</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Quantisation</td>
+<td>Store weights (and sometimes activations) as 8-bit or 4-bit integers
+instead of 32-bit floats</td>
+<td>2 to 8 times smaller, faster on CPU, small accuracy loss</td>
+</tr>
+<tr class="even">
+<td>Pruning</td>
+<td>Remove weights or whole channels that contribute little</td>
+<td>Smaller, sometimes faster, needs fine-tuning after</td>
+</tr>
+<tr class="odd">
+<td>Knowledge distillation</td>
+<td>Train a small “student” model to copy a large “teacher”</td>
+<td>Much smaller model with most of the accuracy</td>
+</tr>
+<tr class="even">
+<td>ONNX export</td>
+<td>Save the model in an open format with optimised runtimes (ONNX
+Runtime, TensorRT)</td>
+<td>Faster inference, framework-independent</td>
+</tr>
+<tr class="odd">
+<td>Batching</td>
+<td>Process several requests together on the GPU</td>
+<td>Higher throughput</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<svg viewBox="0 0 720 150" role="img" aria-label="Quantisation" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="14"> <text x="20" y="30" font-weight="700">FP32 weight: 32
+bits</text> <g fill="#2563eb">
+<rect x="20" y="40" width="640" height="26" rx="4" fill-opacity=".85"/>
+</g> <text x="20" y="95" font-weight="700">INT8 weight: 8 bits (4×
+smaller)</text>
+<rect x="20" y="105" width="160" height="26" rx="4" fill="#16a34a" fill-opacity=".85"/>
+<text x="200" y="124" fill="#475569" font-size="13">0.7431 → scale and
+round → 95 (stored as a small integer)</text> </g>
+</svg>
+<figcaption>
+Quantisation trades a little precision for a lot of memory and speed.
+4-bit versions of LLMs are what let them run on laptops (Module 23).
+</figcaption>
+</figure>
+<h3 id="hardware">Hardware</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Hardware</th>
+<th>Good at</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>CPU</td>
+<td>Small models, low traffic, cheap</td>
+</tr>
+<tr class="even">
+<td>GPU (NVIDIA CUDA, Apple Metal)</td>
+<td>Thousands of parallel multiply-adds: training and serving deep
+models</td>
+</tr>
+<tr class="odd">
+<td>TPU (Google)</td>
+<td>Large-scale matrix maths in Google Cloud</td>
+</tr>
+<tr class="even">
+<td>NPUs / edge chips</td>
+<td>Phones, cameras and embedded devices</td>
+</tr>
+</tbody>
+</table>
+<h3 id="serving-options">Serving options</h3>
+<ul>
+<li>FastAPI: a Python web framework. Wrap <code>model.predict</code> in
+an HTTP endpoint in a few lines. Best for learning and small
+services.</li>
+<li>Triton Inference Server (NVIDIA): serves many models (PyTorch,
+TensorFlow, ONNX, TensorRT) on GPUs with automatic batching. Used at
+scale.</li>
+<li>Managed platforms: AWS SageMaker, Google Vertex AI, Azure ML,
+Hugging Face Inference Endpoints.</li>
+<li>Docker packages your code, model and exact library versions into one
+image that runs the same anywhere.</li>
+</ul>
+<h3 id="monitoring">Monitoring</h3>
+<p>Once live, track latency, error rate, and data drift: if the inputs
+start to look different from the training data (new phone cameras, new
+slang, a new customer group), accuracy can silently drop. Log
+predictions, sample some for human review, and retrain on fresh
+data.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Your 20-layer network with sigmoid activations trains, but the first
+layers’ weights hardly change. Why, and what would you change?
+</summary>
+Vanishing gradients: sigmoid’s derivative is at most 0.25, so gradients
+shrink at every layer. Switch to ReLU, use He initialisation, add batch
+norm, or add residual connections.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Why did transformers replace RNNs for language?
+</summary>
+Attention links any two tokens directly (no long chain to forget
+through), and all positions are processed in parallel, which makes
+training on huge datasets practical.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>When would you choose a VAE over a diffusion model?
+</summary>
+When you need a fast, stable model with a smooth latent space (for
+compression, interpolation or anomaly detection) and can accept less
+sharp outputs.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>A model takes 400 ms per request on CPU. Name three ways to speed it
+up.
+</summary>
+Quantise to INT8, export to ONNX Runtime, distil to a smaller model,
+batch requests, or serve on a GPU.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What does a skip (residual) connection do?
+</summary>
+Adds a block’s input to its output, giving gradients a direct path back
+so very deep networks train well.
+</details>
+<details>
+<summary>
+Batch norm vs layer norm?
+</summary>
+Batch norm normalises each feature across the examples in a mini-batch;
+layer norm normalises across the features of each single example (used
+in transformers).
+</details>
+<details>
+<summary>
+Encoder-only vs decoder-only transformer?
+</summary>
+Encoder-only (BERT) reads text to understand it; decoder-only (GPT,
+Claude) generates text one token at a time.
+</details>
+<details>
+<summary>
+What is data drift?
+</summary>
+When the data a live model receives changes from what it was trained on,
+which can silently reduce accuracy.
+</details>
+<h2 id="project-deploy-an-image-classifier-as-an-api">Project: Deploy an
+image classifier as an API</h2>
+<div class="project">
+<p><strong>Goal.</strong> Take a pre-trained image model, wrap it in a
+FastAPI service, package it with Docker, and measure how fast it
+answers. Then make it faster with quantisation.</p>
+<p><strong>Skills used.</strong> Transfer learning, model export,
+FastAPI, Docker, latency measurement, INT8 quantisation.</p>
+</div>
+<h3 id="step-1.-the-model">Step 1. The model</h3>
+<p>Use a small pre-trained network so the project runs on any
+laptop.</p>
+<pre class="python"><code># model.py
+import torch
+from torchvision import models
+from PIL import Image
+
+weights = models.MobileNet_V3_Small_Weights.DEFAULT
+model = models.mobilenet_v3_small(weights=weights).eval()
+preprocess = weights.transforms()
+labels = weights.meta[&quot;categories&quot;]
+
+def predict(img: Image.Image, top_k: int = 3):
+    x = preprocess(img.convert(&quot;RGB&quot;)).unsqueeze(0)
+    with torch.no_grad():
+        probs = model(x).softmax(1)[0]
+    p, idx = probs.topk(top_k)
+    return [{&quot;label&quot;: labels[i], &quot;prob&quot;: round(float(q), 4)} for q, i in zip(p, idx)]</code></pre>
+<h3 id="step-2.-the-api">Step 2. The API</h3>
+<pre class="python"><code># app.py   run with: uvicorn app:app --reload
+import io, time
+from fastapi import FastAPI, UploadFile, File
+from PIL import Image
+from model import predict
+
+app = FastAPI(title=&quot;Image classifier&quot;)
+
+@app.get(&quot;/health&quot;)
+def health():
+    return {&quot;status&quot;: &quot;ok&quot;}
+
+@app.post(&quot;/predict&quot;)
+async def classify(file: UploadFile = File(...)):
+    img = Image.open(io.BytesIO(await file.read()))
+    t0 = time.perf_counter()
+    result = predict(img)
+    return {&quot;predictions&quot;: result, &quot;latency_ms&quot;: round((time.perf_counter() - t0) * 1000, 1)}</code></pre>
+<p>Open <code>http://127.0.0.1:8000/docs</code>: FastAPI generates a
+test page where you can upload an image.</p>
+<h3 id="step-3.-docker">Step 3. Docker</h3>
+<pre class="dockerfile"><code># Dockerfile
+FROM python:3.12-slim
+WORKDIR /app
+RUN pip install --no-cache-dir torch torchvision --index-url https://download.pytorch.org/whl/cpu \
+ &amp;&amp; pip install --no-cache-dir fastapi uvicorn python-multipart pillow
+COPY model.py app.py ./
+EXPOSE 8000
+CMD [&quot;uvicorn&quot;, &quot;app:app&quot;, &quot;--host&quot;, &quot;0.0.0.0&quot;, &quot;--port&quot;, &quot;8000&quot;]</code></pre>
+<pre class="bash"><code>docker build -t img-api .
+docker run -p 8000:8000 img-api
+curl -F &quot;file=@cat.jpg&quot; http://localhost:8000/predict</code></pre>
+<h3 id="step-4.-measure-and-optimise">Step 4. Measure and optimise</h3>
+<ol type="1">
+<li>Send 50 requests and record the median and 95th-percentile
+latency.</li>
+<li>Apply dynamic INT8 quantisation to the linear layers
+(<code>torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)</code>)
+or export to ONNX and serve with ONNX Runtime. Compare latency, file
+size and the top-1 prediction on 20 test images.</li>
+<li>Write a short README: how to run it, the measured latencies before
+and after, and what you would monitor in production.</li>
+</ol>
+<p>Extensions: swap in your own fine-tuned CIFAR model from Module 10;
+add a simple HTML upload page; deploy the container to a free cloud tier
+(Render, Railway, Hugging Face Spaces with Docker).</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Vanishing gradients</td>
+<td>ReLU, good init, batch norm, residuals, LSTM gates</td>
+</tr>
+<tr class="even">
+<td>Exploding gradients</td>
+<td>Gradient clipping, lower learning rate</td>
+</tr>
+<tr class="odd">
+<td>Overfitting</td>
+<td>Augment, dropout, weight decay, early stopping</td>
+</tr>
+<tr class="even">
+<td>CNN</td>
+<td>Filters + pooling for grids; ResNet, EfficientNet</td>
+</tr>
+<tr class="odd">
+<td>RNN / LSTM / GRU</td>
+<td>Sequences step by step with a hidden state</td>
+</tr>
+<tr class="even">
+<td>Transformer</td>
+<td>Attention over all tokens at once; basis of LLMs</td>
+</tr>
+<tr class="odd">
+<td>VAE / GAN / diffusion</td>
+<td>Encode-decode / compete / denoise</td>
+</tr>
+<tr class="even">
+<td>Faster inference</td>
+<td>Quantise, prune, distil, ONNX, batch, GPU</td>
+</tr>
+<tr class="odd">
+<td>Serving</td>
+<td>FastAPI (simple), Triton (scale), Docker (packaging)</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 12 focuses on language: from text cleaning and word
+embeddings to speech projects.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-10-deep-learning.html"><small>← Previous</small>Module 10 · Deep learning</a>
+<a href="module-12-nlp.html"><small>Next →</small>Module 12 · NLP</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

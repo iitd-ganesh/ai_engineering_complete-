@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 14 · AI workflow automation</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 14 of the AI Engineer course: what AI automation is, workflows vs
+agents vs pipelines, triggers and actions, email drafting and triage,
+meeting transcription and action items, document and form extraction,
+monitoring revenue and feedback with sentiment analysis, connecting AI
+to Google Sheets and APIs, scheduling social media posts, and avoiding
+common automation mistakes, with an AI office assistant project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 14 · AI
+automation</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#unit-1.-introduction-what-ai-automation-means"
+id="toc-unit-1.-introduction-what-ai-automation-means">Unit 1.
+Introduction: what AI automation means</a>
+<ul>
+<li><a href="#automation-before-and-after-ai"
+id="toc-automation-before-and-after-ai">Automation before and after
+AI</a></li>
+<li><a href="#workflows-agents-and-pipelines"
+id="toc-workflows-agents-and-pipelines">Workflows, agents and
+pipelines</a></li>
+<li><a href="#the-anatomy-of-any-workflow"
+id="toc-the-anatomy-of-any-workflow">The anatomy of any
+workflow</a></li>
+<li><a href="#one-helper-used-in-every-example"
+id="toc-one-helper-used-in-every-example">One helper used in every
+example</a></li>
+</ul></li>
+<li><a href="#unit-2.-communication-automation"
+id="toc-unit-2.-communication-automation">Unit 2. Communication
+automation</a>
+<ul>
+<li><a href="#email-triage-and-drafting"
+id="toc-email-triage-and-drafting">Email triage and drafting</a></li>
+<li><a href="#message-handling-and-organisation"
+id="toc-message-handling-and-organisation">Message handling and
+organisation</a></li>
+</ul></li>
+<li><a href="#unit-3.-meetings-and-text-processing"
+id="toc-unit-3.-meetings-and-text-processing">Unit 3. Meetings and text
+processing</a></li>
+<li><a href="#unit-4.-document-handling"
+id="toc-unit-4.-document-handling">Unit 4. Document handling</a></li>
+<li><a href="#unit-5.-monitoring-and-analysis"
+id="toc-unit-5.-monitoring-and-analysis">Unit 5. Monitoring and
+analysis</a>
+<ul>
+<li><a href="#tracking-numbers" id="toc-tracking-numbers">Tracking
+numbers</a></li>
+<li><a href="#sentiment-analysis-on-feedback"
+id="toc-sentiment-analysis-on-feedback">Sentiment analysis on
+feedback</a></li>
+</ul></li>
+<li><a href="#unit-6.-data-integration-sheets-and-apis"
+id="toc-unit-6.-data-integration-sheets-and-apis">Unit 6. Data
+integration: sheets and APIs</a>
+<ul>
+<li><a href="#what-an-api-is-in-one-paragraph"
+id="toc-what-an-api-is-in-one-paragraph">What an API is, in one
+paragraph</a></li>
+<li><a href="#google-sheets-as-the-database"
+id="toc-google-sheets-as-the-database">Google Sheets as the
+database</a></li>
+</ul></li>
+<li><a href="#unit-7.-multimedia-automation"
+id="toc-unit-7.-multimedia-automation">Unit 7. Multimedia automation</a>
+<ul>
+<li><a href="#scheduling-and-managing-posts"
+id="toc-scheduling-and-managing-posts">Scheduling and managing
+posts</a></li>
+<li><a href="#avoiding-common-errors"
+id="toc-avoiding-common-errors">Avoiding common errors</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-ai-office-assistant"
+id="toc-project-ai-office-assistant">Project: AI office assistant</a>
+<ul>
+<li><a href="#step-1.-folder-layout" id="toc-step-1.-folder-layout">Step
+1. Folder layout</a></li>
+<li><a href="#step-2.-the-main-run" id="toc-step-2.-the-main-run">Step
+2. The main run</a></li>
+<li><a href="#step-3.-schedule-it" id="toc-step-3.-schedule-it">Step 3.
+Schedule it</a></li>
+<li><a href="#step-4.-measure-it" id="toc-step-4.-measure-it">Step 4.
+Measure it</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 14: AI workflow automation</h1>
+<p class="subtitle">Use AI to take repetitive work off people’s plates:
+emails, meetings, documents, feedback, spreadsheets and social posts,
+with a human still in charge.</p>
+<div class="meta"><span>Level 3 · Deep learning, NLP &amp; computer
+vision</span><span>Study time: about 2 weeks</span><span>Project: AI
+office assistant (inbox, meetings, tasks)</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Every office has work that follows the same steps every day: read an
+email, decide what it is, reply or forward it; sit in a meeting, write
+down who promised what; copy numbers from a PDF into a spreadsheet.
+Plain software could automate these only if the input was perfectly
+structured. Language models change that, because they can read messy
+text and produce tidy output.</p>
+<p>This module follows the seven syllabus units. Each one explains a
+type of automation, shows the shape of the workflow as a diagram, and
+gives a short Python example using the Claude API (Module 3). At the end
+you build one assistant that combines several units.</p>
+<p>The same ideas work in no-code tools such as n8n, Zapier and Make.
+Where it helps, the module shows how a workflow would look there
+too.</p>
+<h2 id="unit-1.-introduction-what-ai-automation-means">Unit 1.
+Introduction: what AI automation means</h2>
+<h3 id="automation-before-and-after-ai">Automation before and after
+AI</h3>
+<p>Classic automation follows fixed rules: “if the subject contains
+‘invoice’, move it to the Invoices folder”. It is fast and predictable,
+but it breaks the moment someone writes “bill” instead of “invoice”. AI
+automation puts a model at the steps that need judgement (reading,
+classifying, summarising, writing) and keeps ordinary code for
+everything else.</p>
+<h3 id="workflows-agents-and-pipelines">Workflows, agents and
+pipelines</h3>
+<p>These three words get mixed up. They describe how much the AI decides
+for itself.</p>
+<figure>
+<svg viewBox="0 0 740 260" role="img" aria-label="Pipelines, workflows and agents" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="w1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="10" width="230" height="205" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="125" y="38" font-weight="700" font-size="16">Pipeline</text>
+<rect x="255" y="10" width="230" height="205" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="370" y="38" font-weight="700" font-size="16">Workflow</text>
+<rect x="500" y="10" width="230" height="205" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="615" y="38" font-weight="700" font-size="16">Agent</text>
+</g> <g font-size="13" text-anchor="middle">
+<rect x="30" y="60" width="50" height="30" rx="6" fill="#fff" stroke="#475569"/><text x="55" y="80">A</text><rect x="100" y="60" width="50" height="30" rx="6" fill="#fff" stroke="#475569"/><text x="125" y="80">B</text><rect x="170" y="60" width="50" height="30" rx="6" fill="#fff" stroke="#475569"/><text x="195" y="80">C</text>
+<rect x="275" y="60" width="50" height="30" rx="6" fill="#fff" stroke="#2563eb"/><text x="300" y="80">read</text><rect x="345" y="60" width="50" height="30" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="370" y="80">AI</text>
+<rect x="415" y="45" width="55" height="26" rx="6" fill="#fff" stroke="#2563eb"/><text x="442" y="63">reply</text><rect x="415" y="80" width="55" height="26" rx="6" fill="#fff" stroke="#2563eb"/><text x="442" y="98">forward</text>
+<circle cx="615" cy="95" r="30" fill="#fef3c7" stroke="#d97706"/><text x="615" y="100" font-weight="700">LLM</text>
+<rect x="520" y="55" width="50" height="24" rx="6" fill="#fff" stroke="#db2777"/><text x="545" y="72">search</text><rect x="660" y="55" width="50" height="24" rx="6" fill="#fff" stroke="#db2777"/><text x="685" y="72">email</text><rect x="590" y="140" width="50" height="24" rx="6" fill="#fff" stroke="#db2777"/><text x="615" y="157">sheet</text>
+</g>
+<g stroke="#475569" stroke-width="1.6" fill="none" marker-end="url(#w1)"><path d="M80 75H96"/><path d="M150 75H166"/><path d="M325 75H341"/><path d="M395 70L411 60"/><path d="M395 80L411 92"/></g>
+<g stroke="#db2777" stroke-width="1.6" fill="none"><path d="M570 67L588 82"/><path d="M660 67L642 82"/><path d="M615 125V138"/></g>
+<g font-size="13" fill="#334155" text-anchor="middle">
+<text x="125" y="130">fixed steps, same
+order</text><text x="125" y="150">every time, data
+flows</text><text x="125" y="170">through; no
+decisions</text><text x="125" y="200" fill="#475569">e.g. nightly
+report</text> <text x="370" y="130">you design the
+steps;</text><text x="370" y="150">AI makes a choice
+or</text><text x="370" y="170">writes text at some
+steps</text><text x="370" y="200" fill="#475569">e.g. email
+triage</text> <text x="615" y="185">AI picks which tools
+to</text><text x="615" y="203" fill="#475569">use, in what order, until
+done</text> </g>
+<text x="370" y="248" font-size="13" fill="#475569" text-anchor="middle">more
+predictable and cheaper ◀──────────▶ more flexible, harder to
+test</text>
+</svg>
+<figcaption>
+Start with the most predictable option that does the job. Most business
+automation is a workflow, not an agent. Agents are covered in Modules
+15, 21 and 25.
+</figcaption>
+</figure>
+<h3 id="the-anatomy-of-any-workflow">The anatomy of any workflow</h3>
+<p>Every automation, in code or in a no-code tool, has the same three
+parts.</p>
+<ol type="1">
+<li>Trigger: what starts it. A new email, a form submission, a file
+dropped in a folder, a time of day (“every Monday 9 am”), or a webhook
+(another app calling your URL).</li>
+<li>Steps: what happens to the data. Fetch more information, call an AI
+model, transform the result, check a condition.</li>
+<li>Actions: what changes in the world. Send a reply, add a row to a
+sheet, create a task, post to social media.</li>
+</ol>
+<figure>
+<svg viewBox="0 0 740 170" role="img" aria-label="Trigger, steps, actions" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="w2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="40" width="130" height="70" rx="35" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="75" y="70" font-weight="700" font-size="15">Trigger</text><text x="75" y="90" font-size="13">new
+form entry</text>
+<rect x="175" y="40" width="120" height="70" rx="12" fill="#f1f5f9" stroke="#475569" stroke-width="2"/><text x="235" y="70" font-weight="700" font-size="15">Fetch</text><text x="235" y="90" font-size="13">customer
+history</text>
+<rect x="330" y="40" width="120" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="390" y="70" font-weight="700" font-size="15">AI
+step</text><text x="390" y="90" font-size="13">classify + draft</text>
+<path d="M545 40L600 75L545 110L490 75Z" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="545" y="80" font-size="13" font-weight="700">urgent?</text>
+<rect x="630" y="15" width="100" height="50" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="680" y="45" font-size="13" font-weight="700">alert
+on Slack</text>
+<rect x="630" y="90" width="100" height="50" rx="12" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="680" y="120" font-size="13" font-weight="700">add
+to sheet</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#w2)"><path d="M140 75H171"/><path d="M295 75H326"/><path d="M450 75H486"/><path d="M590 65L626 45"/><path d="M590 85L626 110"/></g>
+<g font-size="12" fill="#475569"><text x="600" y="40">yes</text><text x="600" y="120">no</text></g>
+<text x="370" y="160" font-size="13" fill="#475569" text-anchor="middle">In
+n8n or Zapier each box is a node you drag in. In Python each box is a
+function.</text>
+</svg>
+<figcaption>
+Trigger, steps, actions. Only one box here uses AI; the rest is ordinary
+plumbing.
+</figcaption>
+</figure>
+<h3 id="one-helper-used-in-every-example">One helper used in every
+example</h3>
+<p>All the examples below need the same thing: send text to the model
+and get back JSON in a fixed shape. Structured outputs guarantee the
+reply matches your schema, so the next step in the workflow never breaks
+on a badly formatted answer.</p>
+<pre class="python"><code># ai.py
+import json, anthropic
+client = anthropic.Anthropic()
+MODEL = &quot;claude-opus-5-5&quot;
+
+def ask_json(instructions, text, schema, max_tokens=1500):
+    resp = client.messages.create(
+        model=MODEL, max_tokens=max_tokens, system=instructions,
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text}],
+        output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: schema}})
+    return json.loads(&quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;))
+
+def ask_text(instructions, text, max_tokens=800):
+    resp = client.messages.create(model=MODEL, max_tokens=max_tokens, system=instructions,
+                                  messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: text}])
+    return &quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;)</code></pre>
+<h2 id="unit-2.-communication-automation">Unit 2. Communication
+automation</h2>
+<h3 id="email-triage-and-drafting">Email triage and drafting</h3>
+<p>Most inbox work is two decisions: what is this email, and what should
+happen next? Both are classification, which language models do well.
+Writing the reply is generation. Sending it is the risky part, so a
+person should approve it until you trust the system.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Email triage workflow" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="w3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="80" width="110" height="60" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="65" y="106" font-weight="700" font-size="15">New
+email</text><text x="65" y="125" font-size="13">trigger</text>
+<rect x="155" y="80" width="135" height="60" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="222" y="106" font-weight="700" font-size="15">AI
+classify</text><text x="222" y="125" font-size="13">type, urgency</text>
+<rect x="335" y="10" width="150" height="50" rx="10" fill="#f1f5f9" stroke="#475569"/><text x="410" y="32" font-size="14" font-weight="700">spam
+/ promo</text><text x="410" y="50" font-size="13">archive</text>
+<rect x="335" y="85" width="150" height="50" rx="10" fill="#dbeafe" stroke="#2563eb"/><text x="410" y="107" font-size="14" font-weight="700">routine
+question</text><text x="410" y="125" font-size="13">AI drafts a
+reply</text>
+<rect x="335" y="160" width="150" height="50" rx="10" fill="#fce7f3" stroke="#db2777"/><text x="410" y="182" font-size="14" font-weight="700">complaint
+/ urgent</text><text x="410" y="200" font-size="13">alert a
+person</text>
+<rect x="525" y="85" width="100" height="50" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="575" y="107" font-size="14" font-weight="700">Human</text><text x="575" y="125" font-size="13">approves</text>
+<rect x="655" y="85" width="75" height="50" rx="10" fill="#dcfce7" stroke="#16a34a"/><text x="692" y="115" font-size="14" font-weight="700">Send</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#w3)"><path d="M120 110H151"/><path d="M290 100L331 40"/><path d="M290 110H331"/><path d="M290 120L331 180"/><path d="M485 110H521"/><path d="M625 110H651"/></g>
+</svg>
+<figcaption>
+The AI sorts and drafts; a person still presses send. Remove the
+approval step only for low-risk categories, after weeks of checking
+drafts.
+</figcaption>
+</figure>
+<pre class="python"><code>from ai import ask_json, ask_text
+
+TRIAGE_SCHEMA = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;category&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;question&quot;, &quot;complaint&quot;, &quot;order&quot;, &quot;invoice&quot;, &quot;spam&quot;, &quot;other&quot;]},
+        &quot;urgency&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;low&quot;, &quot;medium&quot;, &quot;high&quot;]},
+        &quot;summary&quot;: {&quot;type&quot;: &quot;string&quot;},
+        &quot;needs_human&quot;: {&quot;type&quot;: &quot;boolean&quot;}},
+    &quot;required&quot;: [&quot;category&quot;, &quot;urgency&quot;, &quot;summary&quot;, &quot;needs_human&quot;],
+    &quot;additionalProperties&quot;: False}
+
+email = &quot;&quot;&quot;From: rahul@example.com
+Subject: Order 4521 still not delivered!!
+I paid 9 days ago and the tracking hasn&#39;t moved. This is the second time. I want a refund.&quot;&quot;&quot;
+
+t = ask_json(&quot;You triage emails for an online shop. needs_human is true for complaints, &quot;
+             &quot;refunds, legal or anything you are unsure about.&quot;, email, TRIAGE_SCHEMA)
+print(t)   # {&#39;category&#39;: &#39;complaint&#39;, &#39;urgency&#39;: &#39;high&#39;, &#39;summary&#39;: ..., &#39;needs_human&#39;: True}
+
+if t[&quot;category&quot;] == &quot;question&quot; and not t[&quot;needs_human&quot;]:
+    draft = ask_text(&quot;Write a short, friendly reply from the Support team. Use only facts in the &quot;
+                     &quot;email; if information is missing, say we will check and get back.&quot;, email)</code></pre>
+<p>Write the categories as an <code>enum</code>. The model then has to
+pick one of your labels, so routing code can use a simple
+<code>if</code>. Notice the instruction about missing facts: a drafting
+model that is not told this may invent an order status.</p>
+<h3 id="message-handling-and-organisation">Message handling and
+organisation</h3>
+<p>The same pattern organises any stream of messages: WhatsApp business
+chats, support tickets, Slack channels, form submissions. Classify,
+extract the key fields, then file or route. Two habits make it
+reliable:</p>
+<ul>
+<li>Process in batches on a schedule (every 15 minutes) rather than one
+call per message, when nobody is waiting. It is cheaper, and the Message
+Batches API halves the price for jobs that can wait up to a day.</li>
+<li>Keep a log table of every message, the AI’s label and the final
+human decision. It is your test set for improving the prompt later.</li>
+</ul>
+<h2 id="unit-3.-meetings-and-text-processing">Unit 3. Meetings and text
+processing</h2>
+<p>A one-hour meeting produces about 9,000 spoken words. Nobody reads
+that. What people need is a short summary, the decisions made, and a
+list of action items with an owner and a due date.</p>
+<figure>
+<svg viewBox="0 0 740 200" role="img" aria-label="Meeting to action items" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="w4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="10" y="50" width="120" height="70" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="70" y="80" font-weight="700" font-size="15">Recording</text><text x="70" y="100" font-size="13">60
+min audio</text>
+<rect x="165" y="50" width="130" height="70" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="230" y="80" font-weight="700" font-size="15">Transcript</text><text x="230" y="100" font-size="13">Whisper
+(Mod. 12)</text>
+<rect x="330" y="50" width="130" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="395" y="80" font-weight="700" font-size="15">AI
+extract</text><text x="395" y="100" font-size="13">JSON schema</text>
+</g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#w4)"><path d="M130 85H161"/><path d="M295 85H326"/><path d="M460 75L500 40"/><path d="M460 85H500"/><path d="M460 95L500 130"/></g>
+<g font-size="13">
+<rect x="505" y="20" width="225" height="40" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="517" y="45">summary:
+5 bullet points</text>
+<rect x="505" y="65" width="225" height="40" rx="8" fill="#f8fafc" stroke="#94a3b8"/><text x="517" y="90">decisions:
+“launch on 3 March”</text>
+<rect x="505" y="110" width="225" height="58" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="517" y="132">actions:
+Priya, fix login bug, Fri</text><text x="517" y="152"> Amit, send quote,
+Wed</text> </g>
+<text x="370" y="192" font-size="13" fill="#475569" text-anchor="middle">Action
+items then flow into a task tool or a sheet; the summary goes out by
+email.</text>
+</svg>
+<figcaption>
+Three outputs from one transcript. Asking for each as a separate JSON
+field keeps them clean and machine-readable.
+</figcaption>
+</figure>
+<pre class="python"><code>MEETING_SCHEMA = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+        &quot;summary&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
+        &quot;decisions&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}},
+        &quot;action_items&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {
+            &quot;type&quot;: &quot;object&quot;,
+            &quot;properties&quot;: {&quot;owner&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;task&quot;: {&quot;type&quot;: &quot;string&quot;},
+                           &quot;due&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;YYYY-MM-DD or &#39;not set&#39;&quot;}},
+            &quot;required&quot;: [&quot;owner&quot;, &quot;task&quot;, &quot;due&quot;], &quot;additionalProperties&quot;: False}}},
+    &quot;required&quot;: [&quot;summary&quot;, &quot;decisions&quot;, &quot;action_items&quot;], &quot;additionalProperties&quot;: False}
+
+notes = ask_json(&quot;Extract meeting notes. Only include action items someone clearly agreed to. &quot;
+                 &quot;Today is 2026-12-10; turn &#39;Friday&#39; into a date. Use &#39;not set&#39; if no date was said.&quot;,
+                 open(&quot;transcript.txt&quot;, encoding=&quot;utf-8&quot;).read(), MEETING_SCHEMA, max_tokens=3000)
+for a in notes[&quot;action_items&quot;]:
+    print(f&quot;{a[&#39;owner&#39;]:&lt;10} {a[&#39;due&#39;]:&lt;11} {a[&#39;task&#39;]}&quot;)</code></pre>
+<p>Two details make this work. Give the model today’s date, otherwise it
+cannot turn “Friday” into a date. And tell it to include only clear
+commitments, or every passing idea (“maybe we could…”) becomes a
+task.</p>
+<h2 id="unit-4.-document-handling">Unit 4. Document handling</h2>
+<p>Invoices, ID cards, application forms, resumes and contracts arrive
+as PDFs and photos. The goal is always the same: turn an unstructured
+document into a structured record.</p>
+<figure>
+<svg viewBox="0 0 740 220" role="img" aria-label="Document to structured data" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="w5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<rect x="20" y="20" width="160" height="185" rx="6" fill="#fff" stroke="#475569" stroke-width="2"/>
+<g font-size="12" fill="#475569"><text x="35" y="45" font-weight="700" fill="#0f172a">TAX
+INVOICE</text><text x="35" y="68">Sharma Traders,
+Pune</text><text x="35" y="86">Inv no:
+ST/2291</text><text x="35" y="104">Date:
+02-12-2026</text><text x="35" y="128">Steel rods
+₹42,000</text><text x="35" y="146">Transport
+₹3,500</text><text x="35" y="170">GST 18%
+₹8,190</text><text x="35" y="190" font-weight="700" fill="#0f172a">Total
+₹53,690</text></g>
+<rect x="230" y="80" width="150" height="70" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="305" y="110" font-weight="700" font-size="15" text-anchor="middle">Vision
+model</text><text x="305" y="130" font-size="13" text-anchor="middle">+
+JSON schema</text>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#w5)"><path d="M180 115H226"/><path d="M380 115H426"/></g>
+<rect x="430" y="25" width="300" height="175" rx="10" fill="#0f172a"/>
+<g font-family="ui-monospace,monospace" font-size="13" fill="#e2e8f0"><text x="445" y="50">{“vendor”:
+“Sharma Traders”,</text><text x="445" y="72"> “invoice_no”:
+“ST/2291”,</text><text x="445" y="94"> “date”:
+“2026-12-02”,</text><text x="445" y="116"> “subtotal”:
+45500,</text><text x="445" y="138"> “gst”:
+8190,</text><text x="445" y="160"> “total”: 53690}</text></g>
+<text x="580" y="190" font-size="12" fill="#86efac" text-anchor="middle">check:
+45500 + 8190 = 53690 ✓</text>
+</svg>
+<figcaption>
+Extraction plus a validation step. Code, not the model, checks that the
+numbers add up.
+</figcaption>
+</figure>
+<p>Modern vision models read the page image or PDF directly, which
+handles tables, stamps and handwriting better than OCR plus regex. The
+Claude API accepts PDFs as a <code>document</code> content block.</p>
+<pre class="python"><code>import base64, json
+from ai import client, MODEL
+
+INVOICE_SCHEMA = {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {&quot;vendor&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;invoice_no&quot;: {&quot;type&quot;: &quot;string&quot;},
+                   &quot;date&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;subtotal&quot;: {&quot;type&quot;: &quot;number&quot;},
+                   &quot;gst&quot;: {&quot;type&quot;: &quot;number&quot;}, &quot;total&quot;: {&quot;type&quot;: &quot;number&quot;}},
+    &quot;required&quot;: [&quot;vendor&quot;, &quot;invoice_no&quot;, &quot;date&quot;, &quot;subtotal&quot;, &quot;gst&quot;, &quot;total&quot;],
+    &quot;additionalProperties&quot;: False}
+
+def read_invoice(pdf_path):
+    data = base64.standard_b64encode(open(pdf_path, &quot;rb&quot;).read()).decode()
+    resp = client.messages.create(
+        model=MODEL, max_tokens=1000,
+        messages=[{&quot;role&quot;: &quot;user&quot;, &quot;content&quot;: [
+            {&quot;type&quot;: &quot;document&quot;, &quot;source&quot;: {&quot;type&quot;: &quot;base64&quot;, &quot;media_type&quot;: &quot;application/pdf&quot;, &quot;data&quot;: data}},
+            {&quot;type&quot;: &quot;text&quot;, &quot;text&quot;: &quot;Extract the invoice fields. Dates as YYYY-MM-DD, amounts as numbers.&quot;}]}],
+        output_config={&quot;format&quot;: {&quot;type&quot;: &quot;json_schema&quot;, &quot;schema&quot;: INVOICE_SCHEMA}})
+    inv = json.loads(&quot;&quot;.join(b.text for b in resp.content if b.type == &quot;text&quot;))
+    inv[&quot;check_ok&quot;] = abs(inv[&quot;subtotal&quot;] + inv[&quot;gst&quot;] - inv[&quot;total&quot;]) &lt; 1
+    return inv</code></pre>
+<div class="warn">
+<p>Always validate what you extract before it reaches accounts, payroll
+or a customer. Check totals add up, dates are real, IDs match a known
+pattern. Send anything that fails to a person. This one rule prevents
+most real-world automation disasters.</p>
+</div>
+<h2 id="unit-5.-monitoring-and-analysis">Unit 5. Monitoring and
+analysis</h2>
+<h3 id="tracking-numbers">Tracking numbers</h3>
+<p>Monitoring means checking a number on a schedule and acting when it
+moves: daily revenue, number of complaints, website sign-ups, stock
+levels. The AI part is usually not the number itself (pandas does that)
+but explaining it in words and reading the free-text data next to
+it.</p>
+<pre class="python"><code>import pandas as pd
+from ai import ask_text
+
+sales = pd.read_csv(&quot;daily_sales.csv&quot;, parse_dates=[&quot;date&quot;])
+last7 = sales.tail(7)[&quot;revenue&quot;].sum()
+prev7 = sales.iloc[-14:-7][&quot;revenue&quot;].sum()
+change = (last7 - prev7) / prev7 * 100
+
+if abs(change) &gt; 15:                                      # only alert on big moves
+    by_product = sales.tail(7).groupby(&quot;product&quot;)[&quot;revenue&quot;].sum().sort_values()
+    note = ask_text(&quot;You write 3-line business alerts for a shop owner. Plain words, no jargon.&quot;,
+                    f&quot;Weekly revenue changed {change:.1f}%. Last 7 days by product:\n{by_product}&quot;)
+    print(note)</code></pre>
+<p>The rule is in code (<code>abs(change) &gt; 15</code>) and the AI
+only writes the explanation. Do not ask a model whether a number is
+“significant”; compute it.</p>
+<h3 id="sentiment-analysis-on-feedback">Sentiment analysis on
+feedback</h3>
+<p>Module 12 used TextBlob for sentiment. For business feedback an LLM
+does better, because it handles sarcasm, Hinglish and mixed reviews, and
+it can also say what the feedback is about.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Aspect sentiment" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="20" y="30" font-size="15" font-style="italic">“Delivery was
+super fast but the shoes are too small and support never
+replied.”</text> <g font-size="14">
+<text x="20" y="75" font-weight="700">Overall
+score:</text><text x="140" y="75">mixed (TextBlob would say about 0.1,
+which hides the problem)</text>
+<text x="20" y="115" font-weight="700">By aspect:</text>
+<rect x="140" y="98" width="140" height="28" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="210" y="117" text-anchor="middle">delivery
++</text>
+<rect x="295" y="98" width="140" height="28" rx="6" fill="#fce7f3" stroke="#db2777"/><text x="365" y="117" text-anchor="middle">sizing
+−</text>
+<rect x="450" y="98" width="140" height="28" rx="6" fill="#fce7f3" stroke="#db2777"/><text x="520" y="117" text-anchor="middle">support
+−</text> </g> <text x="20" y="160" font-size="14" font-weight="700">Over
+500 reviews this month:</text>
+<g font-size="13"><text x="20" y="188">delivery</text><rect x="100" y="176" width="300" height="16" fill="#16a34a"/><rect x="400" y="176" width="40" height="16" fill="#db2777"/>
+<text x="20" y="214">sizing</text><rect x="100" y="202" width="120" height="16" fill="#16a34a"/><rect x="220" y="202" width="200" height="16" fill="#db2777"/>
+<text x="460" y="190" fill="#475569">green = positive
+mentions</text><text x="460" y="212" fill="#475569">pink = negative: fix
+sizing first</text></g>
+</svg>
+<figcaption>
+Aspect-based sentiment tells you what to fix, not just whether people
+are happy.
+</figcaption>
+</figure>
+<pre class="python"><code>REVIEW_SCHEMA = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {&quot;aspects&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {
+    &quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+        &quot;aspect&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;delivery&quot;, &quot;quality&quot;, &quot;sizing&quot;, &quot;price&quot;, &quot;support&quot;, &quot;other&quot;]},
+        &quot;sentiment&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;positive&quot;, &quot;negative&quot;, &quot;neutral&quot;]}},
+    &quot;required&quot;: [&quot;aspect&quot;, &quot;sentiment&quot;], &quot;additionalProperties&quot;: False}}},
+    &quot;required&quot;: [&quot;aspects&quot;], &quot;additionalProperties&quot;: False}
+
+rows = []
+for review in pd.read_csv(&quot;reviews.csv&quot;)[&quot;text&quot;]:
+    for a in ask_json(&quot;Find each aspect the customer mentions and its sentiment.&quot;, review, REVIEW_SCHEMA)[&quot;aspects&quot;]:
+        rows.append(a)
+print(pd.DataFrame(rows).value_counts().unstack(fill_value=0))</code></pre>
+<h2 id="unit-6.-data-integration-sheets-and-apis">Unit 6. Data
+integration: sheets and APIs</h2>
+<h3 id="what-an-api-is-in-one-paragraph">What an API is, in one
+paragraph</h3>
+<p>An API is a door into another program. You send a request to a URL
+(often with a key that proves who you are) and get data back, usually as
+JSON. Every tool in this module, Gmail, Google Sheets, Slack, Instagram,
+the Claude API itself, is reached through an API. The pattern is always
+the same: read the docs, get a key, send a request, check the status
+code, parse the JSON.</p>
+<pre class="python"><code>import os, requests
+r = requests.get(&quot;https://api.github.com/repos/pandas-dev/pandas&quot;, timeout=10)
+r.raise_for_status()                       # stop on 4xx / 5xx errors
+print(r.json()[&quot;stargazers_count&quot;])</code></pre>
+<p>Keep keys in environment variables or a <code>.env</code> file that
+is never committed to Git.</p>
+<h3 id="google-sheets-as-the-database">Google Sheets as the
+database</h3>
+<p>For small teams a Google Sheet is the most practical “database”:
+everyone can see and fix it. <code>gspread</code> reads and writes
+sheets with a Google service account (create one in Google Cloud
+Console, download its JSON key, and share the sheet with the service
+account’s email).</p>
+<pre class="python"><code>import gspread
+gc = gspread.service_account(filename=&quot;service_account.json&quot;)
+ws = gc.open(&quot;Team tasks&quot;).sheet1
+
+for a in notes[&quot;action_items&quot;]:                    # from the meeting example
+    ws.append_row([a[&quot;owner&quot;], a[&quot;task&quot;], a[&quot;due&quot;], &quot;open&quot;])
+
+rows = ws.get_all_records()                        # list of dicts, one per row
+overdue = [r for r in rows if r[&quot;status&quot;] == &quot;open&quot; and r[&quot;due&quot;] &lt; &quot;2026-12-10&quot;]</code></pre>
+<p>NLP fits naturally here: add a column, and fill it with an AI step
+(category, sentiment, translation, summary) for each new row. That turns
+any sheet into a small AI pipeline.</p>
+<h2 id="unit-7.-multimedia-automation">Unit 7. Multimedia
+automation</h2>
+<h3 id="scheduling-and-managing-posts">Scheduling and managing
+posts</h3>
+<p>A content workflow for social media: plan topics in a sheet, let AI
+draft captions and hashtags per platform, a person approves, a scheduler
+posts at the right time, and results are pulled back into the sheet.</p>
+<figure>
+<svg viewBox="0 0 740 180" role="img" aria-label="Content posting workflow" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="w6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker></defs>
+<g text-anchor="middle">
+<rect x="5" y="40" width="125" height="66" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2"/><text x="67" y="68" font-weight="700" font-size="15">Plan</text><text x="67" y="88" font-size="13">topics
+in a sheet</text>
+<rect x="152" y="40" width="125" height="66" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/><text x="214" y="68" font-weight="700" font-size="15">AI
+draft</text><text x="214" y="88" font-size="13">per platform</text>
+<rect x="299" y="40" width="125" height="66" rx="12" fill="#fff7ed" stroke="#d97706" stroke-width="2"/><text x="361" y="68" font-weight="700" font-size="15">Approve</text><text x="361" y="88" font-size="13">human
+check</text>
+<rect x="446" y="40" width="125" height="66" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="508" y="68" font-weight="700" font-size="15">Schedule</text><text x="508" y="88" font-size="13">post
+at set time</text>
+<rect x="593" y="40" width="140" height="66" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="663" y="68" font-weight="700" font-size="15">Measure</text><text x="663" y="88" font-size="13">likes,
+clicks back</text> </g>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#w6)"><path d="M130 73H148"/><path d="M277 73H295"/><path d="M424 73H442"/><path d="M571 73H589"/><path d="M663 106V140H67V110"/></g>
+<text x="365" y="160" font-size="13" fill="#475569" text-anchor="middle">what
+performed well feeds next week’s plan</text>
+</svg>
+<figcaption>
+The loop matters more than any one step: posting without measuring is
+guesswork.
+</figcaption>
+</figure>
+<pre class="python"><code>POST_SCHEMA = {&quot;type&quot;: &quot;object&quot;, &quot;properties&quot;: {
+    &quot;linkedin&quot;: {&quot;type&quot;: &quot;string&quot;}, &quot;instagram&quot;: {&quot;type&quot;: &quot;string&quot;},
+    &quot;x&quot;: {&quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;max 280 characters&quot;},
+    &quot;hashtags&quot;: {&quot;type&quot;: &quot;array&quot;, &quot;items&quot;: {&quot;type&quot;: &quot;string&quot;}}},
+    &quot;required&quot;: [&quot;linkedin&quot;, &quot;instagram&quot;, &quot;x&quot;, &quot;hashtags&quot;], &quot;additionalProperties&quot;: False}
+
+post = ask_json(&quot;You write social posts for a small Pune bakery. Warm, simple English. &quot;
+                &quot;LinkedIn: 3 short paragraphs. Instagram: 2 lines + emojis. X: under 280 characters.&quot;,
+                &quot;Topic: new millet cookies launch, 20% off this weekend&quot;, POST_SCHEMA)
+assert len(post[&quot;x&quot;]) &lt;= 280, &quot;too long for X, regenerate&quot;</code></pre>
+<p>Posting itself goes through each platform’s API (the Instagram Graph
+API, LinkedIn API) or through a scheduler such as Buffer, which already
+handles the platforms. For a student project, writing approved posts
+into a “ready” sheet that a no-code tool picks up is the simplest
+path.</p>
+<h3 id="avoiding-common-errors">Avoiding common errors</h3>
+<p>Automations fail quietly. These are the mistakes that cause real
+trouble, and the fix for each.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Mistake</th>
+<th>What happens</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>No human check</td>
+<td>AI sends a wrong refund amount to a customer</td>
+<td>Approval step for anything public or financial</td>
+</tr>
+<tr class="even">
+<td>Running twice</td>
+<td>Same post published twice, same invoice paid twice</td>
+<td>Store an ID for each processed item and skip repeats
+(idempotency)</td>
+</tr>
+<tr class="odd">
+<td>No retries</td>
+<td>One API timeout drops a whole day’s emails</td>
+<td>Retry with waits (the Anthropic SDK retries some errors itself)</td>
+</tr>
+<tr class="even">
+<td>Rate limits</td>
+<td>Hundreds of calls at once get blocked</td>
+<td>Batch, slow down, or use the Batches API</td>
+</tr>
+<tr class="odd">
+<td>Timezones</td>
+<td>Post goes out at 3 am</td>
+<td>Store times in UTC, convert to local time only for display</td>
+</tr>
+<tr class="even">
+<td>Invented facts</td>
+<td>Draft promises a delivery date nobody gave</td>
+<td>“Use only facts in the input” plus validation</td>
+</tr>
+<tr class="odd">
+<td>Silent failure</td>
+<td>Workflow stopped a week ago; nobody knew</td>
+<td>Log every run and alert on errors</td>
+</tr>
+<tr class="even">
+<td>Leaked secrets</td>
+<td>API key pushed to GitHub</td>
+<td>Environment variables, <code>.gitignore</code> your
+<code>.env</code></td>
+</tr>
+<tr class="odd">
+<td>Platform rules</td>
+<td>Account banned for spammy posting</td>
+<td>Read each platform’s automation policy</td>
+</tr>
+</tbody>
+</table>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Is “every night, export orders to a CSV and email it to the manager”
+a pipeline, workflow or agent?
+</summary>
+A pipeline: fixed steps in a fixed order with no decisions. It needs no
+AI at all.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Why use an enum in the triage schema instead of asking for “a
+category”?
+</summary>
+The model must pick one of your exact labels, so routing code can match
+it reliably. Free text would give “Complaint”, “complaint about
+delivery”, “customer complaint” and break the <code>if</code>.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>Your meeting extractor turns “we should probably look at pricing
+someday” into an action item. How do you fix it?
+</summary>
+Tell it to include only clear commitments with a named owner, and test
+on transcripts that contain vague ideas. Optionally add a “confidence”
+field and drop low-confidence items.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>The invoice extractor reads ₹53,690 as 5369.0. How would your
+workflow catch this?
+</summary>
+The validation step: subtotal plus GST will not equal the total, so
+<code>check_ok</code> is false and the invoice goes to a person instead
+of to accounts.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>A scheduled workflow ran twice after a server restart and posted the
+same offer twice. What design rule was missing?
+</summary>
+Idempotency: record the ID of each post once published, and check that
+record before posting.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Name the three parts of every workflow.
+</summary>
+Trigger, steps, actions.
+</details>
+<details>
+<summary>
+What does structured output guarantee?
+</summary>
+The model’s reply matches your JSON schema, so the next step can parse
+it safely.
+</details>
+<details>
+<summary>
+Why give the model today’s date for meeting notes?
+</summary>
+So it can turn relative dates like “Friday” or “next week” into real
+dates.
+</details>
+<details>
+<summary>
+Should an LLM decide if a revenue drop is significant?
+</summary>
+No. Compute the change and the threshold in code; use the AI only to
+explain it.
+</details>
+<details>
+<summary>
+What is a webhook?
+</summary>
+A URL your workflow exposes so another app can call it the moment
+something happens, acting as a trigger.
+</details>
+<h2 id="project-ai-office-assistant">Project: AI office assistant</h2>
+<div class="project">
+<p><strong>Goal.</strong> Build one assistant for a small team that (1)
+triages a folder of emails and drafts replies for approval, (2) turns
+meeting transcripts into action items in a Google Sheet, and (3) sends a
+short daily digest. Run it from the command line or a small Streamlit
+page.</p>
+<p><strong>Skills used.</strong> Structured outputs, classification,
+extraction, validation, Google Sheets, scheduling, logging.</p>
+</div>
+<h3 id="step-1.-folder-layout">Step 1. Folder layout</h3>
+<pre class="text"><code>assistant/
+  ai.py               # helper from Unit 1
+  inbox/              # .txt or .eml files to process
+  meetings/           # transcript .txt files (or audio + Whisper from Module 12)
+  processed.json      # IDs already handled (idempotency)
+  run.py</code></pre>
+<h3 id="step-2.-the-main-run">Step 2. The main run</h3>
+<pre class="python"><code># run.py
+import json, pathlib, datetime as dt
+from ai import ask_json, ask_text
+from triage import TRIAGE_SCHEMA            # schemas from Units 2 and 3
+from meetings import MEETING_SCHEMA
+import gspread
+
+done_path = pathlib.Path(&quot;processed.json&quot;)
+done = set(json.loads(done_path.read_text())) if done_path.exists() else set()
+ws = gspread.service_account(filename=&quot;service_account.json&quot;).open(&quot;Team tasks&quot;).sheet1
+digest = []
+
+for f in sorted(pathlib.Path(&quot;inbox&quot;).glob(&quot;*.txt&quot;)):
+    if f.name in done:
+        continue
+    email = f.read_text(encoding=&quot;utf-8&quot;)
+    t = ask_json(&quot;Triage this email for a small business. needs_human for complaints, money, legal.&quot;,
+                 email, TRIAGE_SCHEMA)
+    line = f&quot;[{t[&#39;urgency&#39;].upper()}] {t[&#39;category&#39;]}: {t[&#39;summary&#39;]}&quot;
+    if t[&quot;category&quot;] == &quot;question&quot; and not t[&quot;needs_human&quot;]:
+        draft = ask_text(&quot;Draft a short reply. Use only facts in the email.&quot;, email)
+        pathlib.Path(&quot;drafts&quot;).mkdir(exist_ok=True)
+        (pathlib.Path(&quot;drafts&quot;) / f.name).write_text(draft, encoding=&quot;utf-8&quot;)
+        line += &quot;  (draft ready for approval)&quot;
+    digest.append(line)
+    done.add(f.name)
+
+today = dt.date.today().isoformat()
+for f in sorted(pathlib.Path(&quot;meetings&quot;).glob(&quot;*.txt&quot;)):
+    if f.name in done:
+        continue
+    notes = ask_json(f&quot;Extract meeting notes. Today is {today}. Only clear commitments.&quot;,
+                     f.read_text(encoding=&quot;utf-8&quot;), MEETING_SCHEMA, max_tokens=3000)
+    for a in notes[&quot;action_items&quot;]:
+        ws.append_row([a[&quot;owner&quot;], a[&quot;task&quot;], a[&quot;due&quot;], &quot;open&quot;, f.name])
+    digest.append(f&quot;Meeting {f.stem}: {len(notes[&#39;action_items&#39;])} action items added&quot;)
+    done.add(f.name)
+
+done_path.write_text(json.dumps(sorted(done)))
+print(f&quot;Daily digest {today}\n&quot; + &quot;\n&quot;.join(digest))</code></pre>
+<h3 id="step-3.-schedule-it">Step 3. Schedule it</h3>
+<p>Run it every morning with cron on Linux or Mac
+(<code>0 9 * * 1-5 cd ~/assistant &amp;&amp; python run.py &gt;&gt; log.txt 2&gt;&amp;1</code>)
+or Task Scheduler on Windows. Then try the same flow in n8n: a Schedule
+trigger, a “Read files” node, an AI node with the same prompts, and a
+Google Sheets node. Write down which version was faster to build and
+which was easier to debug.</p>
+<h3 id="step-4.-measure-it">Step 4. Measure it</h3>
+<p>Label 30 emails yourself and compare with the AI’s categories. Report
+accuracy, and list the mistakes. Most improvements come from clearer
+category definitions in the prompt, not from a bigger model.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Unit</th>
+<th>Pattern</th>
+<th>Key rule</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Introduction</td>
+<td>Trigger → steps → actions</td>
+<td>Workflow before agent</td>
+</tr>
+<tr class="even">
+<td>Email</td>
+<td>Classify (enum) → route → draft</td>
+<td>Human approves sending</td>
+</tr>
+<tr class="odd">
+<td>Meetings</td>
+<td>Transcript → JSON summary, decisions, actions</td>
+<td>Give today’s date</td>
+</tr>
+<tr class="even">
+<td>Documents</td>
+<td>Vision/PDF → JSON → validate</td>
+<td>Code checks the numbers</td>
+</tr>
+<tr class="odd">
+<td>Monitoring</td>
+<td>Compute in code, explain with AI</td>
+<td>Aspect sentiment beats one score</td>
+</tr>
+<tr class="even">
+<td>Sheets and APIs</td>
+<td>gspread, requests, env keys</td>
+<td>Never commit keys</td>
+</tr>
+<tr class="odd">
+<td>Multimedia</td>
+<td>Plan → draft → approve → schedule → measure</td>
+<td>Idempotency, timezones</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 15 moves from fixed workflows to agents that hold
+conversations, look up knowledge and work together.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-13-computer-vision.html"><small>← Previous</small>Module 13 · Computer vision</a>
+<a href="module-15-multi-agent-systems.html"><small>Next →</small>Module 15 · Multi-agent systems</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

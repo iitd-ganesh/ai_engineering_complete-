@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 18 · LSTM</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 18 of the AI Engineer course: what an LSTM is and why it was
+needed, the cell state as long-term memory, gates and the sigmoid
+function, the forget, input and output gates step by step with worked
+numbers, how the additive cell update solves the vanishing gradient
+problem, GRU as a lighter alternative, and applications in text
+generation, translation, speech recognition and sentiment analysis, with
+an LSTM time-series forecasting project.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 18 · LSTM</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#unit-1.-introduction-to-lstm"
+id="toc-unit-1.-introduction-to-lstm">Unit 1. Introduction to
+LSTM</a></li>
+<li><a href="#unit-2.-cell-state-and-gates"
+id="toc-unit-2.-cell-state-and-gates">Unit 2. Cell state and gates</a>
+<ul>
+<li><a href="#the-cell-state-a-conveyor-belt-for-memory"
+id="toc-the-cell-state-a-conveyor-belt-for-memory">The cell state: a
+conveyor belt for memory</a></li>
+<li><a href="#what-a-gate-is" id="toc-what-a-gate-is">What a gate
+is</a></li>
+</ul></li>
+<li><a href="#unit-3.-the-gates-one-at-a-time"
+id="toc-unit-3.-the-gates-one-at-a-time">Unit 3. The gates, one at a
+time</a>
+<ul>
+<li><a href="#forget-gate" id="toc-forget-gate">3.1 Forget gate</a></li>
+<li><a href="#input-gate" id="toc-input-gate">3.2 Input gate</a></li>
+<li><a href="#output-gate" id="toc-output-gate">3.3 Output gate</a></li>
+<li><a href="#a-worked-example-with-single-numbers"
+id="toc-a-worked-example-with-single-numbers">A worked example with
+single numbers</a></li>
+</ul></li>
+<li><a href="#unit-4.-how-the-lstm-solves-the-vanishing-gradient"
+id="toc-unit-4.-how-the-lstm-solves-the-vanishing-gradient">Unit 4. How
+the LSTM solves the vanishing gradient</a>
+<ul>
+<li><a href="#gru-the-lighter-cousin"
+id="toc-gru-the-lighter-cousin">GRU: the lighter cousin</a></li>
+</ul></li>
+<li><a href="#unit-5.-applications-in-text-and-speech"
+id="toc-unit-5.-applications-in-text-and-speech">Unit 5. Applications in
+text and speech</a></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-forecast-daily-temperature-with-an-lstm"
+id="toc-project-forecast-daily-temperature-with-an-lstm">Project:
+Forecast daily temperature with an LSTM</a>
+<ul>
+<li><a href="#step-1.-data-and-baselines"
+id="toc-step-1.-data-and-baselines">Step 1. Data and baselines</a></li>
+<li><a href="#step-2.-scale-and-make-windows"
+id="toc-step-2.-scale-and-make-windows">Step 2. Scale and make
+windows</a></li>
+<li><a href="#step-3.-train-the-lstm"
+id="toc-step-3.-train-the-lstm">Step 3. Train the LSTM</a></li>
+<li><a href="#step-4.-experiments-and-report"
+id="toc-step-4.-experiments-and-report">Step 4. Experiments and
+report</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 18: LSTM (long short-term memory)</h1>
+<p class="subtitle">Open the LSTM cell: a separate long-term memory,
+three gates that decide what to forget, store and reveal, and why this
+simple change lets a network remember for hundreds of steps.</p>
+<div class="meta"><span>Level 4 · Advanced Gen AI
+ecosystem</span><span>Study time: about 1 week</span><span>Project:
+Forecast daily temperature with an LSTM</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>Module 17 ended with a problem: a plain RNN forgets. Its memory fades
+by a fixed fraction at every step, and its gradients vanish on the way
+back through time. The LSTM, proposed by Hochreiter and Schmidhuber in
+1997, fixes this with one idea: keep a separate memory line that
+information can travel along almost unchanged, and use learned gates to
+decide what goes on and off it.</p>
+<p>The units follow the syllabus. Unit 3, the gates, is the heart of the
+module; take your time with the diagrams and the worked numbers
+there.</p>
+<h2 id="unit-1.-introduction-to-lstm">Unit 1. Introduction to LSTM</h2>
+<p>An LSTM (long short-term memory) network is a kind of RNN. It still
+reads a sequence one step at a time with shared weights, and it still
+passes a hidden state forward. What changes is the inside of the
+cell.</p>
+<p>Why it was needed, in one example. In “The students who came from
+Kerala for the workshop last month <strong>were</strong> excellent”,
+choosing “were” over “was” needs the word “students” from 10 words
+earlier. A plain RNN’s memory of “students” has mostly faded by then. An
+LSTM can write “subject is plural” into its long-term memory when it
+reads “students”, keep it there untouched through the middle of the
+sentence, and read it when it needs the verb.</p>
+<figure>
+<svg viewBox="0 0 740 220" role="img" aria-label="RNN memory vs LSTM memory" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="20" y="25" font-size="15" font-weight="700">How much of
+“students” is still remembered, word by word</text>
+<line x1="60" y1="190" x2="720" y2="190" stroke="#94a3b8"/><line x1="60" y1="40" x2="60" y2="190" stroke="#94a3b8"/>
+<g font-size="12" fill="#475569"><text x="50" y="55" text-anchor="end">100%</text><text x="50" y="194" text-anchor="end">0</text></g>
+<g font-size="12" fill="#475569" text-anchor="middle"><text x="90" y="208">students</text><text x="390" y="208">…
+who came from Kerala for the workshop last month
+…</text><text x="690" y="208">were</text></g>
+<path d="M90 50 L150 85 L210 112 L270 132 L330 147 L390 158 L450 166 L510 172 L570 177 L630 180 L690 183" stroke="#db2777" stroke-width="3" fill="none"/>
+<path d="M90 50 L150 52 L210 54 L270 55 L330 57 L390 58 L450 60 L510 61 L570 63 L630 64 L690 66" stroke="#16a34a" stroke-width="3" fill="none"/>
+<g font-size="14" font-weight="700"><text x="560" y="45" fill="#16a34a">LSTM:
+forget gate ≈ 1</text><text x="560" y="155" fill="#db2777">plain RNN:
+fades</text></g>
+</svg>
+<figcaption>
+Illustration of the idea. The LSTM learns to hold an important fact
+steady until it is needed, instead of letting every new word wash it
+out.
+</figcaption>
+</figure>
+<h2 id="unit-2.-cell-state-and-gates">Unit 2. Cell state and gates</h2>
+<h3 id="the-cell-state-a-conveyor-belt-for-memory">The cell state: a
+conveyor belt for memory</h3>
+<p>The LSTM keeps two vectors moving from step to step:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Vector</th>
+<th>Name</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cₜ</td>
+<td>Cell state</td>
+<td>Long-term memory. Changes only by small, controlled edits.</td>
+</tr>
+<tr class="even">
+<td>hₜ</td>
+<td>Hidden state</td>
+<td>Short-term, working memory. What the cell shows to the outside and
+uses as its output.</td>
+</tr>
+</tbody>
+</table>
+<p>Picture the cell state as a conveyor belt running along the top of
+every cell. Items ride along it unchanged unless a gate removes or adds
+something. Because nothing is forced through a squashing function at
+every step, the memory does not fade on its own.</p>
+<h3 id="what-a-gate-is">What a gate is</h3>
+<p>A gate is a small layer with a sigmoid activation. Sigmoid outputs
+numbers between 0 and 1, so it works like a dimmer switch for each
+number in a vector: multiply by about 0 to block, about 1 to let
+through, or something in between.</p>
+<figure>
+<svg viewBox="0 0 740 220" role="img" aria-label="Sigmoid gate as a dimmer" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<line x1="40" y1="180" x2="340" y2="180" stroke="#94a3b8"/><line x1="190" y1="30" x2="190" y2="185" stroke="#94a3b8"/>
+<path d="M40 178 C120 176 150 168 170 150 C185 135 195 75 210 60 C230 40 260 35 340 33" stroke="#2563eb" stroke-width="3" fill="none"/>
+<g font-size="12" fill="#475569"><text x="180" y="36" text-anchor="end">1</text><text x="180" y="176" text-anchor="end">0</text><text x="190" y="200" text-anchor="middle">0</text><text x="340" y="200" text-anchor="end">input
+→</text></g>
+<text x="195" y="115" font-size="12" fill="#475569">0.5</text>
+<text x="190" y="20" font-size="15" font-weight="700" text-anchor="middle">sigmoid
+σ(z)</text> <g font-size="14">
+<rect x="390" y="35" width="330" height="40" rx="8" fill="#fce7f3" stroke="#db2777"/><text x="405" y="60">gate
+≈ 0.05: block (σ(−3) = 0.05)</text>
+<rect x="390" y="90" width="330" height="40" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="405" y="115">gate
+= 0.5: let half through (σ(0) = 0.5)</text>
+<rect x="390" y="145" width="330" height="40" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="405" y="170">gate
+≈ 0.95: keep (σ(3) = 0.95)</text> </g>
+</svg>
+<figcaption>
+Every gate is “sigmoid of (weights × [previous hidden state, current
+input] + bias)”. The network learns when to open and close each gate.
+</figcaption>
+</figure>
+<p>There are three gates, and each answers one question:</p>
+<ol type="1">
+<li>Forget gate: what should I erase from long-term memory?</li>
+<li>Input gate: what new information should I write to long-term
+memory?</li>
+<li>Output gate: what part of my memory should I reveal right now?</li>
+</ol>
+<h2 id="unit-3.-the-gates-one-at-a-time">Unit 3. The gates, one at a
+time</h2>
+<figure>
+<svg viewBox="0 0 740 330" role="img" aria-label="LSTM cell diagram" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<defs><marker id="l1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#475569"/></marker><marker id="l2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#d97706"/></marker></defs>
+<rect x="100" y="30" width="540" height="250" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>
+<path d="M20 60H720" stroke="#d97706" stroke-width="4" marker-end="url(#l2)"/>
+<g font-size="14" font-weight="700" fill="#d97706"><text x="20" y="48">cₜ₋₁</text><text x="690" y="48">cₜ</text></g>
+<text x="370" y="22" font-size="13" fill="#d97706" text-anchor="middle" font-weight="700">cell
+state: the conveyor belt</text> <g text-anchor="middle">
+<circle cx="220" cy="60" r="18" fill="#fff" stroke="#475569" stroke-width="2"/><text x="220" y="66" font-size="18">×</text>
+<circle cx="390" cy="60" r="18" fill="#fff" stroke="#475569" stroke-width="2"/><text x="390" y="66" font-size="18">+</text>
+<rect x="190" y="175" width="60" height="40" rx="8" fill="#fce7f3" stroke="#db2777" stroke-width="2"/><text x="220" y="200" font-size="14" font-weight="700">σ</text>
+<rect x="290" y="175" width="60" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="320" y="200" font-size="14" font-weight="700">σ</text>
+<rect x="370" y="175" width="60" height="40" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text x="400" y="200" font-size="14" font-weight="700">tanh</text>
+<circle cx="360" cy="130" r="16" fill="#fff" stroke="#475569" stroke-width="2"/><text x="360" y="136" font-size="16">×</text>
+<rect x="490" y="175" width="60" height="40" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text x="520" y="200" font-size="14" font-weight="700">σ</text>
+<rect x="540" y="95" width="60" height="32" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="570" y="116" font-size="13">tanh</text>
+<circle cx="570" cy="200" r="16" fill="#fff" stroke="#475569" stroke-width="2"/><text x="570" y="206" font-size="16">×</text>
+</g> <path d="M20 250H580" stroke="#475569" stroke-width="2.5"/>
+<g stroke="#475569" stroke-width="2" fill="none" marker-end="url(#l1)"><path d="M220 250V219"/><path d="M320 250V219"/><path d="M400 250V219"/><path d="M520 250V219"/><path d="M220 175V82"/><path d="M320 175V150L345 138"/><path d="M400 175V150L375 138"/><path d="M360 114V82L372 70"/><path d="M570 60V91"/><path d="M570 127V180"/><path d="M550 200H554"/><path d="M586 200H610V300H720"/><path d="M610 200V80"/></g>
+<path d="M80 300H20" stroke="#fff"/>
+<g font-size="14" font-weight="700"><text x="20" y="242">hₜ₋₁,
+xₜ</text><text x="690" y="295">hₜ</text></g>
+<g font-size="12" font-weight="700"><text x="227" y="238" fill="#db2777">forget
+fₜ</text><text x="327" y="238" fill="#2563eb">input
+iₜ</text><text x="407" y="238" fill="#2563eb">candidate
+c̃ₜ</text><text x="527" y="238" fill="#16a34a">output oₜ</text></g>
+<g font-size="12" fill="#475569"><text x="230" y="100">erase</text><text x="398" y="100">write</text><text x="615" y="150">reveal</text></g>
+</svg>
+<figcaption>
+The full cell. Orange: the cell state belt, changed only by one multiply
+(forget) and one add (write). Pink, blue and green: the three gates, all
+reading the previous hidden state and the current input.
+</figcaption>
+</figure>
+<h3 id="forget-gate">3.1 Forget gate</h3>
+<pre class="text"><code>fₜ = σ( W_f · [hₜ₋₁, xₜ] + b_f )</code></pre>
+<p>For each number in the cell state, the forget gate outputs a value
+between 0 and 1: 0 means “erase this completely”, 1 means “keep it all”.
+When an LSTM reading a story meets a new paragraph about a different
+person, it can learn to forget the old subject’s gender and number.</p>
+<h3 id="input-gate">3.2 Input gate</h3>
+<pre class="text"><code>iₜ  = σ( W_i · [hₜ₋₁, xₜ] + b_i )        how much to write
+c̃ₜ = tanh( W_c · [hₜ₋₁, xₜ] + b_c )     what to write (candidate values, −1 to 1)
+
+cₜ = fₜ × cₜ₋₁  +  iₜ × c̃ₜ               the cell state update</code></pre>
+<p>The input gate decides how much of the new candidate information
+enters memory. The update line is the most important line in this
+module: the old memory is scaled by the forget gate and then new
+information is added. Addition, not repeated squashing, is what keeps
+memories alive.</p>
+<h3 id="output-gate">3.3 Output gate</h3>
+<pre class="text"><code>oₜ = σ( W_o · [hₜ₋₁, xₜ] + b_o )
+hₜ = oₜ × tanh( cₜ )</code></pre>
+<p>The cell state may hold many facts, but only some are relevant right
+now. The output gate picks which parts become the hidden state hₜ, which
+is used for this step’s prediction and passed to the next step.</p>
+<h3 id="a-worked-example-with-single-numbers">A worked example with
+single numbers</h3>
+<p>Suppose the cell state holds 0.8 (“subject is plural”), and the
+current word is “Kerala”, which has nothing to do with number.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Value</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>cₜ₋₁</td>
+<td>0.80</td>
+<td>“plural” stored earlier</td>
+</tr>
+<tr class="even">
+<td>fₜ</td>
+<td>0.95</td>
+<td>keep almost all of it</td>
+</tr>
+<tr class="odd">
+<td>iₜ</td>
+<td>0.05</td>
+<td>write almost nothing new</td>
+</tr>
+<tr class="even">
+<td>c̃ₜ</td>
+<td>0.30</td>
+<td>some candidate about “Kerala”</td>
+</tr>
+<tr class="odd">
+<td>cₜ = 0.95 × 0.80 + 0.05 × 0.30</td>
+<td>0.775</td>
+<td>memory nearly unchanged</td>
+</tr>
+<tr class="even">
+<td>oₜ</td>
+<td>0.10</td>
+<td>not needed now, so mostly hidden</td>
+</tr>
+<tr class="odd">
+<td>hₜ = 0.10 × tanh(0.775)</td>
+<td>0.065</td>
+<td>little shown at this step</td>
+</tr>
+</tbody>
+</table>
+<p>Several words later, at “were”, the output gate opens (say oₜ = 0.9),
+and the “plural” information shows up in hₜ just when the model has to
+choose the verb.</p>
+<pre class="python"><code>import numpy as np
+sig = lambda z: 1 / (1 + np.exp(-z))
+
+def lstm_step(x, h, c, W, b):
+    z = W @ np.concatenate([h, x]) + b          # all four layers in one matrix multiply
+    H = h.size
+    f, i, o = sig(z[:H]), sig(z[H:2*H]), sig(z[2*H:3*H])
+    c_tilde = np.tanh(z[3*H:])
+    c = f * c + i * c_tilde
+    h = o * np.tanh(c)
+    return h, c
+
+H, D = 4, 3
+rng = np.random.default_rng(0)
+W, b = rng.normal(0, 0.5, (4 * H, H + D)), np.zeros(4 * H)
+h, c = np.zeros(H), np.zeros(H)
+for x in rng.normal(size=(5, D)):
+    h, c = lstm_step(x, h, c, W, b)
+print(h.round(3), c.round(3))</code></pre>
+<p>An LSTM layer has four times as many weights as a plain RNN of the
+same size, because it has four small layers inside (three gates and the
+candidate).</p>
+<h2 id="unit-4.-how-the-lstm-solves-the-vanishing-gradient">Unit 4. How
+the LSTM solves the vanishing gradient</h2>
+<p>Go back to Module 17. In a plain RNN, the gradient flowing back one
+step is multiplied by W_h × tanh′, a factor that is usually well below 1
+and the same kind of number at every step, so it shrinks
+exponentially.</p>
+<p>In an LSTM, follow the gradient back along the cell state. Since cₜ =
+fₜ × cₜ₋₁ + (new stuff), the gradient from cₜ to cₜ₋₁ is multiplied by
+just fₜ, the forget gate value. No weight matrix, no tanh slope on this
+path.</p>
+<figure>
+<svg viewBox="0 0 740 230" role="img" aria-label="Gradient flow comparison" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<text x="20" y="25" font-size="15" font-weight="700">Gradient left after
+50 steps back</text> <g font-size="14"> <text x="20" y="70">Plain RNN,
+factor
+0.9</text><rect x="250" y="56" width="2" height="20" fill="#db2777"/><text x="262" y="71">0.005</text>
+<text x="20" y="110">LSTM, forget gate
+0.95</text><rect x="250" y="96" width="35" height="20" fill="#16a34a" opacity=".6"/><text x="295" y="111">0.077</text>
+<text x="20" y="150">LSTM, forget gate
+0.99</text><rect x="250" y="136" width="272" height="20" fill="#16a34a" opacity=".8"/><text x="530" y="151">0.61</text>
+<text x="20" y="190">LSTM, forget gate
+1.0</text><rect x="250" y="176" width="450" height="20" fill="#16a34a"/><text x="692" y="191" text-anchor="end" fill="#fff" font-weight="700">1.0</text>
+</g> <text x="20" y="220" font-size="13" fill="#475569">The network can
+learn forget values near 1 for things worth remembering, so the error
+signal survives the trip back.</text>
+</svg>
+<figcaption>
+Multiplying 50 times: 0.9 leaves 0.005, 0.95 leaves 0.077, 0.99 leaves
+0.61. The LSTM chooses its own factor for each memory slot.
+</figcaption>
+</figure>
+<p>This path is sometimes called the “constant error carousel”: when the
+forget gate is near 1 and the input gate near 0, both the memory and its
+gradient pass through unchanged. The key points:</p>
+<ol type="1">
+<li>The cell update is additive, so the gradient is not repeatedly
+squashed by tanh.</li>
+<li>The forget gate is learned and can sit near 1, so the decay per step
+can be close to none.</li>
+<li>This lets the network connect causes and effects that are 100 or
+more steps apart.</li>
+</ol>
+<p>A practical tip: many libraries initialise the forget gate bias to 1,
+so the gate starts “open” (keep everything) and the network learns early
+on to carry information.</p>
+<p>LSTMs reduce vanishing gradients a lot but do not remove them
+completely, and they can still have exploding gradients, so keep
+gradient clipping.</p>
+<h3 id="gru-the-lighter-cousin">GRU: the lighter cousin</h3>
+<p>The gated recurrent unit (GRU, 2014) merges the cell state and hidden
+state into one vector and uses two gates instead of three: an update
+gate (acting as forget and input together) and a reset gate. It has
+fewer weights and trains faster, and on many tasks it scores about the
+same as an LSTM. Try both; neither wins everywhere.</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>RNN</th>
+<th>GRU</th>
+<th>LSTM</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Memory vectors</td>
+<td>h</td>
+<td>h</td>
+<td>h and c</td>
+</tr>
+<tr class="even">
+<td>Gates</td>
+<td>0</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>Weights (relative)</td>
+<td>1×</td>
+<td>3×</td>
+<td>4×</td>
+</tr>
+<tr class="even">
+<td>Long memory</td>
+<td>Poor</td>
+<td>Good</td>
+<td>Good</td>
+</tr>
+</tbody>
+</table>
+<h2 id="unit-5.-applications-in-text-and-speech">Unit 5. Applications in
+text and speech</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Application</th>
+<th>How the LSTM is used</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Text generation and language modelling</td>
+<td>Predict the next word or character, sample, repeat (Module 17’s
+project with <code>cell="lstm"</code>)</td>
+<td>Transformers dominate, LSTMs used on small devices</td>
+</tr>
+<tr class="even">
+<td>Machine translation</td>
+<td>Encoder LSTM reads the source, decoder LSTM writes the target;
+Google Translate used 8-layer LSTMs from 2016</td>
+<td>Replaced by transformers</td>
+</tr>
+<tr class="odd">
+<td>Speech recognition</td>
+<td>BiLSTMs over audio frames; voice assistants used them through the
+late 2010s</td>
+<td>Mostly transformers (Whisper), LSTMs still in some on-device
+systems</td>
+</tr>
+<tr class="even">
+<td>Sentiment analysis</td>
+<td>Many-to-one: final hidden state → positive / negative (Module
+12)</td>
+<td>Small LSTMs remain a cheap, strong baseline</td>
+</tr>
+<tr class="odd">
+<td>Time series</td>
+<td>Forecast sales, energy load, sensor readings</td>
+<td>Still widely used, alongside tree models and newer transformer
+forecasters</td>
+</tr>
+</tbody>
+</table>
+<p>Where LSTMs still make sense: small datasets, streaming input (they
+process one step at a time with constant memory, which suits live sensor
+data), and small devices where a transformer is too heavy.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>What do the cell state and hidden state each hold?
+</summary>
+The cell state is long-term memory that changes only through controlled
+edits. The hidden state is the short-term output of the cell at this
+step, a filtered view of the cell state.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Why do gates use sigmoid and the candidate use tanh?
+</summary>
+Gates need a 0-to-1 “how much” value to multiply by. The candidate is
+the content to be written, which can be positive or negative, so tanh’s
+−1 to 1 range fits.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>cₜ₋₁ = 2.0, fₜ = 0.5, iₜ = 1.0, c̃ₜ = −0.4. What is cₜ?
+</summary>
+0.5 × 2.0 + 1.0 × (−0.4) = 1.0 − 0.4 = 0.6.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Explain in two sentences why the LSTM gradient vanishes less.
+</summary>
+Along the cell state, the gradient from one step to the previous is
+multiplied only by the forget gate, not by a weight matrix and a tanh
+slope. The network can keep the forget gate near 1, so the gradient
+survives many steps.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>A plain RNN layer has 20,000 weights. About how many would an LSTM
+layer of the same sizes have?
+</summary>
+About 80,000, four times as many, because it has three gates and a
+candidate layer, each the size of the RNN’s single layer.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Name the three gates and their questions.
+</summary>
+Forget: what to erase. Input: what to write. Output: what to reveal now.
+</details>
+<details>
+<summary>
+Write the cell state update.
+</summary>
+cₜ = fₜ × cₜ₋₁ + iₜ × c̃ₜ
+</details>
+<details>
+<summary>
+Write the hidden state formula.
+</summary>
+hₜ = oₜ × tanh(cₜ)
+</details>
+<details>
+<summary>
+What does a forget gate value of 1 mean?
+</summary>
+Keep that part of memory completely.
+</details>
+<details>
+<summary>
+GRU vs LSTM in one line?
+</summary>
+GRU has two gates and no separate cell state, so it is smaller and
+faster; accuracy is usually similar.
+</details>
+<h2 id="project-forecast-daily-temperature-with-an-lstm">Project:
+Forecast daily temperature with an LSTM</h2>
+<div class="project">
+<p><strong>Goal.</strong> Use 30 days of past weather to predict
+tomorrow’s mean temperature in Delhi. Build the sliding-window dataset,
+train an LSTM, and prove it beats simple baselines. This is the same
+pattern used for sales, electricity demand and sensor forecasting.</p>
+<p><strong>Skills used.</strong> Time-series windows, time-based splits,
+scaling, Keras LSTM, baselines, MAE.</p>
+</div>
+<h3 id="step-1.-data-and-baselines">Step 1. Data and baselines</h3>
+<p>Use the “Daily Delhi Climate” dataset from Kaggle (columns: date,
+meantemp, humidity, wind_speed, meanpressure), or any daily series you
+like.</p>
+<pre class="python"><code>import numpy as np, pandas as pd
+
+df = pd.read_csv(&quot;DailyDelhiClimateTrain.csv&quot;, parse_dates=[&quot;date&quot;]).set_index(&quot;date&quot;)
+df = df[[&quot;meantemp&quot;, &quot;humidity&quot;, &quot;wind_speed&quot;]]
+
+split = int(len(df) * 0.8)                    # time-based split: past for training, future for testing
+train, test = df.iloc[:split], df.iloc[split:]
+
+# Baselines: always compute these first
+naive_mae = (test[&quot;meantemp&quot;] - test[&quot;meantemp&quot;].shift(1)).abs().mean()      # tomorrow = today
+ma7_mae = (test[&quot;meantemp&quot;] - test[&quot;meantemp&quot;].rolling(7).mean().shift(1)).abs().mean()
+print(f&quot;naive {naive_mae:.2f} °C, 7-day average {ma7_mae:.2f} °C&quot;)</code></pre>
+<p>Tomorrow’s temperature is usually close to today’s, so the naive
+baseline is hard to beat. If your LSTM cannot beat it, the LSTM is not
+useful, however modern it sounds.</p>
+<h3 id="step-2.-scale-and-make-windows">Step 2. Scale and make
+windows</h3>
+<pre class="python"><code>mean, std = train.mean(), train.std()                 # fit on training data only
+train_s, test_s = (train - mean) / std, (test - mean) / std
+WINDOW = 30
+
+def windows(frame):
+    a = frame.values
+    X = np.stack([a[i:i + WINDOW] for i in range(len(a) - WINDOW)])
+    y = a[WINDOW:, 0]                                  # next day&#39;s meantemp (column 0)
+    return X.astype(&quot;float32&quot;), y.astype(&quot;float32&quot;)
+
+X_train, y_train = windows(train_s)
+X_test, y_test = windows(pd.concat([train_s.iloc[-WINDOW:], test_s]))
+print(X_train.shape)        # (samples, 30 days, 3 features)</code></pre>
+<h3 id="step-3.-train-the-lstm">Step 3. Train the LSTM</h3>
+<pre class="python"><code>import tensorflow as tf
+from tensorflow.keras import layers
+
+model = tf.keras.Sequential([
+    layers.Input(shape=(WINDOW, X_train.shape[2])),
+    layers.LSTM(64),
+    layers.Dropout(0.2),
+    layers.Dense(1),
+])
+model.compile(&quot;adam&quot;, &quot;mse&quot;, metrics=[&quot;mae&quot;])
+model.fit(X_train, y_train, validation_split=0.15, epochs=40, batch_size=32,
+          callbacks=[tf.keras.callbacks.EarlyStopping(patience=5, restore_best_weights=True)])
+
+pred = model.predict(X_test).ravel() * std[&quot;meantemp&quot;] + mean[&quot;meantemp&quot;]
+true = y_test * std[&quot;meantemp&quot;] + mean[&quot;meantemp&quot;]
+print(f&quot;LSTM MAE {np.abs(pred - true).mean():.2f} °C&quot;)</code></pre>
+<p>Note <code>validation_split</code> in Keras takes the last part of
+the training data, which keeps the time order. Do not shuffle before
+splitting.</p>
+<h3 id="step-4.-experiments-and-report">Step 4. Experiments and
+report</h3>
+<ol type="1">
+<li>Plot predicted vs true temperature for the test period.</li>
+<li>Try <code>layers.GRU(64)</code> instead of <code>LSTM(64)</code>.
+Compare MAE and training time.</li>
+<li>Try WINDOW = 7, 30 and 90. Does a longer memory help?</li>
+<li>Try forecasting 7 days ahead (change <code>y</code> to the value 7
+days later). The naive baseline gets much worse; does the LSTM’s
+advantage grow?</li>
+<li>Report a table of MAE for naive, 7-day average, LSTM and GRU, with
+one paragraph on what you learned.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Idea</th>
+<th>Remember</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>LSTM</td>
+<td>RNN with a separate long-term memory and three gates</td>
+</tr>
+<tr class="even">
+<td>Cell state cₜ</td>
+<td>Long-term memory, the conveyor belt</td>
+</tr>
+<tr class="odd">
+<td>Hidden state hₜ</td>
+<td>Short-term output: oₜ × tanh(cₜ)</td>
+</tr>
+<tr class="even">
+<td>Gate</td>
+<td>σ(W·[hₜ₋₁, xₜ] + b), a 0-to-1 dimmer</td>
+</tr>
+<tr class="odd">
+<td>Forget gate</td>
+<td>What to erase</td>
+</tr>
+<tr class="even">
+<td>Input gate + candidate</td>
+<td>What to write: iₜ × c̃ₜ</td>
+</tr>
+<tr class="odd">
+<td>Cell update</td>
+<td>cₜ = fₜ × cₜ₋₁ + iₜ × c̃ₜ (additive)</td>
+</tr>
+<tr class="even">
+<td>Output gate</td>
+<td>What to reveal now</td>
+</tr>
+<tr class="odd">
+<td>Why gradients survive</td>
+<td>Cell path multiplies only by fₜ, which can be ≈ 1</td>
+</tr>
+<tr class="even">
+<td>GRU</td>
+<td>2 gates, no separate cell, smaller, similar accuracy</td>
+</tr>
+<tr class="odd">
+<td>Forecasting rule</td>
+<td>Beat the naive baseline or the model is not useful</td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 19 explains the forward pass, the loss and
+backpropagation from first principles, the training engine behind every
+network in this course.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-17-rnn.html"><small>← Previous</small>Module 17 · RNN</a>
+<a href="module-19-forward-and-backprop.html"><small>Next →</small>Module 19 · Forward & backpropagation</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

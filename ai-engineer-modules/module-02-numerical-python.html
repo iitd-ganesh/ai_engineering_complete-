@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2 · NumPy, Pandas, Matplotlib, Seaborn, Plotly</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 2 of the AI Engineer course: NumPy arrays and broadcasting,
+Pandas DataFrames and cleaning, Matplotlib, Seaborn and Plotly charts,
+with practice questions and projects: WhatsApp chat analysis, Covid-19
+impact analysis and a movie recommender.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 2 · NumPy, Pandas
+&amp; charts</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-a.-numpy" id="toc-part-a.-numpy">Part A. NumPy</a>
+<ul>
+<li><a href="#why-numpy-is-fast" id="toc-why-numpy-is-fast">Why NumPy is
+fast</a></li>
+<li><a href="#the-ndarray-and-its-attributes"
+id="toc-the-ndarray-and-its-attributes">The ndarray and its
+attributes</a></li>
+<li><a href="#creating-arrays" id="toc-creating-arrays">Creating
+arrays</a></li>
+<li><a href="#indexing-slicing-and-advanced-indexing"
+id="toc-indexing-slicing-and-advanced-indexing">Indexing, slicing and
+advanced indexing</a></li>
+<li><a href="#broadcasting" id="toc-broadcasting">Broadcasting</a></li>
+<li><a href="#manipulating-arrays"
+id="toc-manipulating-arrays">Manipulating arrays</a></li>
+<li><a href="#maths-statistics-sorting-and-searching"
+id="toc-maths-statistics-sorting-and-searching">Maths, statistics,
+sorting and searching</a></li>
+<li><a href="#copies-and-views" id="toc-copies-and-views">Copies and
+views</a></li>
+<li><a href="#linear-algebra" id="toc-linear-algebra">Linear
+algebra</a></li>
+</ul></li>
+<li><a href="#part-b.-pandas-from-messy-to-masterpiece"
+id="toc-part-b.-pandas-from-messy-to-masterpiece">Part B. Pandas: from
+messy to masterpiece</a>
+<ul>
+<li><a href="#series-and-dataframe" id="toc-series-and-dataframe">Series
+and DataFrame</a></li>
+<li><a href="#reading-data-from-different-sources"
+id="toc-reading-data-from-different-sources">Reading data from different
+sources</a></li>
+<li><a href="#selecting-and-filtering"
+id="toc-selecting-and-filtering">Selecting and filtering</a></li>
+<li><a href="#cleaning-messy-data" id="toc-cleaning-messy-data">Cleaning
+messy data</a></li>
+<li><a href="#sorting-re-indexing-and-iteration"
+id="toc-sorting-re-indexing-and-iteration">Sorting, re-indexing and
+iteration</a></li>
+<li><a href="#group-aggregate-and-combine"
+id="toc-group-aggregate-and-combine">Group, aggregate and
+combine</a></li>
+<li><a href="#window-functions" id="toc-window-functions">Window
+functions</a></li>
+<li><a href="#dates-and-time-deltas"
+id="toc-dates-and-time-deltas">Dates and time deltas</a></li>
+<li><a href="#options-and-quick-plots"
+id="toc-options-and-quick-plots">Options and quick plots</a></li>
+</ul></li>
+<li><a href="#part-c.-visualising-with-matplotlib"
+id="toc-part-c.-visualising-with-matplotlib">Part C. Visualising with
+Matplotlib</a>
+<ul>
+<li><a href="#which-chart-should-i-use"
+id="toc-which-chart-should-i-use">Which chart should I use?</a></li>
+</ul></li>
+<li><a href="#part-d.-seaborn-for-statistical-charts"
+id="toc-part-d.-seaborn-for-statistical-charts">Part D. Seaborn for
+statistical charts</a></li>
+<li><a href="#part-e.-interactive-charts-with-plotly"
+id="toc-part-e.-interactive-charts-with-plotly">Part E. Interactive
+charts with Plotly</a></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#project-whatsapp-chat-analysis"
+id="toc-project-whatsapp-chat-analysis">Project: WhatsApp chat
+analysis</a>
+<ul>
+<li><a href="#step-1.-export-the-chat"
+id="toc-step-1.-export-the-chat">Step 1. Export the chat</a></li>
+<li><a href="#step-2.-parse-the-text-into-a-dataframe"
+id="toc-step-2.-parse-the-text-into-a-dataframe">Step 2. Parse the text
+into a DataFrame</a></li>
+<li><a href="#step-3.-answer-questions-with-pandas"
+id="toc-step-3.-answer-questions-with-pandas">Step 3. Answer questions
+with Pandas</a></li>
+<li><a href="#step-4.-charts" id="toc-step-4.-charts">Step 4.
+Charts</a></li>
+<li><a href="#step-5.-words-emojis-and-sentiment"
+id="toc-step-5.-words-emojis-and-sentiment">Step 5. Words, emojis and
+sentiment</a></li>
+<li><a href="#step-6.-write-up-your-findings"
+id="toc-step-6.-write-up-your-findings">Step 6. Write up your
+findings</a></li>
+</ul></li>
+<li><a href="#more-projects-from-the-syllabus"
+id="toc-more-projects-from-the-syllabus">More projects from the
+syllabus</a>
+<ul>
+<li><a href="#covid-19-impacts-analysis"
+id="toc-covid-19-impacts-analysis">Covid-19 impacts analysis</a></li>
+<li><a href="#movie-recommendation-system"
+id="toc-movie-recommendation-system">Movie recommendation
+system</a></li>
+</ul></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 2: Numerical programming in Python</h1>
+<p class="subtitle">Turn raw numbers and messy tables into clean data
+and clear charts, then analyse a real WhatsApp chat.</p>
+<div class="meta"><span>Level 1 · Programming
+fundamentals</span><span>Study time: about 3 weeks</span><span>Projects:
+WhatsApp Chat Analysis, Covid-19 Impacts, Movie Recommender</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>In Module 1 you stored data in lists and dictionaries. That works for
+a hundred rows. It does not work for ten million rows, and it is clumsy
+for maths. This module teaches the three tools every data and AI
+engineer opens first:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Library</th>
+<th>What it does</th>
+<th>Think of it as</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NumPy</td>
+<td>Fast maths on big grids of numbers</td>
+<td>A calculator that works on a whole table at once</td>
+</tr>
+<tr class="even">
+<td>Pandas</td>
+<td>Load, clean, filter and summarise tables</td>
+<td>Excel, but scriptable and much faster</td>
+</tr>
+<tr class="odd">
+<td>Matplotlib, Seaborn, Plotly</td>
+<td>Draw charts</td>
+<td>A drawing kit, a stylish drawing kit, and an interactive drawing
+kit</td>
+</tr>
+</tbody>
+</table>
+<p>Do all the code in Jupyter Notebook. Anaconda already includes NumPy,
+Pandas, Matplotlib and Seaborn. Install Plotly with
+<code>pip install plotly</code>.</p>
+<p>The standard short names are used everywhere, so use them too:</p>
+<pre class="python"><code>import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+import plotly.express as px</code></pre>
+<h2 id="part-a.-numpy">Part A. NumPy</h2>
+<h3 id="why-numpy-is-fast">Why NumPy is fast</h3>
+<p>A Python list can hold anything (a number, a string, another list),
+so Python has to check each item’s type as it loops. A NumPy array holds
+one type only, packed tightly in memory, and its loops run in compiled C
+code. Adding two arrays of a million numbers is roughly 50 to 100 times
+faster than doing it with a Python loop.</p>
+<pre class="python"><code>import numpy as np
+prices = np.array([100, 250, 80, 400])
+print(prices * 1.18)        # add 18% tax to every price, no loop needed</code></pre>
+<p>This “do it to every element at once” style is called vectorisation.
+Get used to thinking this way. When you catch yourself writing a
+<code>for</code> loop over an array, there is usually a NumPy function
+that does it in one line.</p>
+<h3 id="the-ndarray-and-its-attributes">The ndarray and its
+attributes</h3>
+<p><code>ndarray</code> means n-dimensional array. A 1-D array is a row
+of numbers, a 2-D array is a table, a 3-D array is a stack of tables (a
+colour image is height × width × 3 colour channels).</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="1D 2D and 3D arrays" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="16" text-anchor="middle">
+<text x="110" y="28" font-weight="700">1-D shape (4,)</text>
+<g fill="#dbeafe" stroke="#2563eb" stroke-width="2"><rect x="30" y="90" width="40" height="40"/><rect x="70" y="90" width="40" height="40"/><rect x="110" y="90" width="40" height="40"/><rect x="150" y="90" width="40" height="40"/></g>
+<text x="355" y="28" font-weight="700">2-D shape (3, 4)</text>
+<g fill="#dcfce7" stroke="#16a34a" stroke-width="2"><rect x="275" y="60" width="40" height="40"/><rect x="315" y="60" width="40" height="40"/><rect x="355" y="60" width="40" height="40"/><rect x="395" y="60" width="40" height="40"/><rect x="275" y="100" width="40" height="40"/><rect x="315" y="100" width="40" height="40"/><rect x="355" y="100" width="40" height="40"/><rect x="395" y="100" width="40" height="40"/><rect x="275" y="140" width="40" height="40"/><rect x="315" y="140" width="40" height="40"/><rect x="355" y="140" width="40" height="40"/><rect x="395" y="140" width="40" height="40"/></g>
+<text x="600" y="28" font-weight="700">3-D shape (2, 3, 4)</text>
+<g fill="#fef3c7" stroke="#d97706" stroke-width="2"><rect x="555" y="50" width="140" height="105"/><rect x="535" y="70" width="140" height="105"/></g>
+<g stroke="#d97706" stroke-width="1.5"><path d="M570 70V175M605 70V175M640 70V175M535 105H675M535 140H675"/></g>
+<text x="110" y="210" font-size="13" fill="#475569">a row of
+numbers</text><text x="355" y="210" font-size="13" fill="#475569">rows ×
+columns (a
+table)</text><text x="605" y="210" font-size="13" fill="#475569">a stack
+of tables</text> </g>
+</svg>
+<figcaption>
+The shape tells you how many items lie along each axis.
+</figcaption>
+</figure>
+<pre class="python"><code>m = np.array([[1, 2, 3], [4, 5, 6]])
+print(m.ndim)     # 2   number of dimensions
+print(m.shape)    # (2, 3)   rows, columns
+print(m.size)     # 6   total elements
+print(m.dtype)    # int64   data type
+print(m.itemsize) # 8   bytes per element</code></pre>
+<p>Data types matter for memory. <code>np.float32</code> uses half the
+memory of <code>np.float64</code>, which is why deep learning models
+often use float32 or even float16.</p>
+<h3 id="creating-arrays">Creating arrays</h3>
+<pre class="python"><code>np.zeros((2, 3))            # 2×3 of 0.0
+np.ones(5)                  # [1. 1. 1. 1. 1.]
+np.full((2, 2), 7)          # filled with 7
+np.eye(3)                   # identity matrix
+np.arange(0, 10, 2)         # [0 2 4 6 8]  like range()
+np.linspace(0, 1, 5)        # 5 evenly spaced values: [0. .25 .5 .75 1.]
+np.random.default_rng(42).integers(1, 7, size=10)   # 10 dice rolls
+np.asarray([1, 2, 3])       # array from existing data</code></pre>
+<h3 id="indexing-slicing-and-advanced-indexing">Indexing, slicing and
+advanced indexing</h3>
+<pre class="python"><code>a = np.arange(10, 70, 10)       # [10 20 30 40 50 60]
+print(a[0], a[-1], a[1:4])      # 10 60 [20 30 40]
+
+m = np.arange(1, 13).reshape(3, 4)
+print(m[1, 2])        # row 1, column 2 -&gt; 7
+print(m[:, 0])        # first column -&gt; [1 5 9]
+print(m[0:2, 1:3])    # a sub-table
+
+# Advanced (fancy) indexing
+print(a[[0, 2, 4]])   # pick positions -&gt; [10 30 50]
+print(a[a &gt; 30])      # boolean mask -&gt; [40 50 60]</code></pre>
+<p>Boolean masks are the most used trick in data work.
+<code>a &gt; 30</code> creates an array of True/False, and using it as
+an index keeps only the True positions.</p>
+<h3 id="broadcasting">Broadcasting</h3>
+<p>Broadcasting lets NumPy combine arrays of different shapes by
+stretching the smaller one, without copying data.</p>
+<figure>
+<svg viewBox="0 0 720 200" role="img" aria-label="Broadcasting" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="18" text-anchor="middle">
+<g fill="#dbeafe" stroke="#2563eb" stroke-width="2"><rect x="20" y="40" width="50" height="40"/><rect x="70" y="40" width="50" height="40"/><rect x="120" y="40" width="50" height="40"/><rect x="20" y="80" width="50" height="40"/><rect x="70" y="80" width="50" height="40"/><rect x="120" y="80" width="50" height="40"/></g>
+<text x="45" y="66">1</text><text x="95" y="66">2</text><text x="145" y="66">3</text><text x="45" y="106">4</text><text x="95" y="106">5</text><text x="145" y="106">6</text>
+<text x="205" y="90" font-size="30">+</text>
+<g fill="#dcfce7" stroke="#16a34a" stroke-width="2"><rect x="240" y="40" width="50" height="40"/><rect x="290" y="40" width="50" height="40"/><rect x="340" y="40" width="50" height="40"/></g>
+<g fill="#f0fdf4" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4"><rect x="240" y="80" width="50" height="40"/><rect x="290" y="80" width="50" height="40"/><rect x="340" y="80" width="50" height="40"/></g>
+<text x="265" y="66">10</text><text x="315" y="66">20</text><text x="365" y="66">30</text><g fill="#16a34a"><text x="265" y="106">10</text><text x="315" y="106">20</text><text x="365" y="106">30</text></g>
+<text x="430" y="90" font-size="30">=</text>
+<g fill="#fef3c7" stroke="#d97706" stroke-width="2"><rect x="470" y="40" width="70" height="40"/><rect x="540" y="40" width="70" height="40"/><rect x="610" y="40" width="70" height="40"/><rect x="470" y="80" width="70" height="40"/><rect x="540" y="80" width="70" height="40"/><rect x="610" y="80" width="70" height="40"/></g>
+<text x="505" y="66">11</text><text x="575" y="66">22</text><text x="645" y="66">33</text><text x="505" y="106">14</text><text x="575" y="106">25</text><text x="645" y="106">36</text>
+<g font-size="14" fill="#475569"><text x="95" y="150">shape (2,
+3)</text><text x="315" y="150">shape
+(3,)</text><text x="315" y="170">stretched down
+(dashed)</text><text x="575" y="150">shape (2, 3)</text></g> </g>
+</svg>
+<figcaption>
+The 1-row array is repeated for every row. Shapes are compared from the
+right; each pair must be equal or one of them must be 1.
+</figcaption>
+</figure>
+<pre class="python"><code>scores = np.array([[70, 80, 90], [60, 75, 85]])
+bonus = np.array([5, 0, 2])
+print(scores + bonus)     # bonus is added to each row</code></pre>
+<h3 id="manipulating-arrays">Manipulating arrays</h3>
+<pre class="python"><code>a = np.arange(12)
+b = a.reshape(3, 4)       # same data, new shape
+b.T                       # transpose (rows become columns)
+b.flatten()               # back to 1-D (a copy)
+np.concatenate([a, a])    # join
+np.vstack([b, b]); np.hstack([b, b])   # stack vertically / horizontally
+np.split(a, 3)            # split into 3 equal parts
+np.append(a, 99); np.insert(a, 0, -1); np.delete(a, [0, 1]); np.unique([1, 1, 2])</code></pre>
+<p>Iterate with a normal <code>for</code> loop (it goes row by row), or
+use <code>np.nditer(b)</code> to visit every element. In practice you
+should rarely need to iterate.</p>
+<h3 id="maths-statistics-sorting-and-searching">Maths, statistics,
+sorting and searching</h3>
+<pre class="python"><code>x = np.array([4, 9, 1, 7, 3])
+np.sqrt(x); np.exp(x); np.log(x); np.round(np.sin(x), 2)     # element-wise maths
+np.add(x, 1); np.subtract(x, 1); np.multiply(x, 2); np.power(x, 2); np.mod(x, 2)
+x.sum(); x.mean(); np.median(x); x.std(); x.var(); x.min(); x.max()
+np.percentile(x, 90)
+np.sort(x); np.argsort(x)         # argsort gives the positions that would sort it
+np.argmax(x); np.argmin(x)        # position of the largest / smallest
+np.where(x &gt; 5, &quot;high&quot;, &quot;low&quot;)    # if/else on every element
+np.count_nonzero(x &gt; 3)</code></pre>
+<p>On a 2-D array, use <code>axis</code>: <code>m.sum(axis=0)</code>
+adds down each column, <code>m.sum(axis=1)</code> adds across each row.
+A simple way to remember: the axis you name is the one that
+disappears.</p>
+<p>String functions live in <code>np.char</code>:
+<code>np.char.upper(arr)</code>, <code>np.char.add(a, b)</code>,
+<code>np.char.replace(arr, "a", "b")</code>.</p>
+<p>Binary (bitwise) operators: <code>np.bitwise_and</code>,
+<code>np.bitwise_or</code>, <code>np.invert</code>,
+<code>np.left_shift</code>. Byte swapping (<code>arr.byteswap()</code>)
+changes how numbers are stored in memory; you need it only when reading
+binary files made on a different kind of computer.</p>
+<h3 id="copies-and-views">Copies and views</h3>
+<p>This catches many beginners. Slicing gives a view, a window into the
+same memory. Changing the view changes the original.</p>
+<pre class="python"><code>a = np.array([1, 2, 3, 4])
+v = a[1:3]
+v[0] = 99
+print(a)          # [ 1 99  3  4]  the original changed!
+c = a[1:3].copy() # a real independent copy</code></pre>
+<h3 id="linear-algebra">Linear algebra</h3>
+<p>Machine learning is mostly linear algebra under the hood, so this
+part pays off later.</p>
+<pre class="python"><code>A = np.array([[2, 1], [1, 3]])
+b = np.array([5, 10])
+A @ A                     # matrix multiplication (same as np.dot(A, A) or np.matmul)
+np.linalg.det(A)          # determinant -&gt; 5.0
+np.linalg.inv(A)          # inverse
+np.linalg.solve(A, b)     # solve A·x = b -&gt; [1. 3.]
+np.linalg.eig(A)          # eigenvalues and eigenvectors (used in PCA, Module 9)</code></pre>
+<h2 id="part-b.-pandas-from-messy-to-masterpiece">Part B. Pandas: from
+messy to masterpiece</h2>
+<h3 id="series-and-dataframe">Series and DataFrame</h3>
+<p>A Series is one labelled column. A DataFrame is a table of Series
+that share the same row labels (the index).</p>
+<figure>
+<svg viewBox="0 0 720 240" role="img" aria-label="Anatomy of a DataFrame" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="15" text-anchor="middle">
+<rect x="160" y="40" width="420" height="40" fill="#1e3a8a"/>
+<g fill="#fff" font-weight="700"><text x="230" y="66">name</text><text x="370" y="66">city</text><text x="510" y="66">marks</text></g>
+<rect x="90" y="80" width="70" height="120" fill="#fde68a" stroke="#d97706"/>
+<g font-weight="700"><text x="125" y="106">0</text><text x="125" y="146">1</text><text x="125" y="186">2</text></g>
+<g fill="#fff" stroke="#cbd5e1"><rect x="160" y="80" width="140" height="40"/><rect x="300" y="80" width="140" height="40"/><rect x="440" y="80" width="140" height="40" fill="#dcfce7"/><rect x="160" y="120" width="140" height="40"/><rect x="300" y="120" width="140" height="40"/><rect x="440" y="120" width="140" height="40" fill="#dcfce7"/><rect x="160" y="160" width="140" height="40"/><rect x="300" y="160" width="140" height="40"/><rect x="440" y="160" width="140" height="40" fill="#dcfce7"/></g>
+<text x="230" y="106">Asha</text><text x="370" y="106">Delhi</text><text x="510" y="106">88</text><text x="230" y="146">Ravi</text><text x="370" y="146">Pune</text><text x="510" y="146">NaN</text><text x="230" y="186">Neha</text><text x="370" y="186">Delhi</text><text x="510" y="186">92</text>
+</g> <g font-size="14" fill="#334155"><text x="600" y="66">←
+columns</text><text x="10" y="146">index →</text><text x="600" y="146">←
+one column</text><text x="600" y="164">is a
+Series</text><text x="455" y="225">NaN = missing value</text></g>
+</svg>
+<figcaption>
+A DataFrame has column labels across the top and an index down the side.
+</figcaption>
+</figure>
+<pre class="python"><code>import pandas as pd
+df = pd.DataFrame({
+    &quot;name&quot;: [&quot;Asha&quot;, &quot;Ravi&quot;, &quot;Neha&quot;],
+    &quot;city&quot;: [&quot;Delhi&quot;, &quot;Pune&quot;, &quot;Delhi&quot;],
+    &quot;marks&quot;: [88, None, 92],
+})
+print(df.shape)        # (3, 3)
+df.head(); df.tail(2); df.info(); df.describe()</code></pre>
+<h3 id="reading-data-from-different-sources">Reading data from different
+sources</h3>
+<pre class="python"><code>pd.read_csv(&quot;sales.csv&quot;)
+pd.read_excel(&quot;sales.xlsx&quot;, sheet_name=&quot;2024&quot;)   # needs openpyxl
+pd.read_json(&quot;data.json&quot;)
+pd.read_sql(&quot;SELECT * FROM orders&quot;, connection)   # you will use this in Module 4
+pd.read_html(&quot;https://en.wikipedia.org/wiki/...&quot;)  # every table on a web page
+pd.read_parquet(&quot;big.parquet&quot;)                   # fast column format for big data
+df.to_csv(&quot;clean.csv&quot;, index=False)              # save</code></pre>
+<h3 id="selecting-and-filtering">Selecting and filtering</h3>
+<pre class="python"><code>df[&quot;name&quot;]                     # one column (Series)
+df[[&quot;name&quot;, &quot;marks&quot;]]          # several columns (DataFrame)
+df.loc[0, &quot;city&quot;]              # by label
+df.iloc[0, 1]                  # by position
+df[df[&quot;marks&quot;] &gt; 85]           # filter rows
+df[(df.city == &quot;Delhi&quot;) &amp; (df.marks &gt; 90)]   # combine with &amp; and |, use brackets
+df.query(&quot;city == &#39;Delhi&#39; and marks &gt; 90&quot;)   # same thing, easier to read
+df[df.city.isin([&quot;Delhi&quot;, &quot;Mumbai&quot;])]</code></pre>
+<p>Remember: <code>loc</code> uses labels, <code>iloc</code> uses
+integer positions.</p>
+<h3 id="cleaning-messy-data">Cleaning messy data</h3>
+<p>Real data always has problems. This is the core of “messy to
+masterpiece”.</p>
+<pre class="python"><code>df.isna().sum()                          # count missing values per column
+df[&quot;marks&quot;] = df[&quot;marks&quot;].fillna(df[&quot;marks&quot;].median())
+df = df.dropna(subset=[&quot;name&quot;])          # drop rows missing a name
+df = df.drop_duplicates()
+df = df.rename(columns={&quot;marks&quot;: &quot;score&quot;})
+df[&quot;city&quot;] = df[&quot;city&quot;].str.strip().str.title()        # text cleanup
+df[&quot;price&quot;] = df[&quot;price&quot;].str.replace(&quot;₹&quot;, &quot;&quot;).str.replace(&quot;,&quot;, &quot;&quot;).astype(float)
+df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;], errors=&quot;coerce&quot;)
+df[&quot;grade&quot;] = pd.cut(df[&quot;score&quot;], bins=[0, 50, 75, 100], labels=[&quot;C&quot;, &quot;B&quot;, &quot;A&quot;])
+df[&quot;city&quot;] = df[&quot;city&quot;].astype(&quot;category&quot;)   # categorical data, saves memory</code></pre>
+<p>The <code>.str</code> accessor gives every string method from Module
+1, applied to the whole column: <code>.str.lower()</code>,
+<code>.str.contains("x")</code>, <code>.str.split(",")</code>,
+<code>.str.len()</code>.</p>
+<h3 id="sorting-re-indexing-and-iteration">Sorting, re-indexing and
+iteration</h3>
+<pre class="python"><code>df.sort_values(&quot;score&quot;, ascending=False)
+df.sort_values([&quot;city&quot;, &quot;score&quot;], ascending=[True, False])
+df.sort_index()
+df.set_index(&quot;name&quot;); df.reset_index(drop=True)
+df.reindex([2, 0, 1])            # reorder or align to new labels
+for idx, row in df.iterrows():   # slow; use only for small data or printing
+    print(idx, row[&quot;name&quot;])</code></pre>
+<h3 id="group-aggregate-and-combine">Group, aggregate and combine</h3>
+<p><code>groupby</code> follows the “split, apply, combine” pattern:
+split rows into groups, compute something per group, and combine the
+answers into a new table.</p>
+<pre class="python"><code>df.groupby(&quot;city&quot;)[&quot;score&quot;].mean()
+df.groupby(&quot;city&quot;).agg(avg=(&quot;score&quot;, &quot;mean&quot;), n=(&quot;name&quot;, &quot;count&quot;), top=(&quot;score&quot;, &quot;max&quot;))
+pd.pivot_table(df, values=&quot;score&quot;, index=&quot;city&quot;, columns=&quot;grade&quot;, aggfunc=&quot;count&quot;)
+df[&quot;city&quot;].value_counts()
+
+pd.merge(orders, customers, on=&quot;customer_id&quot;, how=&quot;left&quot;)   # like SQL JOIN
+pd.concat([df_jan, df_feb], ignore_index=True)              # stack tables</code></pre>
+<h3 id="window-functions">Window functions</h3>
+<p>These compute over a sliding window of rows. Very common in time
+series (sales, stock prices, sensor readings).</p>
+<pre class="python"><code>sales[&quot;7d_avg&quot;] = sales[&quot;revenue&quot;].rolling(window=7).mean()   # moving average
+sales[&quot;running_total&quot;] = sales[&quot;revenue&quot;].expanding().sum()
+sales[&quot;ewm&quot;] = sales[&quot;revenue&quot;].ewm(span=7).mean()              # recent days weigh more
+sales[&quot;change&quot;] = sales[&quot;revenue&quot;].pct_change()</code></pre>
+<h3 id="dates-and-time-deltas">Dates and time deltas</h3>
+<pre class="python"><code>df[&quot;date&quot;] = pd.to_datetime(df[&quot;date&quot;])
+df[&quot;year&quot;] = df[&quot;date&quot;].dt.year
+df[&quot;weekday&quot;] = df[&quot;date&quot;].dt.day_name()
+df[&quot;hour&quot;] = df[&quot;date&quot;].dt.hour
+pd.date_range(&quot;2025-01-01&quot;, periods=7, freq=&quot;D&quot;)
+df.set_index(&quot;date&quot;).resample(&quot;M&quot;)[&quot;revenue&quot;].sum()    # monthly totals
+delay = pd.Timedelta(days=2, hours=3)
+df[&quot;due&quot;] = df[&quot;date&quot;] + delay
+(df[&quot;delivered&quot;] - df[&quot;ordered&quot;]).dt.days              # days between two dates</code></pre>
+<h3 id="options-and-quick-plots">Options and quick plots</h3>
+<pre class="python"><code>pd.set_option(&quot;display.max_columns&quot;, 50)
+pd.set_option(&quot;display.float_format&quot;, &quot;{:.2f}&quot;.format)
+df[&quot;score&quot;].plot(kind=&quot;hist&quot;)          # Pandas calls Matplotlib for you
+df.plot(x=&quot;date&quot;, y=&quot;revenue&quot;)</code></pre>
+<h2 id="part-c.-visualising-with-matplotlib">Part C. Visualising with
+Matplotlib</h2>
+<p>Matplotlib is the base charting library. Seaborn and Pandas plots are
+built on top of it, so learning its two core ideas helps everywhere: a
+Figure is the whole canvas, and an Axes is one chart on it.</p>
+<pre class="python"><code>import matplotlib.pyplot as plt
+
+months = [&quot;Jan&quot;, &quot;Feb&quot;, &quot;Mar&quot;, &quot;Apr&quot;]
+sales = [120, 150, 90, 180]
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.bar(months, sales, color=&quot;#2563eb&quot;)
+ax.set_title(&quot;Monthly sales&quot;)
+ax.set_xlabel(&quot;Month&quot;); ax.set_ylabel(&quot;Units&quot;)
+ax.text(3, 182, &quot;best month&quot;, ha=&quot;center&quot;)    # text on a plot
+fig.savefig(&quot;sales.png&quot;, dpi=150, bbox_inches=&quot;tight&quot;)
+plt.show()</code></pre>
+<h3 id="which-chart-should-i-use">Which chart should I use?</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Question you are asking</th>
+<th>Chart</th>
+<th>Matplotlib call</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>How do categories compare?</td>
+<td>Bar</td>
+<td><code>ax.bar</code>, <code>ax.barh</code></td>
+</tr>
+<tr class="even">
+<td>How does it change over time?</td>
+<td>Line, step, area</td>
+<td><code>ax.plot</code>, <code>ax.step</code>,
+<code>ax.stackplot</code>, <code>ax.fill_between</code></td>
+</tr>
+<tr class="odd">
+<td>How are values spread?</td>
+<td>Histogram, box plot</td>
+<td><code>ax.hist</code>, <code>ax.boxplot</code></td>
+</tr>
+<tr class="even">
+<td>Are two numbers related?</td>
+<td>Scatter</td>
+<td><code>ax.scatter</code></td>
+</tr>
+<tr class="odd">
+<td>What share does each part have?</td>
+<td>Pie (only for 2 to 5 parts)</td>
+<td><code>ax.pie</code></td>
+</tr>
+<tr class="even">
+<td>Exact values at points</td>
+<td>Stem</td>
+<td><code>ax.stem</code></td>
+</tr>
+</tbody>
+</table>
+<p>A box-and-whisker plot shows the median (middle line), the middle 50%
+of data (the box), the normal range (whiskers) and outliers (dots). It
+is the fastest way to compare spreads across groups.</p>
+<p>Several charts on one figure:</p>
+<pre class="python"><code>fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+axes[0].hist(np.random.normal(50, 10, 500), bins=30)
+axes[0].set_title(&quot;Histogram&quot;)
+axes[1].scatter([1, 2, 3, 4], [2, 4, 5, 8])
+axes[1].set_title(&quot;Scatter&quot;)
+plt.tight_layout()</code></pre>
+<h2 id="part-d.-seaborn-for-statistical-charts">Part D. Seaborn for
+statistical charts</h2>
+<p>Seaborn works directly with DataFrames, picks good colours, and adds
+statistics (like averages with confidence bands) for you.</p>
+<pre class="python"><code>import seaborn as sns
+tips = sns.load_dataset(&quot;tips&quot;)     # a built-in practice dataset
+sns.set_theme(style=&quot;whitegrid&quot;)    # styling
+
+sns.histplot(data=tips, x=&quot;total_bill&quot;, kde=True)
+sns.countplot(data=tips, x=&quot;day&quot;)
+sns.boxplot(data=tips, x=&quot;day&quot;, y=&quot;total_bill&quot;)
+sns.violinplot(data=tips, x=&quot;day&quot;, y=&quot;total_bill&quot;, hue=&quot;sex&quot;, split=True)
+sns.stripplot(data=tips, x=&quot;day&quot;, y=&quot;tip&quot;, jitter=True)
+sns.scatterplot(data=tips, x=&quot;total_bill&quot;, y=&quot;tip&quot;, hue=&quot;time&quot;)
+sns.lineplot(data=sns.load_dataset(&quot;flights&quot;), x=&quot;year&quot;, y=&quot;passengers&quot;)
+sns.barplot(data=tips, x=&quot;day&quot;, y=&quot;tip&quot;)            # bar = mean with error bar
+sns.heatmap(tips.corr(numeric_only=True), annot=True, cmap=&quot;coolwarm&quot;)
+sns.pairplot(tips, hue=&quot;time&quot;)                       # every pair of numeric columns
+sns.catplot(data=tips, x=&quot;day&quot;, y=&quot;tip&quot;, col=&quot;time&quot;, kind=&quot;box&quot;)   # catplot replaced the old factorplot
+g = sns.FacetGrid(tips, col=&quot;sex&quot;, row=&quot;smoker&quot;); g.map(sns.histplot, &quot;tip&quot;)</code></pre>
+<p>A violin plot is a box plot plus the shape of the distribution. A
+heatmap of correlations is the first chart to draw on any new numeric
+dataset; you will use it a lot in Module 5.</p>
+<h2 id="part-e.-interactive-charts-with-plotly">Part E. Interactive
+charts with Plotly</h2>
+<p>Plotly charts can be zoomed, hovered and filtered in the browser.
+They are good for dashboards and for sharing with people who do not run
+Python.</p>
+<pre class="python"><code>import plotly.express as px
+
+gap = px.data.gapminder()
+px.scatter(gap[gap.year == 2007], x=&quot;gdpPercap&quot;, y=&quot;lifeExp&quot;,
+           size=&quot;pop&quot;, color=&quot;continent&quot;, hover_name=&quot;country&quot;, log_x=True)   # bubble chart
+px.bar(gap[gap.country == &quot;India&quot;], x=&quot;year&quot;, y=&quot;pop&quot;)
+px.pie(px.data.tips(), names=&quot;day&quot;, values=&quot;tip&quot;)
+px.choropleth(gap, locations=&quot;iso_alpha&quot;, color=&quot;lifeExp&quot;,
+              animation_frame=&quot;year&quot;, hover_name=&quot;country&quot;)                   # world map
+px.line(px.data.stocks(), x=&quot;date&quot;, y=[&quot;GOOG&quot;, &quot;AAPL&quot;])                        # time series</code></pre>
+<p>Save with <code>fig.write_html("chart.html")</code> and anyone can
+open it in a browser.</p>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Create a 5×5 array of random integers from 1 to 100. Replace every
+value above 50 with 0.
+</summary></li>
+</ol>
+<pre class="python"><code>rng = np.random.default_rng(0)
+m = rng.integers(1, 101, size=(5, 5))
+m[m &gt; 50] = 0</code></pre>
+</details>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Normalise each column of a 2-D array to the range 0 to 1.
+</summary></li>
+</ol>
+<pre class="python"><code>x = rng.random((6, 3)) * 100
+x_norm = (x - x.min(axis=0)) / (x.max(axis=0) - x.min(axis=0))</code></pre>
+Broadcasting does the work: the column minimums and ranges have shape
+(3,) and stretch over every row.
+</details>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>With the Seaborn “tips” data, find the average tip percentage for
+each day.
+</summary></li>
+</ol>
+<pre class="python"><code>tips = sns.load_dataset(&quot;tips&quot;)
+tips[&quot;tip_pct&quot;] = tips[&quot;tip&quot;] / tips[&quot;total_bill&quot;] * 100
+print(tips.groupby(&quot;day&quot;, observed=True)[&quot;tip_pct&quot;].mean().round(1))</code></pre>
+</details>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>Find the 3 countries with the highest life expectancy in 2007 in the
+gapminder data.
+</summary></li>
+</ol>
+<pre class="python"><code>gap = px.data.gapminder()
+print(gap[gap.year == 2007].nlargest(3, &quot;lifeExp&quot;)[[&quot;country&quot;, &quot;lifeExp&quot;]])</code></pre>
+</details>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Draw a 2×2 grid: histogram, box plot, scatter and bar chart of the
+tips data.
+</summary></li>
+</ol>
+<pre class="python"><code>fig, ax = plt.subplots(2, 2, figsize=(10, 8))
+sns.histplot(tips, x=&quot;total_bill&quot;, ax=ax[0, 0])
+sns.boxplot(tips, x=&quot;day&quot;, y=&quot;tip&quot;, ax=ax[0, 1])
+sns.scatterplot(tips, x=&quot;total_bill&quot;, y=&quot;tip&quot;, ax=ax[1, 0])
+sns.barplot(tips, x=&quot;sex&quot;, y=&quot;tip&quot;, ax=ax[1, 1])
+plt.tight_layout()</code></pre>
+</details>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+Why is <code>arr * 2</code> faster than a for loop over a list?
+</summary>
+NumPy runs the loop in compiled C code on tightly packed data of one
+type, so there is no per-item type checking.
+</details>
+<details>
+<summary>
+What is the difference between <code>loc</code> and <code>iloc</code>?
+</summary>
+<code>loc</code> selects by label, <code>iloc</code> selects by integer
+position.
+</details>
+<details>
+<summary>
+You changed a slice of an array and the original changed too. Why?
+</summary>
+Slicing returns a view of the same memory. Use <code>.copy()</code> to
+get an independent array.
+</details>
+<details>
+<summary>
+Which chart compares the spread of a value across groups and shows
+outliers?
+</summary>
+A box plot (or a violin plot).
+</details>
+<details>
+<summary>
+What does <code>rolling(7).mean()</code> compute?
+</summary>
+A 7-row moving average: each value is the mean of the current row and
+the 6 before it.
+</details>
+<h2 id="project-whatsapp-chat-analysis">Project: WhatsApp chat
+analysis</h2>
+<div class="project">
+<p><strong>Goal.</strong> Export a WhatsApp chat and find who talks
+most, when the group is most active, the most used words and emojis, and
+the mood over time.</p>
+<p><strong>Skills used.</strong> Regular expressions, Pandas cleaning
+and grouping, dates, Matplotlib and Seaborn, a simple sentiment
+score.</p>
+<p><strong>Privacy.</strong> Use your own chat or a group where everyone
+agrees. Never publish other people’s messages.</p>
+</div>
+<h3 id="step-1.-export-the-chat">Step 1. Export the chat</h3>
+<p>In WhatsApp open a chat, tap ⋮ (or the name), then More, then Export
+chat, then Without media. You get a <code>.txt</code> file where each
+line looks like one of these (the format depends on your phone’s
+settings):</p>
+<pre><code>12/03/24, 9:41 pm - Asha: Did anyone finish the NumPy homework?
+12/03/2024, 21:43 - Ravi: Almost 😅</code></pre>
+<h3 id="step-2.-parse-the-text-into-a-dataframe">Step 2. Parse the text
+into a DataFrame</h3>
+<pre class="python"><code>import re
+import pandas as pd
+
+pattern = r&quot;^(\d{1,2}/\d{1,2}/\d{2,4}),\s(\d{1,2}:\d{2}(?:\s?[ap]m)?)\s-\s([^:]+):\s(.*)$&quot;
+
+rows, current = [], None
+with open(&quot;chat.txt&quot;, encoding=&quot;utf-8&quot;) as f:
+    for line in f:
+        line = line.strip().replace(&quot; &quot;, &quot; &quot;)
+        m = re.match(pattern, line, flags=re.IGNORECASE)
+        if m:
+            current = list(m.groups())
+            rows.append(current)
+        elif current:                      # a message that continues on a new line
+            current[3] += &quot; &quot; + line
+
+df = pd.DataFrame(rows, columns=[&quot;date&quot;, &quot;time&quot;, &quot;user&quot;, &quot;message&quot;])
+df[&quot;datetime&quot;] = pd.to_datetime(df[&quot;date&quot;] + &quot; &quot; + df[&quot;time&quot;], dayfirst=True, errors=&quot;coerce&quot;)
+df = df.dropna(subset=[&quot;datetime&quot;])
+df[&quot;hour&quot;] = df[&quot;datetime&quot;].dt.hour
+df[&quot;weekday&quot;] = df[&quot;datetime&quot;].dt.day_name()
+df[&quot;month&quot;] = df[&quot;datetime&quot;].dt.to_period(&quot;M&quot;).astype(str)
+df[&quot;is_media&quot;] = df[&quot;message&quot;].str.contains(&quot;&lt;Media omitted&gt;&quot;)
+df[&quot;words&quot;] = df[&quot;message&quot;].str.split().str.len()
+print(df.head())</code></pre>
+<h3 id="step-3.-answer-questions-with-pandas">Step 3. Answer questions
+with Pandas</h3>
+<pre class="python"><code>print(df[&quot;user&quot;].value_counts().head(10))                       # most active members
+print(df.groupby(&quot;user&quot;)[&quot;words&quot;].mean().sort_values().tail())  # who writes longest
+print(df[&quot;is_media&quot;].groupby(df[&quot;user&quot;]).sum().nlargest(5))     # media senders
+links = df[&quot;message&quot;].str.count(r&quot;https?://&quot;)
+print(&quot;links shared:&quot;, links.sum())</code></pre>
+<h3 id="step-4.-charts">Step 4. Charts</h3>
+<pre class="python"><code>import matplotlib.pyplot as plt
+import seaborn as sns
+
+fig, ax = plt.subplots(2, 2, figsize=(13, 9))
+df[&quot;user&quot;].value_counts().head(8).plot.barh(ax=ax[0, 0], title=&quot;Messages per person&quot;)
+df.groupby(&quot;month&quot;).size().plot(ax=ax[0, 1], marker=&quot;o&quot;, title=&quot;Messages per month&quot;)
+order = [&quot;Monday&quot;,&quot;Tuesday&quot;,&quot;Wednesday&quot;,&quot;Thursday&quot;,&quot;Friday&quot;,&quot;Saturday&quot;,&quot;Sunday&quot;]
+heat = df.pivot_table(index=&quot;weekday&quot;, columns=&quot;hour&quot;, values=&quot;message&quot;, aggfunc=&quot;count&quot;).reindex(order)
+sns.heatmap(heat.fillna(0), cmap=&quot;YlGnBu&quot;, ax=ax[1, 0]).set_title(&quot;Activity: day × hour&quot;)
+df[&quot;words&quot;].clip(upper=40).plot.hist(bins=40, ax=ax[1, 1], title=&quot;Message length (words)&quot;)
+plt.tight_layout(); fig.savefig(&quot;whatsapp_dashboard.png&quot;, dpi=150)</code></pre>
+<h3 id="step-5.-words-emojis-and-sentiment">Step 5. Words, emojis and
+sentiment</h3>
+<pre class="python"><code>from collections import Counter
+stop = set(&quot;the a an and to is in of i you it for on me my we this that be are was ok&quot;.split())
+text = df.loc[~df.is_media, &quot;message&quot;].str.lower().str.cat(sep=&quot; &quot;)
+words = [w for w in re.findall(r&quot;[a-z&#39;]+&quot;, text) if w not in stop and len(w) &gt; 2]
+print(Counter(words).most_common(20))
+
+emoji_re = re.compile(&quot;[\U0001F300-\U0001FAFF☀-➿]&quot;)
+print(Counter(emoji_re.findall(text)).most_common(10))
+
+# Sentiment with VADER (pip install vaderSentiment)
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+sia = SentimentIntensityAnalyzer()
+df[&quot;sentiment&quot;] = df[&quot;message&quot;].apply(lambda m: sia.polarity_scores(m)[&quot;compound&quot;])
+df.groupby(&quot;month&quot;)[&quot;sentiment&quot;].mean().plot(title=&quot;Average mood by month&quot;)</code></pre>
+<p>VADER gives each message a score from −1 (very negative) to +1 (very
+positive). It works best on English text.</p>
+<h3 id="step-6.-write-up-your-findings">Step 6. Write up your
+findings</h3>
+<p>Finish the notebook with five or six plain sentences, each backed by
+a number or chart. For example: “Most messages arrive between 9 pm and
+midnight on weekdays. Asha sends 31% of all messages. The mood dropped
+during exam month (average sentiment 0.05, compared with 0.21
+normally).”</p>
+<p>Extensions: make it a Streamlit app where anyone can upload a chat
+file, add a word cloud (<code>pip install wordcloud</code>), or measure
+average reply time between two people.</p>
+<h2 id="more-projects-from-the-syllabus">More projects from the
+syllabus</h2>
+<p>These are Projects 02 to 04 in the course’s “Projects in Python”
+list. The WhatsApp project above is the full walkthrough; these are
+guides to do on your own.</p>
+<h3 id="covid-19-impacts-analysis">Covid-19 impacts analysis</h3>
+<p>Question: how did the spread of Covid-19 relate to economic
+damage?</p>
+<ol type="1">
+<li>Data: download the “Our World in Data” Covid-19 CSV
+(owid-covid-data.csv, it lists cases, deaths, tests and vaccinations by
+country and day) and a GDP growth table from the World Bank.</li>
+<li>Clean: keep the columns you need, convert <code>date</code> with
+<code>pd.to_datetime</code>, drop aggregate rows like “World” and “Asia”
+(their <code>iso_code</code> starts with <code>OWID_</code>).</li>
+<li>Explore: plot 7-day rolling averages of new cases for five
+countries; plot cases per million against GDP change for 2020 with
+<code>px.scatter</code> and a trend line.</li>
+<li>Map: draw a <code>px.choropleth</code> of total cases per million
+with an animation over months.</li>
+<li>Conclude: which countries had high case rates but small GDP drops,
+and what might explain it? Be careful to say “related to”, not
+“caused”.</li>
+</ol>
+<h3 id="movie-recommendation-system">Movie recommendation system</h3>
+<p>Question: given a movie someone liked, which others should we
+suggest?</p>
+<pre class="python"><code># Content-based recommender using the MovieLens &quot;small&quot; dataset (movies.csv, ratings.csv)
+import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
+
+movies = pd.read_csv(&quot;movies.csv&quot;)                      # movieId, title, genres
+movies[&quot;genres&quot;] = movies[&quot;genres&quot;].str.replace(&quot;|&quot;, &quot; &quot;, regex=False)
+tfidf = TfidfVectorizer().fit_transform(movies[&quot;genres&quot;])
+sim = cosine_similarity(tfidf)                          # how alike every pair of movies is
+
+def recommend(title, n=5):
+    idx = movies.index[movies[&quot;title&quot;].str.contains(title, case=False)][0]
+    best = sim[idx].argsort()[::-1][1:n + 1]            # skip the movie itself
+    return movies.iloc[best][&quot;title&quot;].tolist()
+
+print(recommend(&quot;Toy Story&quot;))</code></pre>
+<p>Then improve it: add a popularity filter using the average rating and
+count from <code>ratings.csv</code>, and try collaborative filtering
+(people who rated X highly also rated Y highly) with a user × movie
+pivot table and <code>corrwith</code>.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Array from list</td>
+<td><code>np.array(lst)</code></td>
+</tr>
+<tr class="even">
+<td>Shape / reshape</td>
+<td><code>a.shape</code>, <code>a.reshape(r, c)</code></td>
+</tr>
+<tr class="odd">
+<td>Filter array</td>
+<td><code>a[a &gt; 5]</code></td>
+</tr>
+<tr class="even">
+<td>If/else on array</td>
+<td><code>np.where(cond, x, y)</code></td>
+</tr>
+<tr class="odd">
+<td>Column stats</td>
+<td><code>m.mean(axis=0)</code></td>
+</tr>
+<tr class="even">
+<td>Read CSV</td>
+<td><code>pd.read_csv(path)</code></td>
+</tr>
+<tr class="odd">
+<td>First look</td>
+<td><code>df.head()</code>, <code>df.info()</code>,
+<code>df.describe()</code></td>
+</tr>
+<tr class="even">
+<td>Missing values</td>
+<td><code>df.isna().sum()</code>, <code>fillna</code>,
+<code>dropna</code></td>
+</tr>
+<tr class="odd">
+<td>Filter rows</td>
+<td><code>df[df.col &gt; 5]</code> or
+<code>df.query("col &gt; 5")</code></td>
+</tr>
+<tr class="even">
+<td>Group</td>
+<td><code>df.groupby("a")["b"].agg(["mean", "count"])</code></td>
+</tr>
+<tr class="odd">
+<td>Join</td>
+<td><code>pd.merge(a, b, on="key", how="left")</code></td>
+</tr>
+<tr class="even">
+<td>Dates</td>
+<td><code>pd.to_datetime</code>, <code>.dt.month</code>,
+<code>resample("M")</code></td>
+</tr>
+<tr class="odd">
+<td>Quick chart</td>
+<td><code>df.plot()</code>, <code>sns.histplot</code>,
+<code>px.scatter</code></td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 3 moves from data to AI itself: how large language
+models work, how to call them through APIs, and how to write prompts
+that get reliable answers.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-01-python.html"><small>← Previous</small>Module 1 · Python</a>
+<a href="module-03-ai-and-prompting.html"><small>Next →</small>Module 3 · AI, APIs & prompting</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 9 · Unsupervised ML, anomaly detection and time
+series</title>
+<meta name="claude:search" content="Beginner-friendly study material for
+Module 9 of the AI Engineer course: curse of dimensionality, geometric
+and mathematical intuition of PCA, K-means, hierarchical clustering,
+DBSCAN, silhouette score, anomaly detection with isolation forest,
+DBSCAN and local outlier factor, time series components, moving
+averages, stationarity, ACF and PACF, ARIMA, with an end-to-end diamond
+price prediction project and customer segmentation.">
+<script>
+{
+  let mode='auto';try{mode=localStorage.getItem('aie-theme')||'auto'}catch(e){}
+  const viewer=document.documentElement.getAttribute('data-theme');
+  const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':matchMedia('(prefers-color-scheme: dark)').matches));
+  if(dark)document.documentElement.classList.add('dark');
+}
+</script>
+<style>
+/* Reading layout: light and dark themes, fluid sizing from 360px phones to wide desktops */
+:root{color-scheme:light;--ink:#1f2937;--mute:#5b6472;--accent:#2563eb;--bg:#fafaf9;--card:#ffffff;--line:#e5e7eb;--code:#f1f2f4;--bar:rgba(250,250,249,.92);
+  --body:clamp(16px,0.92rem + 0.25vw,19px);--h1:clamp(26px,1.2rem + 1.6vw,36px);--h2:clamp(21px,1rem + 0.9vw,28px);--h3:clamp(18px,0.95rem + 0.4vw,21px);--scale:1}
+html.dark{color-scheme:dark;--ink:#e6e8eb;--mute:#a0a8b4;--accent:#7cb0ff;--bg:#121418;--card:#1a1d23;--line:#2c3139;--code:#1f2329;--bar:rgba(18,20,24,.92)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(var(--body) * var(--scale))/1.7 Georgia,"Iowan Old Style","Palatino Linotype",serif;overflow-x:clip;transition:background .2s,color .2s}
+.ui{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+
+/* top bar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;padding:8px max(16px,3vw);background:var(--bar);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .name{font:700 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink);text-decoration:none}
+.progress{position:absolute;left:0;bottom:-1px;height:3px;width:0;background:var(--accent)}
+.btn,.seg button{font:600 14px/1 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+.btn:hover,.seg button:hover{border-color:var(--accent)}
+.btn:focus-visible,.seg button:focus-visible,nav a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;padding:3px;background:var(--card);gap:2px}
+.seg button{border:none;min-height:38px;border-radius:9px;background:transparent;padding:0 10px}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+html.dark .seg button[aria-pressed=true]{color:#0b1220}
+.sizes{display:flex;gap:4px}
+#tocBtn{display:none}
+
+/* page grid */
+.wrap{display:grid;grid-template-columns:270px minmax(0,1fr);gap:clamp(24px,4vw,56px);max-width:1200px;margin:0 auto;padding:clamp(16px,3vw,40px) max(16px,3vw) 80px}
+nav#TOC{position:sticky;top:76px;align-self:start;max-height:calc(100vh - 96px);overflow:auto;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;border-right:1px solid var(--line);padding-right:16px;overscroll-behavior:contain}
+nav#TOC ul{list-style:none;padding-left:0;margin:0}
+nav#TOC ul ul{padding-left:12px;margin-bottom:10px}
+nav#TOC ul ul ul{display:none}
+nav#TOC > ul > li > a{font-weight:700;display:block;margin-top:12px;color:var(--ink)}
+nav#TOC a{color:var(--mute);text-decoration:none;display:block;padding:3px 0}
+nav#TOC a:hover,nav#TOC a.on{color:var(--accent)}
+main{max-width:72ch;width:100%}
+.scrim{display:none}
+
+header#title-block-header{padding:clamp(24px,5vw,48px) 0 clamp(20px,3vw,32px);border-bottom:3px solid var(--accent);margin-bottom:24px}
+h1.title{font:800 clamp(32px,1.4rem + 3vw,52px)/1.08 system-ui,-apple-system,"Segoe UI",sans-serif;margin:0 0 12px;letter-spacing:-.02em;text-wrap:balance;color:var(--ink)}
+p.subtitle{font-size:clamp(17px,1rem + .5vw,21px);color:var(--mute);margin:0}
+h1,h2,h3{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.25;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:calc(var(--h1) * var(--scale));margin:clamp(40px,6vw,64px) 0 8px;color:var(--accent)}
+h2{font-size:calc(var(--h2) * var(--scale));margin:clamp(32px,5vw,48px) 0 12px}
+h3{font-size:calc(var(--h3) * var(--scale));margin:28px 0 8px}
+a{color:var(--accent)}
+p,li{overflow-wrap:break-word}
+
+figure{margin:28px 0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:clamp(6px,1.5vw,12px)}
+html.dark figure{background:#16181d}
+figure svg{display:block;width:100%;height:auto;margin:0 auto}
+figure svg[aria-label="Transformer block"]{max-width:520px}
+html.dark figure svg{filter:invert(.9) hue-rotate(180deg) saturate(1.3)}
+figcaption{font:14px/1.5 system-ui,sans-serif;color:var(--mute);padding:8px 6px 2px}
+
+blockquote{margin:20px 0;padding:14px clamp(14px,2.5vw,20px);background:var(--code);border-left:4px solid var(--accent);border-radius:0 10px 10px 0;font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+blockquote p{margin:6px 0}
+pre{background:var(--code);padding:16px;border-radius:10px;overflow-x:auto;font-size:calc(14px * var(--scale));line-height:1.5;border:1px solid var(--line)}
+code{font-family:"JetBrains Mono",Consolas,Menlo,monospace;font-size:.88em}
+p code,li code{background:var(--code);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;margin:20px 0;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font:calc(15px * var(--scale))/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+th,td{border-bottom:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:none}
+th{background:var(--code)}
+hr{border:none;border-top:1px solid var(--line);margin:clamp(40px,6vw,56px) 0}
+
+/* tablet and phone: contents become a drawer */
+@media (max-width:1023px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  main{margin:0 auto}
+  #tocBtn{display:inline-flex;align-items:center}
+  nav#TOC{position:fixed;z-index:40;top:0;left:0;bottom:0;width:min(320px,86vw);max-height:none;background:var(--card);border-right:1px solid var(--line);padding:20px;transform:translateX(-102%);transition:transform .25s ease;box-shadow:none}
+  body.toc-open nav#TOC{box-shadow:0 0 40px rgba(0,0,0,.3)}
+  body.toc-open nav#TOC{transform:none}
+  body.toc-open .scrim{display:block;position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.4)}
+}
+@media (max-width:600px){
+  .topbar{gap:6px;padding:6px 10px}
+  .topbar .name{font-size:14px}
+  .seg button{padding:0 8px;font-size:13px}
+  .sizes .btn{padding:0 8px}
+  .lbl{display:none}
+  table{font-size:13px}
+  th,td{padding:7px 8px}
+}
+@media (max-width:420px){.topbar .name{display:none}#tocBtn{margin-right:auto}}
+@media print{.topbar,nav#TOC,.scrim{display:none}.wrap{display:block}html.dark{--ink:#000;--bg:#fff}}
+
+/* extras for module pages */
+.home{font:600 14px/1 system-ui,sans-serif;text-decoration:none;color:var(--accent);white-space:nowrap}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;font:600 13px/1 system-ui,sans-serif}
+.meta span{background:var(--code);border:1px solid var(--line);border-radius:999px;padding:7px 12px;color:var(--mute)}
+div.tip,div.warn,div.project,div.try,div.remember{margin:22px 0;padding:14px clamp(14px,2.5vw,20px);border-radius:12px;border:1px solid var(--line);background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+div.tip{border-left:5px solid #16a34a}
+div.warn{border-left:5px solid #d97706}
+div.try{border-left:5px solid #7c3aed}
+div.remember{border-left:5px solid var(--accent)}
+div.project{border:2px solid var(--accent);background:var(--code)}
+div.tip>p:first-child,div.warn>p:first-child,div.try>p:first-child,div.remember>p:first-child{margin-top:0}
+div.tip>:last-child,div.warn>:last-child,div.try>:last-child,div.remember>:last-child,div.project>:last-child{margin-bottom:0}
+details{margin:10px 0;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:var(--card);font:calc(16px * var(--scale))/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:56px;padding-top:20px;border-top:1px solid var(--line);font:600 15px/1.4 system-ui,sans-serif}
+.pager a{text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);max-width:100%}
+.pager a:hover{border-color:var(--accent)}
+.pager small{display:block;color:var(--mute);font-weight:500}
+@media (max-width:600px){.home .lbl{display:none}}
+</style>
+</head>
+<body>
+<div class="topbar ui">
+  <button class="btn" id="tocBtn" aria-controls="TOC" aria-expanded="false">☰<span class="lbl">&nbsp;Contents</span></button>
+  <a class="home" href="index.html" aria-label="All modules">⌂<span class="lbl">&nbsp;All modules</span></a>
+  <a class="name" href="#title-block-header">Module 9 · Unsupervised
+ML</a>
+  <div class="sizes" role="group" aria-label="Text size">
+    <button class="btn" id="smaller" aria-label="Smaller text">A−</button>
+    <button class="btn" id="bigger" aria-label="Larger text">A+</button>
+  </div>
+  <div class="seg" role="group" aria-label="Theme">
+    <button data-mode="light" aria-pressed="false">Light</button>
+    <button data-mode="dark" aria-pressed="false">Dark</button>
+    <button data-mode="auto" aria-pressed="false">Auto</button>
+  </div>
+  <div class="progress" id="progress"></div>
+</div>
+<div class="scrim" id="scrim"></div>
+<div class="wrap">
+<nav id="TOC" aria-label="Contents">
+<ul>
+<li><a href="#how-to-use-this-module"
+id="toc-how-to-use-this-module">How to use this module</a></li>
+<li><a href="#part-1.-pca" id="toc-part-1.-pca">Part 1. PCA</a>
+<ul>
+<li><a href="#the-curse-of-dimensionality"
+id="toc-the-curse-of-dimensionality">The curse of
+dimensionality</a></li>
+<li><a href="#geometric-intuition"
+id="toc-geometric-intuition">Geometric intuition</a></li>
+<li><a href="#mathematical-intuition"
+id="toc-mathematical-intuition">Mathematical intuition</a></li>
+<li><a href="#pca-in-practice" id="toc-pca-in-practice">PCA in
+practice</a></li>
+</ul></li>
+<li><a href="#part-2.-clustering" id="toc-part-2.-clustering">Part 2.
+Clustering</a>
+<ul>
+<li><a href="#k-means" id="toc-k-means">K-means</a></li>
+<li><a href="#hierarchical-clustering"
+id="toc-hierarchical-clustering">Hierarchical clustering</a></li>
+<li><a href="#k-means-vs-hierarchical"
+id="toc-k-means-vs-hierarchical">K-means vs hierarchical</a></li>
+<li><a href="#dbscan" id="toc-dbscan">DBSCAN</a></li>
+<li><a href="#silhouette-score" id="toc-silhouette-score">Silhouette
+score</a></li>
+<li><a href="#implementation"
+id="toc-implementation">Implementation</a></li>
+<li><a href="#mini-lab-customer-segmentation"
+id="toc-mini-lab-customer-segmentation">Mini-lab: customer
+segmentation</a></li>
+</ul></li>
+<li><a href="#part-3.-anomaly-detection"
+id="toc-part-3.-anomaly-detection">Part 3. Anomaly detection</a></li>
+<li><a href="#part-4.-time-series" id="toc-part-4.-time-series">Part 4.
+Time series</a>
+<ul>
+<li><a href="#components" id="toc-components">Components</a></li>
+<li><a href="#time-series-eda" id="toc-time-series-eda">Time series
+EDA</a></li>
+<li><a href="#moving-averages" id="toc-moving-averages">Moving
+averages</a></li>
+<li><a href="#stationary-and-non-stationary-series"
+id="toc-stationary-and-non-stationary-series">Stationary and
+non-stationary series</a></li>
+<li><a href="#acf-and-pacf" id="toc-acf-and-pacf">ACF and PACF</a></li>
+<li><a href="#arima" id="toc-arima">ARIMA</a></li>
+<li><a href="#time-series-model-building"
+id="toc-time-series-model-building">Time series model building</a></li>
+</ul></li>
+<li><a href="#end-to-end-project-diamond-price-prediction"
+id="toc-end-to-end-project-diamond-price-prediction">End-to-end project:
+Diamond price prediction</a>
+<ul>
+<li><a href="#step-1.-understand-and-clean"
+id="toc-step-1.-understand-and-clean">Step 1. Understand and
+clean</a></li>
+<li><a href="#step-2.-eda" id="toc-step-2.-eda">Step 2. EDA</a></li>
+<li><a href="#step-3.-features-and-preprocessing"
+id="toc-step-3.-features-and-preprocessing">Step 3. Features and
+preprocessing</a></li>
+<li><a href="#step-4.-compare-models"
+id="toc-step-4.-compare-models">Step 4. Compare models</a></li>
+<li><a href="#step-5.-tune-and-test" id="toc-step-5.-tune-and-test">Step
+5. Tune and test</a></li>
+<li><a href="#step-6.-use-pca-and-clustering"
+id="toc-step-6.-use-pca-and-clustering">Step 6. Use PCA and
+clustering</a></li>
+<li><a href="#step-7.-error-analysis-and-app"
+id="toc-step-7.-error-analysis-and-app">Step 7. Error analysis and
+app</a></li>
+</ul></li>
+<li><a href="#practice-questions" id="toc-practice-questions">Practice
+questions</a></li>
+<li><a href="#quick-quiz" id="toc-quick-quiz">Quick quiz</a></li>
+<li><a href="#cheat-sheet" id="toc-cheat-sheet">Cheat sheet</a></li>
+</ul>
+</nav>
+<main>
+<header id="title-block-header">
+<h1 class="title">Module 9: Unsupervised machine learning and time
+series</h1>
+<p class="subtitle">Find structure in data without labels: PCA,
+clustering, anomaly detection and time series forecasting. Then build an
+end-to-end diamond price predictor.</p>
+<div class="meta"><span>Level 2 · Applied ML
+engineering</span><span>Study time: about 3 weeks</span><span>Project:
+Diamond Price Prediction (+ segmentation and forecasting
+labs)</span></div>
+</header>
+<h2 id="how-to-use-this-module">How to use this module</h2>
+<p>In Module 8 every row came with an answer. Most real data does not:
+millions of customers with no “segment” label, millions of transactions
+with no “fraud” tag, years of sales with only the past known.
+Unsupervised learning finds structure on its own, and time series
+methods learn from the order of the data.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Question it answers</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PCA</td>
+<td>Can I describe this data with fewer columns?</td>
+<td>Compress 50 sensor readings into 5</td>
+</tr>
+<tr class="even">
+<td>Clustering</td>
+<td>Which rows naturally group together?</td>
+<td>Customer segments for marketing</td>
+</tr>
+<tr class="odd">
+<td>Anomaly detection</td>
+<td>Which rows are unusual?</td>
+<td>Fraud, machine faults, network attacks</td>
+</tr>
+<tr class="even">
+<td>Time series</td>
+<td>What happens next, given the past?</td>
+<td>Next month’s sales, tomorrow’s demand</td>
+</tr>
+</tbody>
+</table>
+<p>The end-to-end project (diamond price prediction) is a supervised
+regression task. It sits here in the syllabus as a capstone for
+everything so far, and you will use PCA and clustering inside it.</p>
+<pre class="python"><code>import numpy as np, pandas as pd, matplotlib.pyplot as plt, seaborn as sns
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline</code></pre>
+<h2 id="part-1.-pca">Part 1. PCA</h2>
+<h3 id="the-curse-of-dimensionality">The curse of dimensionality</h3>
+<p>As the number of features grows, data becomes sparse: points end up
+far from each other and distances stop meaning much. With 1 feature, 10
+bins cover the range with 10 cells; with 10 features, the same
+resolution needs 10¹⁰ cells. Consequences:</p>
+<ul>
+<li>Distance-based methods (KNN, K-means, SVM) degrade, because the
+nearest and farthest neighbours end up almost equally far.</li>
+<li>Models need far more data to avoid overfitting.</li>
+<li>Training is slower and harder to visualise.</li>
+</ul>
+<p>The fixes are feature selection (keep the useful columns) and
+dimensionality reduction (combine columns), of which PCA is the classic
+method.</p>
+<h3 id="geometric-intuition">Geometric intuition</h3>
+<p>PCA looks for new axes, called principal components, that line up
+with the directions in which the data spreads out most. PC1 captures the
+largest spread, PC2 the next largest at right angles to PC1, and so on.
+Keeping only the first few components gives a lower-dimensional view
+that keeps most of the information. Module 7 has a diagram.</p>
+<p>Think of photographing a 3-D object. A good camera angle (PC1 and
+PC2) shows its shape clearly in 2-D; a bad angle loses it.</p>
+<h3 id="mathematical-intuition">Mathematical intuition</h3>
+<ol type="1">
+<li>Standardise each feature (mean 0, standard deviation 1).</li>
+<li>Compute the covariance matrix: how every pair of features varies
+together.</li>
+<li>Find its eigenvectors and eigenvalues. Each eigenvector is a
+direction (a component); its eigenvalue is how much variance lies along
+that direction.</li>
+<li>Sort components by eigenvalue and keep the top k.</li>
+<li>Project the data onto those k directions (matrix
+multiplication).</li>
+</ol>
+<p>The explained variance ratio of a component is its eigenvalue divided
+by the sum of all eigenvalues.</p>
+<pre class="python"><code>from sklearn.datasets import load_breast_cancer
+X, y = load_breast_cancer(return_X_y=True)          # 30 features
+Xs = StandardScaler().fit_transform(X)
+
+# By hand with NumPy
+cov = np.cov(Xs, rowvar=False)
+eigvals, eigvecs = np.linalg.eigh(cov)
+order = np.argsort(eigvals)[::-1]
+eigvals, eigvecs = eigvals[order], eigvecs[:, order]
+print((eigvals / eigvals.sum())[:3].round(3))        # ≈ [0.443 0.19 0.094]
+X2_manual = Xs @ eigvecs[:, :2]</code></pre>
+<h3 id="pca-in-practice">PCA in practice</h3>
+<pre class="python"><code>from sklearn.decomposition import PCA
+pca = PCA().fit(Xs)
+cum = np.cumsum(pca.explained_variance_ratio_)
+plt.plot(range(1, 31), cum, marker=&quot;o&quot;); plt.axhline(0.95, ls=&quot;--&quot;)
+plt.xlabel(&quot;components&quot;); plt.ylabel(&quot;cumulative explained variance&quot;)
+print(np.argmax(cum &gt;= 0.95) + 1, &quot;components keep 95%&quot;)   # 10
+
+X2 = PCA(n_components=2).fit_transform(Xs)
+sns.scatterplot(x=X2[:, 0], y=X2[:, 1], hue=y, palette=&quot;Set1&quot;, alpha=.7)   # 30-D data in 2-D
+
+loadings = pd.DataFrame(pca.components_[:2].T, index=load_breast_cancer().feature_names, columns=[&quot;PC1&quot;, &quot;PC2&quot;])
+print(loadings.sort_values(&quot;PC1&quot;).tail())    # which original features drive PC1</code></pre>
+<p>Use PCA before KNN, SVM or clustering on wide data, for
+visualisation, and to remove multicollinearity. Avoid it when you must
+explain predictions in terms of the original features.</p>
+<h2 id="part-2.-clustering">Part 2. Clustering</h2>
+<p>Clustering groups rows so that rows in the same group are similar and
+rows in different groups are not. There is no “right answer” to check
+against, so judgement and business sense matter.</p>
+<h3 id="k-means">K-means</h3>
+<figure>
+<svg viewBox="0 0 720 240" role="img" aria-label="K-means steps" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="14" font-weight="700" text-anchor="middle"><text x="120" y="22">1.
+Place k centres</text><text x="360" y="22">2. Assign to
+nearest</text><text x="600" y="22">3. Move centres, repeat</text></g>
+<g fill="#94a3b8"><circle cx="50" cy="70" r="5"/><circle cx="70" cy="95" r="5"/><circle cx="85" cy="60" r="5"/><circle cx="60" cy="120" r="5"/><circle cx="160" cy="150" r="5"/><circle cx="180" cy="175" r="5"/><circle cx="195" cy="140" r="5"/><circle cx="170" cy="195" r="5"/><circle cx="200" cy="80" r="5"/><circle cx="210" cy="60" r="5"/><circle cx="185" cy="70" r="5"/></g>
+<g stroke="#0f172a" stroke-width="2.5"><path d="M100 170l12 12m0-12l-12 12" /><path d="M130 50l12 12m0-12l-12 12"/><path d="M60 200l12 12m0-12l-12 12"/></g>
+<g fill="#2563eb"><circle cx="290" cy="70" r="5"/><circle cx="310" cy="95" r="5"/><circle cx="325" cy="60" r="5"/><circle cx="300" cy="120" r="5"/></g>
+<g fill="#16a34a"><circle cx="400" cy="150" r="5"/><circle cx="420" cy="175" r="5"/><circle cx="435" cy="140" r="5"/><circle cx="410" cy="195" r="5"/></g>
+<g fill="#d97706"><circle cx="440" cy="80" r="5"/><circle cx="450" cy="60" r="5"/><circle cx="425" cy="70" r="5"/></g>
+<g stroke-width="3"><path d="M340 170l12 12m0-12l-12 12" stroke="#16a34a"/><path d="M370 50l12 12m0-12l-12 12" stroke="#d97706"/><path d="M300 200l12 12m0-12l-12 12" stroke="#2563eb"/></g>
+<g fill="#2563eb"><circle cx="530" cy="70" r="5"/><circle cx="550" cy="95" r="5"/><circle cx="565" cy="60" r="5"/><circle cx="540" cy="120" r="5"/></g>
+<g fill="#16a34a"><circle cx="640" cy="150" r="5"/><circle cx="660" cy="175" r="5"/><circle cx="675" cy="140" r="5"/><circle cx="650" cy="195" r="5"/></g>
+<g fill="#d97706"><circle cx="680" cy="80" r="5"/><circle cx="690" cy="60" r="5"/><circle cx="665" cy="70" r="5"/></g>
+<g stroke-width="3"><path d="M651 159l12 12m0-12l-12 12" stroke="#16a34a"/><path d="M672 64l12 12m0-12l-12 12" stroke="#d97706"/><path d="M540 80l12 12m0-12l-12 12" stroke="#2563eb"/></g>
+<text x="360" y="232" text-anchor="middle" font-size="13" fill="#475569">✕
+= cluster centre (centroid). Stop when the assignments no longer
+change.</text>
+</svg>
+<figcaption>
+K-means alternates between assigning points and moving centres to the
+mean of their points.
+</figcaption>
+</figure>
+<p>Steps: choose k; place k centres (scikit-learn uses the smart
+“k-means++” start); assign each point to its nearest centre; move each
+centre to the mean of its points; repeat until stable. It minimises
+inertia, the total squared distance from points to their centre (also
+called WCSS).</p>
+<p>Choosing k:</p>
+<ul>
+<li>Elbow method: plot inertia against k and look for the bend where
+adding clusters stops helping much.</li>
+<li>Silhouette score (below): pick the k with the highest average
+score.</li>
+<li>Business sense: 4 segments the marketing team can act on beat 11
+they cannot.</li>
+</ul>
+<p>Limits: you must choose k; it assumes round clusters of similar size;
+it is sensitive to scale and outliers. Always scale first.</p>
+<h3 id="hierarchical-clustering">Hierarchical clustering</h3>
+<p>Agglomerative clustering starts with every point as its own cluster
+and repeatedly merges the two closest clusters until one remains. The
+merge history is drawn as a dendrogram; cutting it at a chosen height
+gives the clusters.</p>
+<figure>
+<svg viewBox="0 0 720 230" role="img" aria-label="Dendrogram" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g stroke="#334155" stroke-width="2.5" fill="none">
+<path d="M80 200V160H140V200"/><path d="M200 200V150H260V200"/><path d="M110 160V110H230V150"/>
+<path d="M340 200V170H400V200"/><path d="M460 200V140H520V200"/><path d="M370 170V120H490V140"/><path d="M590 200V100H650V200"/>
+<path d="M430 120V80H620V100"/><path d="M170 110V40H525V80"/> </g>
+<path d="M40 95H690" stroke="#db2777" stroke-width="2" stroke-dasharray="7 5"/>
+<g font-size="13" text-anchor="middle"><text x="80" y="218">A</text><text x="140" y="218">B</text><text x="200" y="218">C</text><text x="260" y="218">D</text><text x="340" y="218">E</text><text x="400" y="218">F</text><text x="460" y="218">G</text><text x="520" y="218">H</text><text x="590" y="218">I</text><text x="650" y="218">J</text></g>
+<text x="695" y="62" font-size="13" fill="#db2777" text-anchor="end">dashed
+cut → 3 clusters</text>
+<text x="20" y="25" font-size="13" fill="#475569">height = distance at
+which clusters merged</text>
+</svg>
+<figcaption>
+Cutting the dendrogram at the dashed line gives clusters {A–D}, {E–H}
+and {I, J}.
+</figcaption>
+</figure>
+<p>The linkage decides how distance between clusters is measured:
+<code>ward</code> (merge to minimise the increase in variance, the usual
+default), <code>complete</code> (farthest points), <code>average</code>,
+or <code>single</code> (closest points, can form long chains).</p>
+<h3 id="k-means-vs-hierarchical">K-means vs hierarchical</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th></th>
+<th>K-means</th>
+<th>Hierarchical (agglomerative)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Choose k first?</td>
+<td>Yes</td>
+<td>No, cut the dendrogram later</td>
+</tr>
+<tr class="even">
+<td>Speed on large data</td>
+<td>Fast, scales to millions</td>
+<td>Slow (memory grows with n²), best under ~10,000 rows</td>
+</tr>
+<tr class="odd">
+<td>Cluster shapes</td>
+<td>Round, similar size</td>
+<td>Depends on linkage</td>
+</tr>
+<tr class="even">
+<td>Result</td>
+<td>Same k can differ by random start</td>
+<td>Deterministic</td>
+</tr>
+<tr class="odd">
+<td>Extra insight</td>
+<td>Centroids describe each cluster</td>
+<td>Dendrogram shows the nested structure</td>
+</tr>
+</tbody>
+</table>
+<h3 id="dbscan">DBSCAN</h3>
+<p>DBSCAN (Density-Based Spatial Clustering of Applications with Noise)
+finds dense regions. Two settings: <code>eps</code>, the neighbourhood
+radius, and <code>min_samples</code>, how many neighbours make a region
+dense.</p>
+<ul>
+<li>A core point has at least <code>min_samples</code> points within
+<code>eps</code>.</li>
+<li>A border point is within <code>eps</code> of a core point but is not
+itself core.</li>
+<li>A noise point is neither. DBSCAN labels it −1, which makes it useful
+for anomaly detection too.</li>
+</ul>
+<figure>
+<svg viewBox="0 0 720 220" role="img" aria-label="DBSCAN" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<path d="M60 140 C100 60, 200 40, 260 90 C300 120, 380 150, 440 110" stroke="#2563eb" stroke-width="22" stroke-opacity=".18" fill="none" stroke-linecap="round"/>
+<g fill="#2563eb"><circle cx="60" cy="140" r="5"/><circle cx="75" cy="115" r="5"/><circle cx="95" cy="90" r="5"/><circle cx="120" cy="70" r="5"/><circle cx="150" cy="58" r="5"/><circle cx="180" cy="55" r="5"/><circle cx="210" cy="62" r="5"/><circle cx="240" cy="78" r="5"/><circle cx="265" cy="95" r="5"/><circle cx="295" cy="115" r="5"/><circle cx="325" cy="130" r="5"/><circle cx="360" cy="138" r="5"/><circle cx="395" cy="132" r="5"/><circle cx="425" cy="118" r="5"/></g>
+<circle cx="180" cy="55" r="32" fill="none" stroke="#2563eb" stroke-dasharray="4 3"/>
+<g fill="#16a34a"><circle cx="560" cy="80" r="5"/><circle cx="580" cy="95" r="5"/><circle cx="600" cy="78" r="5"/><circle cx="575" cy="65" r="5"/><circle cx="595" cy="105" r="5"/><circle cx="615" cy="92" r="5"/><circle cx="555" cy="100" r="5"/></g>
+<g fill="#fff" stroke="#db2777" stroke-width="2.5"><circle cx="300" cy="190" r="6"/><circle cx="500" cy="180" r="6"/><circle cx="660" cy="190" r="6"/><circle cx="470" cy="40" r="6"/></g>
+<g font-size="13" fill="#475569"><text x="150" y="20">eps radius around
+a core point</text><text x="530" y="140">cluster
+2</text><text x="120" y="190" fill="#2563eb">cluster 1 (any
+shape)</text><text x="520" y="210" fill="#db2777">noise (label
+−1)</text></g>
+</svg>
+<figcaption>
+DBSCAN follows dense chains of points, so it finds curved clusters and
+leaves outliers unassigned.
+</figcaption>
+</figure>
+<p>Strengths: no need to choose k, finds any shape, flags noise.
+Weaknesses: struggles when clusters have very different densities, and
+<code>eps</code> needs tuning (plot the sorted distance to each point’s
+k-th nearest neighbour and pick the “knee”).</p>
+<h3 id="silhouette-score">Silhouette score</h3>
+<p>For each point, compare a = average distance to points in its own
+cluster with b = average distance to points in the nearest other
+cluster. Silhouette s = (b − a) / max(a, b), from −1 to 1. Near 1: well
+clustered. Near 0: on a border. Negative: probably in the wrong cluster.
+Average it over all points to score a clustering.</p>
+<h3 id="implementation">Implementation</h3>
+<pre class="python"><code>from sklearn.datasets import make_blobs, make_moons
+from sklearn.cluster import KMeans, AgglomerativeClustering, DBSCAN
+from sklearn.metrics import silhouette_score
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+X, _ = make_blobs(n_samples=600, centers=4, cluster_std=1.1, random_state=7)
+Xs = StandardScaler().fit_transform(X)
+
+# K-means: elbow and silhouette
+inertia, sil = [], []
+for k in range(2, 10):
+    km = KMeans(n_clusters=k, n_init=10, random_state=0).fit(Xs)
+    inertia.append(km.inertia_); sil.append(silhouette_score(Xs, km.labels_))
+fig, ax = plt.subplots(1, 2, figsize=(11, 3.5))
+ax[0].plot(range(2, 10), inertia, &quot;o-&quot;); ax[0].set_title(&quot;Elbow&quot;)
+ax[1].plot(range(2, 10), sil, &quot;o-&quot;); ax[1].set_title(&quot;Silhouette&quot;)
+km = KMeans(n_clusters=4, n_init=10, random_state=0).fit(Xs)
+
+# Hierarchical
+Z = linkage(Xs, method=&quot;ward&quot;)
+plt.figure(figsize=(10, 4)); dendrogram(Z, truncate_mode=&quot;lastp&quot;, p=25)
+agg = AgglomerativeClustering(n_clusters=4, linkage=&quot;ward&quot;).fit(Xs)
+
+# DBSCAN on curved data, where K-means fails
+Xm, _ = make_moons(n_samples=500, noise=0.07, random_state=0)
+Xm = StandardScaler().fit_transform(Xm)
+db = DBSCAN(eps=0.3, min_samples=5).fit(Xm)
+km_m = KMeans(n_clusters=2, n_init=10, random_state=0).fit(Xm)
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+ax[0].scatter(*Xm.T, c=km_m.labels_, cmap=&quot;coolwarm&quot;); ax[0].set_title(&quot;K-means (wrong)&quot;)
+ax[1].scatter(*Xm.T, c=db.labels_, cmap=&quot;coolwarm&quot;); ax[1].set_title(&quot;DBSCAN (right)&quot;)</code></pre>
+<h3 id="mini-lab-customer-segmentation">Mini-lab: customer
+segmentation</h3>
+<p>Use the “Mall Customers” dataset (Kaggle,
+<code>Mall_Customers.csv</code>: CustomerID, Gender, Age, Annual Income,
+Spending Score). Cluster on income and spending score with K-means,
+choose k with the elbow and silhouette (you should find 5), plot the
+clusters, then describe each segment in one line (“high income, low
+spending: careful shoppers, target with premium quality messaging”).
+Repeat with Age added and compare.</p>
+<h2 id="part-3.-anomaly-detection">Part 3. Anomaly detection</h2>
+<p>An anomaly is a rare observation that differs from the normal
+pattern: a stolen card, a failing machine, a hacked account. Labels are
+usually scarce, so unsupervised detectors learn what “normal” looks like
+and flag what does not fit.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Method</th>
+<th>Idea</th>
+<th>Good for</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Isolation Forest</td>
+<td>Anomalies are easy to isolate: random splits separate them in few
+steps</td>
+<td>High-dimensional tabular data, fast</td>
+</tr>
+<tr class="even">
+<td>DBSCAN</td>
+<td>Points in no dense region are noise (label −1)</td>
+<td>Low-dimensional data with clear dense groups</td>
+</tr>
+<tr class="odd">
+<td>Local Outlier Factor (LOF)</td>
+<td>Compares a point’s local density with its neighbours’ density</td>
+<td>Clusters with different densities</td>
+</tr>
+</tbody>
+</table>
+<figure>
+<svg viewBox="0 0 720 220" role="img" aria-label="Isolation forest intuition" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<rect x="20" y="20" width="300" height="180" fill="#f8fafc" stroke="#334155" stroke-width="2"/>
+<g fill="#2563eb"><circle cx="120" cy="120" r="4"/><circle cx="130" cy="110" r="4"/><circle cx="140" cy="125" r="4"/><circle cx="125" cy="135" r="4"/><circle cx="150" cy="115" r="4"/><circle cx="135" cy="100" r="4"/><circle cx="145" cy="140" r="4"/><circle cx="160" cy="128" r="4"/><circle cx="115" cy="105" r="4"/><circle cx="155" cy="100" r="4"/></g>
+<circle cx="280" cy="45" r="6" fill="#db2777"/>
+<g stroke="#d97706" stroke-width="2"><path d="M240 20V200"/><path d="M240 70H320"/></g>
+<g stroke="#16a34a" stroke-width="1.5" stroke-dasharray="4 3"><path d="M175 20V200"/><path d="M20 150H175"/><path d="M100 20V150"/><path d="M100 95H175"/><path d="M137 95V150"/><path d="M137 120H175"/><path d="M118 95V150"/></g>
+<g font-size="14"><text x="360" y="50" fill="#d97706" font-weight="700">Anomaly
+isolated in 2
+splits</text><text x="360" y="80" fill="#16a34a" font-weight="700">Normal
+points need many splits</text><text x="360" y="120">Isolation Forest
+builds many random</text><text x="360" y="142">trees and averages the
+path length.</text><text x="360" y="164">Short average path = anomaly
+score high.</text></g>
+</svg>
+<figcaption>
+Unusual points sit alone, so random cuts separate them quickly.
+</figcaption>
+</figure>
+<pre class="python"><code>from sklearn.ensemble import IsolationForest
+from sklearn.neighbors import LocalOutlierFactor
+
+rng = np.random.default_rng(0)
+normal = rng.normal(0, 1, size=(500, 2))
+odd = rng.uniform(-6, 6, size=(15, 2))
+Xa = np.vstack([normal, odd])
+
+iso = IsolationForest(n_estimators=300, contamination=0.03, random_state=0).fit(Xa)
+iso_flag = iso.predict(Xa) == -1                         # -1 = anomaly
+iso_score = -iso.score_samples(Xa)                       # higher = more anomalous
+
+lof = LocalOutlierFactor(n_neighbors=20, contamination=0.03)
+lof_flag = lof.fit_predict(Xa) == -1
+
+db_flag = DBSCAN(eps=0.5, min_samples=8).fit(StandardScaler().fit_transform(Xa)).labels_ == -1
+
+fig, ax = plt.subplots(1, 3, figsize=(15, 4))
+for a, flag, name in zip(ax, [iso_flag, lof_flag, db_flag], [&quot;Isolation Forest&quot;, &quot;LOF&quot;, &quot;DBSCAN&quot;]):
+    a.scatter(*Xa.T, c=np.where(flag, &quot;crimson&quot;, &quot;steelblue&quot;), s=12); a.set_title(name)</code></pre>
+<p><code>contamination</code> is your guess of the share of anomalies;
+it sets the threshold. If you have even a few labelled anomalies, use
+them to check precision and recall of the flags (Module 8 metrics).
+<code>LocalOutlierFactor(novelty=True)</code> lets you score new data
+after fitting.</p>
+<h2 id="part-4.-time-series">Part 4. Time series</h2>
+<p>A time series is a sequence of values recorded over time at regular
+intervals: daily sales, hourly temperature, monthly passengers. Order
+matters, and the past is used to predict the future.</p>
+<h3 id="components">Components</h3>
+<figure>
+<svg viewBox="0 0 720 260" role="img" aria-label="Time series components" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif">
+<g font-size="13" font-weight="700"><text x="10" y="30">Observed</text><text x="10" y="95">Trend</text><text x="10" y="160">Seasonal</text><text x="10" y="225">Residual</text></g>
+<path d="M110 55 L140 45 L170 50 L200 30 L230 42 L260 38 L290 25 L320 35 L350 30 L380 15 L410 26 L440 22 L470 8 L500 18 L530 14 L560 2 L590 12 L620 8 L650 -2 L680 6" stroke="#0f172a" stroke-width="2.5" fill="none" transform="translate(0 15)"/>
+<path d="M110 110 L680 80" stroke="#2563eb" stroke-width="3"/>
+<path d="M110 160 L140 150 L170 157 L200 140 L230 155 L260 160 L290 150 L320 157 L350 140 L380 155 L410 160 L440 150 L470 157 L500 140 L530 155 L560 160 L590 150 L620 157 L650 140 L680 155" stroke="#16a34a" stroke-width="2.5" fill="none"/>
+<path d="M110 222 L140 228 L170 218 L200 225 L230 220 L260 230 L290 221 L320 226 L350 219 L380 227 L410 223 L440 218 L470 228 L500 222 L530 225 L560 219 L590 226 L620 222 L650 228 L680 221" stroke="#d97706" stroke-width="2" fill="none"/>
+<g font-size="12" fill="#475569"><text x="110" y="128">long-term
+direction</text><text x="110" y="185">repeats every period (week,
+year)</text><text x="110" y="250">random noise left over</text></g>
+</svg>
+<figcaption>
+Observed = trend + seasonality + residual (additive), or trend ×
+seasonality × residual (multiplicative, when swings grow with the
+level).
+</figcaption>
+</figure>
+<p>Some series also have cycles: longer, irregular ups and downs, such
+as business cycles lasting several years.</p>
+<pre class="python"><code>flights = sns.load_dataset(&quot;flights&quot;)
+flights[&quot;date&quot;] = pd.to_datetime(flights[&quot;year&quot;].astype(str) + &quot;-&quot; + flights[&quot;month&quot;].astype(str), format=&quot;%Y-%b&quot;)
+ts = flights.set_index(&quot;date&quot;)[&quot;passengers&quot;].asfreq(&quot;MS&quot;)      # monthly, 1949 to 1960
+
+from statsmodels.tsa.seasonal import seasonal_decompose
+seasonal_decompose(ts, model=&quot;multiplicative&quot;, period=12).plot()</code></pre>
+<h3 id="time-series-eda">Time series EDA</h3>
+<pre class="python"><code>ts.plot(title=&quot;Monthly airline passengers&quot;)
+flights.pivot(index=&quot;month&quot;, columns=&quot;year&quot;, values=&quot;passengers&quot;).plot(figsize=(9, 4), legend=False)  # season shape by year
+sns.boxplot(data=flights, x=&quot;month&quot;, y=&quot;passengers&quot;)   # seasonality
+ts.pct_change(12).plot(title=&quot;Year-on-year growth&quot;)</code></pre>
+<p>Check for missing dates
+(<code>ts.index.to_series().diff().value_counts()</code>), outliers, and
+changes in level or variance over time.</p>
+<h3 id="moving-averages">Moving averages</h3>
+<p>A moving (rolling) average smooths noise and shows the trend. A
+12-month window removes yearly seasonality.</p>
+<pre class="python"><code>ax = ts.plot(alpha=.5, label=&quot;actual&quot;)
+ts.rolling(12).mean().plot(ax=ax, label=&quot;12-month moving average&quot;)
+ts.ewm(span=12).mean().plot(ax=ax, label=&quot;exponential moving average&quot;)
+ax.legend()</code></pre>
+<h3 id="stationary-and-non-stationary-series">Stationary and
+non-stationary series</h3>
+<p>A stationary series has a constant mean, constant variance, and a
+correlation pattern that does not change over time. Many forecasting
+models, including ARIMA, assume stationarity. Trend and seasonality
+break it.</p>
+<p>Test it with the Augmented Dickey-Fuller (ADF) test: H₀ = the series
+is non-stationary. A p-value below 0.05 suggests stationarity.</p>
+<pre class="python"><code>from statsmodels.tsa.stattools import adfuller
+def adf(s): return round(adfuller(s.dropna())[1], 4)
+print(&quot;raw&quot;, adf(ts))                                   # ~0.99, not stationary
+log_ts = np.log(ts)                                     # stabilise growing variance
+print(&quot;log + diff&quot;, adf(log_ts.diff()))                 # removes trend
+print(&quot;log + diff + seasonal diff&quot;, adf(log_ts.diff().diff(12)))   # removes seasonality</code></pre>
+<p>Common transforms: log (stabilise variance), differencing
+<code>y_t − y_{t−1}</code> (remove trend), seasonal differencing
+<code>y_t − y_{t−12}</code> (remove yearly seasonality).</p>
+<h3 id="acf-and-pacf">ACF and PACF</h3>
+<p>The autocorrelation function (ACF) shows how a series correlates with
+lagged copies of itself (lag 1 = previous month). The partial
+autocorrelation function (PACF) shows the correlation at each lag after
+removing the effect of shorter lags.</p>
+<pre class="python"><code>from statsmodels.graphics.tsaplots import plot_acf, plot_pacf
+stationary = log_ts.diff().dropna()
+fig, ax = plt.subplots(1, 2, figsize=(12, 3.5))
+plot_acf(stationary, lags=36, ax=ax[0]); plot_pacf(stationary, lags=36, ax=ax[1], method=&quot;ywm&quot;)</code></pre>
+<p>Reading them to pick ARIMA orders (rules of thumb):</p>
+<table>
+<thead>
+<tr class="header">
+<th>Pattern</th>
+<th>Suggests</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PACF cuts off after lag p, ACF tails off</td>
+<td>AR(p)</td>
+</tr>
+<tr class="even">
+<td>ACF cuts off after lag q, PACF tails off</td>
+<td>MA(q)</td>
+</tr>
+<tr class="odd">
+<td>Both tail off</td>
+<td>ARMA (p, q both &gt; 0)</td>
+</tr>
+<tr class="even">
+<td>Spikes at lags 12, 24</td>
+<td>Seasonal terms needed</td>
+</tr>
+</tbody>
+</table>
+<h3 id="arima">ARIMA</h3>
+<p>ARIMA(p, d, q) combines three parts:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Part</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AR(p), autoregressive</td>
+<td>Predict from the last p values</td>
+</tr>
+<tr class="even">
+<td>I(d), integrated</td>
+<td>Difference the series d times to make it stationary</td>
+</tr>
+<tr class="odd">
+<td>MA(q), moving average</td>
+<td>Predict from the last q forecast errors</td>
+</tr>
+</tbody>
+</table>
+<p>SARIMA adds seasonal terms (P, D, Q, s), with s = 12 for monthly data
+with a yearly cycle.</p>
+<h3 id="time-series-model-building">Time series model building</h3>
+<pre class="python"><code>from statsmodels.tsa.statespace.sarimax import SARIMAX
+from sklearn.metrics import mean_absolute_percentage_error
+
+train, test = log_ts[:-24], log_ts[-24:]                 # last 2 years as test, never shuffle
+
+model = SARIMAX(train, order=(1, 1, 1), seasonal_order=(0, 1, 1, 12)).fit(disp=False)
+print(model.summary().tables[1])
+fc = model.get_forecast(steps=24)
+pred = np.exp(fc.predicted_mean)
+ci = np.exp(fc.conf_int())
+
+ax = np.exp(log_ts).plot(label=&quot;actual&quot;, figsize=(10, 4))
+pred.plot(ax=ax, label=&quot;forecast&quot;)
+ax.fill_between(ci.index, ci.iloc[:, 0], ci.iloc[:, 1], alpha=.2)
+ax.legend()
+print(&quot;MAPE:&quot;, round(mean_absolute_percentage_error(np.exp(test), pred), 3))   # about 0.03 to 0.05
+
+# Baselines you must beat
+naive = np.exp(train).iloc[-1]                          # last value
+seasonal_naive = np.exp(train).iloc[-12:].values.tolist() * 2   # same month last year
+print(mean_absolute_percentage_error(np.exp(test), [naive] * 24),
+      mean_absolute_percentage_error(np.exp(test), seasonal_naive))</code></pre>
+<p>The (1,1,1)(0,1,1,12) model is the classic “airline model”. To search
+orders automatically, try <code>pmdarima.auto_arima</code>
+(<code>pip install pmdarima</code>). Always compare with naive
+baselines; a fancy model that cannot beat “same as last year” is not
+worth deploying. For many series with holidays, Prophet and gradient
+boosting on lag features are popular alternatives.</p>
+<h2 id="end-to-end-project-diamond-price-prediction">End-to-end project:
+Diamond price prediction</h2>
+<div class="project">
+<p><strong>Goal.</strong> Predict a diamond’s price from its
+characteristics, and build a small app that prices a diamond a user
+describes.</p>
+<p><strong>Dataset.</strong> <code>sns.load_dataset("diamonds")</code>,
+53,940 diamonds: carat, cut (Fair to Ideal), color (J worst to D best),
+clarity (I1 worst to IF best), depth, table, x, y, z (dimensions in mm)
+and price in US dollars.</p>
+<p><strong>Skills used.</strong> EDA, cleaning impossible values,
+ordinal encoding, log targets, regression models from Module 8, PCA and
+clustering as features, tuning, error analysis, saving and serving a
+model.</p>
+</div>
+<h3 id="step-1.-understand-and-clean">Step 1. Understand and clean</h3>
+<pre class="python"><code>d = sns.load_dataset(&quot;diamonds&quot;)
+print(d.describe().T)
+print((d[[&quot;x&quot;, &quot;y&quot;, &quot;z&quot;]] == 0).sum())          # zero dimensions are impossible
+d = d[(d[[&quot;x&quot;, &quot;y&quot;, &quot;z&quot;]] &gt; 0).all(axis=1)]
+d = d[(d[&quot;y&quot;] &lt; 30) &amp; (d[&quot;z&quot;] &lt; 30)]             # two extreme typos (58.9 mm, 31.8 mm)
+d = d.drop_duplicates()</code></pre>
+<h3 id="step-2.-eda">Step 2. EDA</h3>
+<pre class="python"><code>sns.histplot(d[&quot;price&quot;], bins=60)                          # right-skewed
+sns.histplot(np.log(d[&quot;price&quot;]), bins=60)                  # far more symmetric
+sns.scatterplot(data=d.sample(5000, random_state=0), x=&quot;carat&quot;, y=&quot;price&quot;, hue=&quot;clarity&quot;, alpha=.5)
+for col in [&quot;cut&quot;, &quot;color&quot;, &quot;clarity&quot;]:
+    sns.boxplot(data=d, x=col, y=&quot;price&quot;); plt.show()
+sns.heatmap(d.select_dtypes(&quot;number&quot;).corr(), annot=True, fmt=&quot;.2f&quot;)</code></pre>
+<p>Two lessons to find and explain:</p>
+<ol type="1">
+<li>Carat dominates price, and x, y, z are almost perfectly correlated
+with carat (they all measure size).</li>
+<li>“Ideal” cut diamonds have a lower median price than “Fair” ones.
+Why? Ideal diamonds tend to be smaller. Compare price within the same
+carat range and the order reverses. This is a confounder, the same trap
+as correlation vs causation in Module 6.</li>
+</ol>
+<h3 id="step-3.-features-and-preprocessing">Step 3. Features and
+preprocessing</h3>
+<pre class="python"><code>from sklearn.model_selection import train_test_split, cross_val_score, KFold, RandomizedSearchCV
+from sklearn.compose import ColumnTransformer
+from sklearn.preprocessing import OrdinalEncoder
+
+d[&quot;volume&quot;] = d[&quot;x&quot;] * d[&quot;y&quot;] * d[&quot;z&quot;]
+X = d.drop(columns=[&quot;price&quot;])
+y = np.log(d[&quot;price&quot;])                         # predict log price; convert back with exp
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+cut_order = [&quot;Fair&quot;, &quot;Good&quot;, &quot;Very Good&quot;, &quot;Premium&quot;, &quot;Ideal&quot;]
+color_order = [&quot;J&quot;, &quot;I&quot;, &quot;H&quot;, &quot;G&quot;, &quot;F&quot;, &quot;E&quot;, &quot;D&quot;]
+clarity_order = [&quot;I1&quot;, &quot;SI2&quot;, &quot;SI1&quot;, &quot;VS2&quot;, &quot;VS1&quot;, &quot;VVS2&quot;, &quot;VVS1&quot;, &quot;IF&quot;]
+for c in [&quot;cut&quot;, &quot;color&quot;, &quot;clarity&quot;]:
+    X_train[c] = X_train[c].astype(str); X_test[c] = X_test[c].astype(str)
+
+num = [&quot;carat&quot;, &quot;depth&quot;, &quot;table&quot;, &quot;x&quot;, &quot;y&quot;, &quot;z&quot;, &quot;volume&quot;]
+prep = ColumnTransformer([
+    (&quot;num&quot;, StandardScaler(), num),
+    (&quot;ord&quot;, OrdinalEncoder(categories=[cut_order, color_order, clarity_order]), [&quot;cut&quot;, &quot;color&quot;, &quot;clarity&quot;]),
+])</code></pre>
+<h3 id="step-4.-compare-models">Step 4. Compare models</h3>
+<pre class="python"><code>from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.tree import DecisionTreeRegressor
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.neighbors import KNeighborsRegressor
+from xgboost import XGBRegressor
+from sklearn.pipeline import Pipeline
+
+models = {
+    &quot;Linear&quot;: LinearRegression(),
+    &quot;Ridge&quot;: Ridge(alpha=1.0),
+    &quot;Tree&quot;: DecisionTreeRegressor(max_depth=10, random_state=0),
+    &quot;KNN&quot;: KNeighborsRegressor(n_neighbors=10),
+    &quot;RandomForest&quot;: RandomForestRegressor(n_estimators=200, n_jobs=-1, random_state=0),
+    &quot;XGBoost&quot;: XGBRegressor(n_estimators=600, learning_rate=0.05, max_depth=6, subsample=0.8),
+}
+cv = KFold(5, shuffle=True, random_state=0)
+for name, m in models.items():
+    pipe = Pipeline([(&quot;prep&quot;, prep), (&quot;model&quot;, m)])
+    rmse = -cross_val_score(pipe, X_train, y_train, cv=cv, scoring=&quot;neg_root_mean_squared_error&quot;).mean()
+    print(f&quot;{name:13s} RMSE (log price) {rmse:.4f}&quot;)</code></pre>
+<p>Expect linear models around 0.13 to 0.14 on the log scale, and random
+forest and XGBoost near 0.09. On the log scale, an RMSE of 0.09 means a
+typical error of about 9% of the price.</p>
+<h3 id="step-5.-tune-and-test">Step 5. Tune and test</h3>
+<pre class="python"><code>xgb_pipe = Pipeline([(&quot;prep&quot;, prep), (&quot;model&quot;, XGBRegressor(random_state=0))])
+search = RandomizedSearchCV(xgb_pipe, {
+    &quot;model__n_estimators&quot;: [400, 800, 1200], &quot;model__learning_rate&quot;: [0.02, 0.05, 0.1],
+    &quot;model__max_depth&quot;: [4, 6, 8], &quot;model__subsample&quot;: [0.7, 0.85, 1.0],
+    &quot;model__colsample_bytree&quot;: [0.7, 0.85, 1.0]}, n_iter=20, cv=cv,
+    scoring=&quot;neg_root_mean_squared_error&quot;, random_state=0, n_jobs=-1).fit(X_train, y_train)
+
+pred = np.exp(search.predict(X_test)); actual = np.exp(y_test)
+from sklearn.metrics import mean_absolute_error, r2_score, mean_absolute_percentage_error
+print(&quot;MAE $&quot;, round(mean_absolute_error(actual, pred)),
+      &quot; MAPE&quot;, round(mean_absolute_percentage_error(actual, pred), 3),
+      &quot; R²&quot;, round(r2_score(actual, pred), 4))</code></pre>
+<p>You should reach R² around 0.98 and a median error of a few
+percent.</p>
+<h3 id="step-6.-use-pca-and-clustering">Step 6. Use PCA and
+clustering</h3>
+<ol type="1">
+<li>Size features (carat, x, y, z, volume) are highly correlated.
+Replace them with their first principal component
+(<code>PCA(n_components=1)</code> inside the numeric pipeline) and see
+whether linear regression improves or stays the same with fewer
+features.</li>
+<li>Cluster diamonds with K-means on scaled carat, cut, color and
+clarity codes (k = 4 to 6). Name the segments (for example “small,
+high-clarity”) and add the cluster label as a feature. Does XGBoost
+improve?</li>
+<li>Run Isolation Forest on the training features. Inspect the most
+anomalous diamonds; are they data errors or genuinely rare stones?</li>
+</ol>
+<h3 id="step-7.-error-analysis-and-app">Step 7. Error analysis and
+app</h3>
+<pre class="python"><code>err = pd.DataFrame({&quot;actual&quot;: actual, &quot;pred&quot;: pred, &quot;carat&quot;: X_test[&quot;carat&quot;]})
+err[&quot;pct_error&quot;] = (err.pred - err.actual) / err.actual
+sns.scatterplot(data=err, x=&quot;carat&quot;, y=&quot;pct_error&quot;, alpha=.3)   # where is the model weakest?
+
+import joblib; joblib.dump(search.best_estimator_, &quot;diamond_model.joblib&quot;)</code></pre>
+<p>A simple Streamlit app (<code>pip install streamlit</code>, run with
+<code>streamlit run app.py</code>):</p>
+<pre class="python"><code>import joblib, numpy as np, pandas as pd, streamlit as st
+model = joblib.load(&quot;diamond_model.joblib&quot;)
+st.title(&quot;Diamond price estimator&quot;)
+carat = st.slider(&quot;Carat&quot;, 0.2, 5.0, 1.0)
+cut = st.selectbox(&quot;Cut&quot;, [&quot;Fair&quot;, &quot;Good&quot;, &quot;Very Good&quot;, &quot;Premium&quot;, &quot;Ideal&quot;])
+color = st.selectbox(&quot;Color&quot;, [&quot;J&quot;, &quot;I&quot;, &quot;H&quot;, &quot;G&quot;, &quot;F&quot;, &quot;E&quot;, &quot;D&quot;])
+clarity = st.selectbox(&quot;Clarity&quot;, [&quot;I1&quot;, &quot;SI2&quot;, &quot;SI1&quot;, &quot;VS2&quot;, &quot;VS1&quot;, &quot;VVS2&quot;, &quot;VVS1&quot;, &quot;IF&quot;])
+depth = st.number_input(&quot;Depth %&quot;, value=61.8); table = st.number_input(&quot;Table %&quot;, value=57.0)
+x = st.number_input(&quot;x (mm)&quot;, value=6.4); y = st.number_input(&quot;y (mm)&quot;, value=6.4); z = st.number_input(&quot;z (mm)&quot;, value=3.95)
+row = pd.DataFrame([dict(carat=carat, cut=cut, color=color, clarity=clarity, depth=depth,
+                         table=table, x=x, y=y, z=z, volume=x * y * z)])
+st.metric(&quot;Estimated price&quot;, f&quot;${np.exp(model.predict(row)[0]):,.0f}&quot;)</code></pre>
+<h2 id="practice-questions">Practice questions</h2>
+<details>
+<summary>
+<ol type="1">
+<li>Why must you scale before K-means?
+</summary>
+K-means uses Euclidean distance. Unscaled, a feature measured in
+thousands (income) would dominate one measured in single digits
+(rating), so clusters would form almost only on income.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="2" type="1">
+<li>Your data has two crescent-shaped groups and some scattered noise.
+Which algorithm?
+</summary>
+DBSCAN: it follows density, finds non-round shapes, and labels scattered
+points as noise.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="3" type="1">
+<li>An ADF test gives p = 0.62. What next?
+</summary>
+The series looks non-stationary. Plot it, then try a log transform
+and/or differencing (and seasonal differencing if there is seasonality),
+and test again.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="4" type="1">
+<li>PCA says 3 components keep 91% of the variance of 20 features. What
+does that mean?
+</summary>
+The 20 features are highly correlated; most of their information lies in
+3 directions, so you could work with 3 columns while losing only 9% of
+the variance.
+</details></li>
+</ol>
+<details>
+<summary>
+<ol start="5" type="1">
+<li>Why must time series be split by time, not randomly?
+</summary>
+A random split lets the model train on future data to predict the past,
+which inflates the score and cannot happen in real use.
+</details></li>
+</ol>
+<h2 id="quick-quiz">Quick quiz</h2>
+<details>
+<summary>
+What does inertia measure in K-means?
+</summary>
+The sum of squared distances from each point to its cluster centre.
+Lower is tighter, but it always falls as k increases.
+</details>
+<details>
+<summary>
+What does a silhouette score near 0 mean?
+</summary>
+Points lie near the border between two clusters; the clustering is weak.
+</details>
+<details>
+<summary>
+How does Isolation Forest decide a point is anomalous?
+</summary>
+The point gets isolated by random splits in fewer steps (shorter average
+path length) than normal points.
+</details>
+<details>
+<summary>
+What do p, d and q mean in ARIMA?
+</summary>
+p: number of lagged values (AR); d: number of differences (I); q: number
+of lagged forecast errors (MA).
+</details>
+<details>
+<summary>
+Why predict log(price) for diamonds?
+</summary>
+Price is right-skewed and grows multiplicatively with carat; on the log
+scale errors become proportional (percentages), and models fit better.
+</details>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Task</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>PCA</td>
+<td><code>PCA(n_components=0.95).fit_transform(scaled_X)</code></td>
+</tr>
+<tr class="even">
+<td>Explained variance</td>
+<td><code>pca.explained_variance_ratio_</code></td>
+</tr>
+<tr class="odd">
+<td>K-means</td>
+<td><code>KMeans(n_clusters=k, n_init=10).fit(X)</code>;
+<code>.inertia_</code>, <code>.labels_</code></td>
+</tr>
+<tr class="even">
+<td>Hierarchical</td>
+<td><code>AgglomerativeClustering(n_clusters=k, linkage="ward")</code>;
+<code>scipy...dendrogram</code></td>
+</tr>
+<tr class="odd">
+<td>DBSCAN</td>
+<td><code>DBSCAN(eps, min_samples)</code>; noise label −1</td>
+</tr>
+<tr class="even">
+<td>Silhouette</td>
+<td><code>silhouette_score(X, labels)</code></td>
+</tr>
+<tr class="odd">
+<td>Isolation Forest</td>
+<td><code>IsolationForest(contamination=0.01).fit(X).predict(X)</code></td>
+</tr>
+<tr class="even">
+<td>LOF</td>
+<td><code>LocalOutlierFactor(n_neighbors=20).fit_predict(X)</code></td>
+</tr>
+<tr class="odd">
+<td>Decompose</td>
+<td><code>seasonal_decompose(ts, period=12)</code></td>
+</tr>
+<tr class="even">
+<td>Smooth</td>
+<td><code>ts.rolling(12).mean()</code>,
+<code>ts.ewm(span=12).mean()</code></td>
+</tr>
+<tr class="odd">
+<td>Stationarity</td>
+<td><code>adfuller(ts)[1] &lt; 0.05</code>, <code>ts.diff()</code>,
+<code>np.log(ts)</code></td>
+</tr>
+<tr class="even">
+<td>ACF / PACF</td>
+<td><code>plot_acf</code>, <code>plot_pacf</code></td>
+</tr>
+<tr class="odd">
+<td>SARIMA</td>
+<td><code>SARIMAX(train, order=(p,d,q), seasonal_order=(P,D,Q,s)).fit()</code></td>
+</tr>
+</tbody>
+</table>
+<p>Next, Module 10 moves into deep learning: neural networks from the
+single perceptron to CNNs, YOLO and GANs.</p>
+<nav class="pager" aria-label="Module navigation">
+<a href="module-08-supervised-ml.html"><small>← Previous</small>Module 8 · Supervised ML</a>
+<a href="module-10-deep-learning.html"><small>Next →</small>Module 10 · Deep learning</a>
+</nav>
+</main>
+</div>
+<script>
+{
+  const root=document.documentElement, body=document.body;
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const mq=matchMedia('(prefers-color-scheme: dark)');
+  let mode=store.get('aie-theme')||'auto';
+  const segBtns=[...document.querySelectorAll('.seg button')];
+  const apply=()=>{
+    const viewer=root.getAttribute('data-theme');
+    const dark=mode==='dark'||(mode==='auto'&&(viewer?viewer==='dark':mq.matches));
+    root.classList.toggle('dark',dark);
+    segBtns.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+  };
+  segBtns.forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.mode;store.set('aie-theme',mode);apply()}));
+  mq.addEventListener('change',apply);
+  const themeWatch=new MutationObserver(apply);
+  themeWatch.observe(root,{attributes:true,attributeFilter:['data-theme']});
+  apply();
+
+  let scale=parseFloat(store.get('aie-scale'))||1;
+  const setScale=s=>{scale=Math.min(1.3,Math.max(0.85,Math.round(s*100)/100));root.style.setProperty('--scale',scale);store.set('aie-scale',scale)};
+  setScale(scale);
+  document.getElementById('smaller').addEventListener('click',()=>setScale(scale-0.05));
+  document.getElementById('bigger').addEventListener('click',()=>setScale(scale+0.05));
+
+  const tocBtn=document.getElementById('tocBtn');
+  const setToc=open=>{body.classList.toggle('toc-open',open);tocBtn.setAttribute('aria-expanded',String(open))};
+  tocBtn.addEventListener('click',()=>setToc(!body.classList.contains('toc-open')));
+  document.getElementById('scrim').addEventListener('click',()=>setToc(false));
+  document.querySelectorAll('#TOC a').forEach(a=>a.addEventListener('click',()=>setToc(false)));
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')setToc(false)});
+
+  document.querySelectorAll('main table').forEach(t=>{const w=document.createElement('div');w.className='tbl';t.parentNode.insertBefore(w,t);w.appendChild(t)});
+
+  const bar=document.getElementById('progress');
+  const links=[...document.querySelectorAll('#TOC a')];
+  const heads=links.map(a=>document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))).filter(Boolean);
+  let ticking=false;
+  const onScroll=()=>{
+    const h=document.documentElement.scrollHeight-innerHeight;
+    bar.style.width=(h>0?scrollY/h*100:0)+'%';
+    let cur=null;for(const el of heads){if(el.getBoundingClientRect().top<120)cur=el.id;else break}
+    links.forEach(a=>a.classList.toggle('on',cur!==null&&a.getAttribute('href')==='#'+cur));
+    ticking=false;
+  };
+  addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+  onScroll();
+}
+</script>
+</body>
+</html>
