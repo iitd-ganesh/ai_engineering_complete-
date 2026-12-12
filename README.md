@@ -14,3 +14,7 @@ Personal study notes and books for the AI Engineer Advance Course.
 ## Viewing
 
 Open any `.html` file in a browser. No server needed.
+
+## Website
+
+The materials are published with GitHub Pages at https://iitd-ganesh.github.io/ai_engineering_complete-/ (start page: `index.html`).

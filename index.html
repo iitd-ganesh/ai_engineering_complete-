@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Engineering Study Materials</title>
+<style>
+  :root { --bg:#f7f7fb; --card:#fff; --text:#1d1d27; --muted:#5b5b6e; --accent:#4f46e5; --border:#e3e3ee; }
+  [data-theme="dark"] { --bg:#12121a; --card:#1c1c28; --text:#ececf4; --muted:#a3a3b8; --accent:#8b85ff; --border:#2c2c3c; }
+  @media (prefers-color-scheme: dark) { [data-theme="auto"] { --bg:#12121a; --card:#1c1c28; --text:#ececf4; --muted:#a3a3b8; --accent:#8b85ff; --border:#2c2c3c; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width: 900px; margin: 0 auto; padding: 2rem 1.25rem 3rem; }
+  header { display:flex; justify-content:space-between; align-items:center; gap:1rem; flex-wrap:wrap; }
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); margin: 0; }
+  p.lead { color: var(--muted); margin: .5rem 0 2rem; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+  a.card { display:block; background:var(--card); border:1px solid var(--border); border-radius:14px; padding:1.25rem; text-decoration:none; color:var(--text); transition: transform .15s, border-color .15s; }
+  a.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  a.card h2 { margin:.25rem 0 .4rem; font-size:1.15rem; color:var(--accent); }
+  a.card p { margin:0; color:var(--muted); font-size:.95rem; }
+  .icon { font-size: 1.8rem; }
+  .theme { display:flex; border:1px solid var(--border); border-radius:999px; overflow:hidden; }
+  .theme button { background:var(--card); color:var(--text); border:0; padding:.4rem .8rem; cursor:pointer; font-size:.85rem; }
+  .theme button.on { background:var(--accent); color:#fff; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>AI Engineering Study Materials</h1>
+    <div class="theme" role="group" aria-label="Theme">
+      <button data-t="light">Light</button><button data-t="dark">Dark</button><button data-t="auto">Auto</button>
+    </div>
+  </header>
+  <p class="lead">Study guides for the AI Engineer Advance Course, written in plain English with diagrams, quizzes and projects.</p>
+  <div class="grid">
+    <a class="card" href="ai-engineer-modules/index.html"><div class="icon">📚</div><h2>Course modules</h2><p>All 25 modules, from Python basics to agents and RAG, plus a bonus career and AI tools page.</p></a>
+    <a class="card" href="prompt-engineering-book/prompt-engineering-in-one-hour.html"><div class="icon">✍️</div><h2>Prompt Engineering in One Hour</h2><p>A short illustrated book on how LLMs work and how to write good prompts.</p></a>
+    <a class="card" href="AI_Engineer_Advance_Course_(TheiScale)_Syllabus.pdf"><div class="icon">📄</div><h2>Course syllabus</h2><p>The full syllabus as a PDF.</p></a>
+  </div>
+</main>
+<script>
+  const root = document.documentElement, btns = document.querySelectorAll('.theme button');
+  function set(t){ root.dataset.theme = t; localStorage.setItem('theme', t); btns.forEach(b => b.classList.toggle('on', b.dataset.t === t)); }
+  btns.forEach(b => b.onclick = () => set(b.dataset.t));
+  set(localStorage.getItem('theme') || 'auto');
+</script>
+</body>
+</html>
