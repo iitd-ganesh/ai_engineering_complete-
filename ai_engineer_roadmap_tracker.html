@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI Engineer learning roadmap with progress tracking, reading materials, books, documentation and video resources.">
+<title>AI Engineer Roadmap — Learning & Progress Tracker</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#182235;--muted:#64748b;--line:#e4e9f2;--blue:#315bea;--blue2:#eaf0ff;--green:#13845b;--orange:#b86a17;--shadow:0 8px 28px rgba(25,42,75,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial}
+header{background:linear-gradient(120deg,#142a50,#244d91);color:white;padding:34px 22px 28px}
+.wrap{max-width:1180px;margin:auto;padding:0 18px}
+.eyebrow{text-transform:uppercase;letter-spacing:.13em;font-size:11px;font-weight:800;color:#c8d8ff}
+h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:9px 0}
+header p{max-width:760px;color:#dbe6ff;margin:10px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:-18px}
+.stat,.panel,.phase{background:var(--panel);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow)}
+.stat{padding:16px}.stat b{display:block;font-size:25px}.stat span{color:var(--muted);font-size:12px}
+main{padding:24px 0 60px}.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0}
+input[type=search],select{border:1px solid var(--line);background:white;border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit}
+input[type=search]{flex:1;min-width:210px}
+button{border:0;border-radius:10px;padding:10px 14px;font:600 13px inherit;cursor:pointer;background:var(--blue);color:#fff}
+button.secondary{background:#e9edf5;color:#26344b}
+.progressbar{height:9px;background:#e9edf5;border-radius:99px;overflow:hidden;margin-top:9px}.progressbar i{display:block;height:100%;width:0;background:var(--green);transition:width .2s}
+.overall{padding:18px;margin:18px 0 22px}
+.overall-head{display:flex;justify-content:space-between;gap:12px;align-items:center}
+h2{font-size:20px;margin:0 0 4px}h3{font-size:17px;margin:0}
+.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
+.phase{margin:14px 0;overflow:hidden}
+.phase-head{padding:17px 18px;display:flex;gap:12px;align-items:center;cursor:pointer}
+.phase-head .num{width:34px;height:34px;border-radius:10px;background:var(--blue2);color:var(--blue);display:grid;place-items:center;font-weight:800;flex:none}
+.phase-head .meta{flex:1}.phase-head p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.phase-progress{width:120px;text-align:right;font-size:12px;color:var(--muted)}
+.phase-body{border-top:1px solid var(--line);padding:4px 18px 18px}
+.topic{display:grid;grid-template-columns:22px minmax(180px,1fr) minmax(210px,.9fr);gap:10px;padding:12px 0;border-bottom:1px solid #edf0f5;align-items:start}
+.topic:last-child{border:0}.topic input{width:17px;height:17px;margin:4px 0;accent-color:var(--green)}
+.topic strong{font-size:14px}.topic p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.resources{font-size:12px}.resources a{color:#2854c5;text-decoration:none;margin-right:10px}.resources a:hover{text-decoration:underline}
+.tag{display:inline-block;padding:2px 7px;border-radius:20px;background:#eef2f8;color:#536178;font-size:10px;margin:3px 4px 0 0}
+.section{margin:28px 0}.resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.resource-card{padding:16px;border:1px solid var(--line);border-radius:13px;background:white}.resource-card h3{font-size:15px;margin-bottom:5px}
+.resource-card p{font-size:13px;color:var(--muted);margin:5px 0 9px}.resource-card a{font-size:13px;color:#2854c5;text-decoration:none;font-weight:650}
+.callout{padding:15px 17px;border-left:4px solid var(--blue);background:#edf2ff;border-radius:9px;margin:15px 0;font-size:13px}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.topic{grid-template-columns:22px 1fr}.resources{grid-column:2}.phase-progress{width:75px}.resource-grid{grid-template-columns:1fr}}
+@media print{body{background:white}.toolbar,button{display:none}.phase,.stat,.panel{box-shadow:none;break-inside:avoid}header{background:#18315c!important;print-color-adjust:exact}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="eyebrow">Personal learning workspace</div>
+<h1>AI Engineer Roadmap</h1>
+<p>A structured path from programming foundations to production-ready AI applications. Track concepts, study from written material, and reinforce them with video lessons and practical projects.</p>
+</div></header>
+<main class="wrap">
+<div class="stats">
+<div class="stat"><b id="doneCount">0</b><span>Topics completed</span></div>
+<div class="stat"><b id="totalCount">0</b><span>Total topics</span></div>
+<div class="stat"><b id="percent">0%</b><span>Overall progress</span></div>
+<div class="stat"><b id="phaseCount">0/12</b><span>Areas started / total</span></div>
+</div>
+<div class="panel overall">
+<div class="overall-head"><div><h2>Overall progress</h2><div class="small">Your progress is saved automatically in this browser.</div></div><strong id="progressLabel">0%</strong></div>
+<div class="progressbar"><i id="overallBar"></i></div>
+</div>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Search topics, e.g. embeddings, Docker, SQL…">
+<select id="filter"><option value="all">All topics</option><option value="todo">Not completed</option><option value="done">Completed</option></select>
+<button class="secondary" onclick="expandAll(true)">Expand all</button>
+<button class="secondary" onclick="expandAll(false)">Collapse all</button>
+<button class="secondary" onclick="window.print()">Print / Save PDF</button>
+<button onclick="exportProgress()">Export progress</button>
+</div>
+<div id="roadmap"></div>
+
+<section class="section">
+<h2>Study material, books and official documentation</h2>
+<p class="muted">Use written material as your main reference and videos to reinforce difficult ideas. Most links below are free. Books marked paid may have free author versions, previews or companion material.</p>
+<div class="callout"><b>Suggested study routine:</b> Read the concept first → watch one focused video → implement a tiny example → explain the idea in your own words → tick it only when you can explain and use it without copying.</div>
+<div class="resource-grid" id="resourceGrid"></div>
+</section>
+
+<section class="section">
+<h2>Books and longer-form references</h2>
+<div class="resource-grid">
+<div class="resource-card"><h3>Hands-On Machine Learning with Scikit-Learn, Keras & TensorFlow</h3><p>A practical reference for classical ML and neural networks. Check the current edition and companion notebooks.</p><a href="https://github.com/ageron/handson-ml3" target="_blank" rel="noopener">Companion notebooks ↗</a></div>
+<div class="resource-card"><h3>Deep Learning</h3><p>Good conceptual reference for neural networks, optimization and deep learning. The authors provide a free online edition.</p><a href="https://www.deeplearningbook.org/" target="_blank" rel="noopener">Read online ↗</a></div>
+<div class="resource-card"><h3>Understanding Deep Learning — Simon J. D. Prince</h3><p>Modern, explanatory textbook with an openly available online version.</p><a href="https://udlbook.github.io/udlbook/" target="_blank" rel="noopener">Book website ↗</a></div>
+<div class="resource-card"><h3>Build a Large Language Model (From Scratch)</h3><p>Useful hands-on book for understanding how LLMs are built. Not required before learning to use LLM APIs.</p><a href="https://www.manning.com/books/build-a-large-language-model-from-scratch" target="_blank" rel="noopener">Book details ↗</a></div>
+<div class="resource-card"><h3>Speech and Language Processing</h3><p>Comprehensive NLP reference. Draft chapters are available online.</p><a href="https://web.stanford.edu/~jurafsky/slp3/" target="_blank" rel="noopener">Draft book ↗</a></div>
+<div class="resource-card"><h3>Designing Machine Learning Systems</h3><p>Production ML system design, data, deployment and monitoring. A useful later-stage book.</p><a href="https://www.oreilly.com/library/view/designing-machine-learning/9781098107956/" target="_blank" rel="noopener">Book details ↗</a></div>
+</div>
+</section>
+<section class="section">
+<h2>Project ladder</h2>
+<div class="resource-grid">
+<div class="resource-card"><h3>1. Classical ML prediction project</h3><p>Take a public tabular dataset, build a baseline, compare models, evaluate errors and document limitations.</p><span class="tag">Scikit-learn</span><span class="tag">Beginner</span></div>
+<div class="resource-card"><h3>2. Image or text classifier</h3><p>Fine-tune a small pretrained model; compare training from scratch with transfer learning.</p><span class="tag">PyTorch</span><span class="tag">Intermediate</span></div>
+<div class="resource-card"><h3>3. Document Q&A with RAG</h3><p>Ingest a small set of documents, chunk and embed them, retrieve sources, generate grounded answers and evaluate retrieval.</p><span class="tag">Embeddings</span><span class="tag">Vector DB</span><span class="tag">RAG</span></div>
+<div class="resource-card"><h3>4. Tool-using AI assistant</h3><p>Build a bounded assistant that calls two safe tools, validates inputs and asks for human confirmation before consequential actions.</p><span class="tag">Agents</span><span class="tag">FastAPI</span></div>
+<div class="resource-card"><h3>5. Deploy and monitor an AI app</h3><p>Containerize your application, expose an API, log latency/errors and create a small evaluation set.</p><span class="tag">Docker</span><span class="tag">Deployment</span></div>
+</div>
+</section>
+<footer>Independent learning roadmap • Links lead to external resources; availability and course content may change.</footer>
+</main>
+<script>
+const phases = [
+{title:"AI foundations and technical vocabulary",desc:"Understand the landscape and explain the core terms.",items:[
+["Artificial intelligence, machine learning and deep learning","Distinguish the fields and their relationship."],
+["Generative vs discriminative models","Know what generation and prediction/classification mean."],
+["Narrow AI, AGI and responsible AI","Understand the terms without treating AGI as an existing general-purpose product."],
+["AI agents and multimodal AI","Understand systems that use tools and models that process multiple modalities."]]},
+{title:"Python and software foundations",desc:"Build the programming skills needed to implement and ship systems.",items:[
+["Python fundamentals and functions","Variables, control flow, functions, modules, exceptions."],
+["Data structures and OOP","Lists, dictionaries, sets, classes and composition."],
+["NumPy and Pandas","Arrays, vectorization, dataframes, cleaning and transformations."],
+["Git, GitHub and command line","Version control, branches, commits and basic shell use."],
+["Testing, debugging and environments","Virtual environments, dependencies, tests and readable code."]]},
+{title:"Mathematics and data literacy",desc:"Learn practical mathematics alongside the models that use it.",items:[
+["Vectors, matrices and dot products","Represent data and understand linear transformations."],
+["Mean, variance, distributions and sampling","Describe data and uncertainty."],
+["Probability and Bayes' theorem","Conditional probability and probabilistic reasoning."],
+["Derivatives, gradients and chain rule","Understand how model parameters are updated."],
+["Optimization and learning rate","Understand gradient descent and its trade-offs."]]},
+{title:"Machine learning fundamentals",desc:"Learn the standard ML workflow and how to evaluate models.",items:[
+["Supervised, unsupervised and reinforcement learning","Know the learning setup and common use cases."],
+["Regression and classification","Linear/logistic regression and classification tasks."],
+["Trees, random forests and gradient boosting","Understand tree-based models and ensembles."],
+["Clustering and dimensionality reduction","K-means, hierarchical clustering and PCA."],
+["Train, validation and test splits","Prevent leakage and evaluate generalization."],
+["Metrics and error analysis","Accuracy, precision, recall, F1, ROC-AUC and confusion matrix."],
+["Overfitting, underfitting and regularization","Diagnose model fit and improve generalization."],
+["Feature engineering and data leakage","Prepare features without leaking target information."]]},
+{title:"Deep learning and PyTorch",desc:"Understand neural networks and gain hands-on implementation skills.",items:[
+["Neurons, weights, biases and layers","Understand the basic neural-network building block."],
+["Activation functions and loss functions","ReLU, sigmoid, softmax and common losses."],
+["Forward pass and backpropagation","Follow how predictions and gradients are computed."],
+["Gradient descent, SGD, Adam and AdamW","Understand optimizers and training behaviour."],
+["Build and train a neural network in PyTorch","Tensors, autograd, Dataset, DataLoader and training loops."],
+["CNNs and sequence models","Know CNN, RNN, LSTM and GRU at a conceptual level."],
+["Transfer learning and fine-tuning","Reuse pretrained models and adapt them to a task."]]},
+{title:"Transformers and language models",desc:"Understand the architecture behind modern LLMs.",items:[
+["Tokenization and subword tokens","Understand token IDs, BPE and WordPiece."],
+["Embeddings and positional information","Represent tokens as vectors and encode position."],
+["Attention and self-attention","Understand queries, keys, values and attention weights."],
+["Transformer architecture","Encoder, decoder, blocks, residuals and normalization."],
+["LLMs, pretraining and instruction tuning","Understand how general-purpose language models are trained and adapted."],
+["Context windows, inference and sampling","Tokens, latency, temperature and generation settings."],
+["Hallucinations and model limitations","Recognize uncertainty, stale knowledge and unsupported claims."]]},
+{title:"Generative AI application engineering",desc:"Use model APIs and build reliable application behaviour.",items:[
+["Prompt design and system instructions","Write clear instructions, context and constraints."],
+["Model APIs and structured outputs","Call hosted models and validate schema-constrained output."],
+["Function/tool calling","Let a model request a defined function and validate its arguments."],
+["Streaming, latency, cost and rate limits","Understand practical API trade-offs."],
+["Model selection and open-weight models","Compare capability, cost, deployment and licensing."],
+["Evaluation datasets and LLM evaluation","Test outputs systematically instead of relying on a few examples."]]},
+{title:"Embeddings, semantic search and RAG",desc:"Connect LLMs to trusted external knowledge.",items:[
+["Embedding models and vector representations","Understand how text becomes vectors."],
+["Similarity search and cosine similarity","Retrieve semantically related content."],
+["Vector databases and indexes","Explore FAISS, Chroma, Qdrant, Pinecone or Weaviate."],
+["Document parsing and chunking","Choose chunk size, overlap and metadata."],
+["RAG pipeline: ingest, retrieve, augment, generate","Understand the complete workflow."],
+["Hybrid search, filters and reranking","Improve relevance with lexical and semantic retrieval."],
+["RAG evaluation and citations","Measure retrieval quality, faithfulness and answer relevance."]]},
+{title:"AI agents and orchestration",desc:"Build bounded, observable workflows that use tools.",items:[
+["Agent vs chatbot vs workflow","Know when an agent is actually necessary."],
+["Tool calling and input validation","Define safe tools with narrow permissions."],
+["Planning, state and memory","Understand task state, short-term context and persistent memory."],
+["Agent loops and orchestration","Observe, decide, act and handle tool results."],
+["LangGraph or another orchestration framework","Learn one framework deeply rather than collecting many."],
+["MCP fundamentals","Understand hosts, clients, servers and tools/resources."],
+["Human approval, retries and failure handling","Add checkpoints and guardrails for consequential actions."],
+["Multi-agent systems","Understand collaboration patterns and their added complexity."]]},
+{title:"Backend, APIs and databases",desc:"Turn prototypes into usable services.",items:[
+["HTTP, REST and JSON","Methods, status codes, requests and responses."],
+["FastAPI and Python backend patterns","Build endpoints, schemas and validation."],
+["SQL and relational database design","Queries, joins, indexes and constraints."],
+["PostgreSQL and application persistence","Store users, sessions, metadata and application records."],
+["Authentication, authorization and secrets","Protect endpoints and keep credentials out of source code."],
+["Async programming and background tasks","Understand concurrency and long-running jobs."]]},
+{title:"Deployment, cloud and MLOps",desc:"Operate applications beyond a local notebook.",items:[
+["Linux and environment configuration","Run and troubleshoot applications in a server environment."],
+["Docker and containerization","Package applications reproducibly."],
+["Cloud fundamentals","Compute, storage, networking, permissions and cost."],
+["Model serving and deployment","Serve models through APIs or managed endpoints."],
+["CI/CD and automated tests","Build repeatable testing and deployment workflows."],
+["Experiment tracking and model/version management","Explore MLflow or equivalent tools."],
+["Logging, monitoring and observability","Track errors, latency, cost and quality."],
+["Data/model drift and retraining decisions","Recognize changing data and performance."]]},
+{title:"AI security, safety and responsible deployment",desc:"Protect users, data and systems.",items:[
+["Bias, fairness and explainability","Understand limitations and evaluate impacts."],
+["Privacy, PII and data governance","Minimize sensitive data exposure."],
+["Prompt injection and indirect prompt injection","Understand attacks through user input and retrieved content."],
+["Jailbreaks, secrets and tool permissions","Limit capabilities and protect credentials."],
+["Guardrails and output validation","Validate outputs and constrain risky actions."],
+["Copyright, provenance and human oversight","Understand rights, attribution and review requirements."]]}
+];
+const resources = [
+["Python tutorial","Official written tutorial for language fundamentals.","https://docs.python.org/3/tutorial/","Docs"],
+["Python for Everybody","Free course materials and video lectures for Python beginners.","https://www.py4e.com/","Video + text"],
+["NumPy quickstart","Concise official guide to arrays and numerical operations.","https://numpy.org/doc/stable/user/quickstart.html","Docs"],
+["Pandas getting started","Official tutorials for tabular data work.","https://pandas.pydata.org/docs/getting_started/intro_tutorials/","Docs"],
+["Kaggle Learn","Short hands-on courses in Python, Pandas, ML and more.","https://www.kaggle.com/learn","Interactive"],
+["Google Machine Learning Crash Course","Free lessons, visualizations and exercises for ML foundations.","https://developers.google.com/machine-learning/crash-course","Course"],
+["StatQuest","Clear video explanations for statistics, ML and neural networks.","https://www.youtube.com/@statquest","Video"],
+["Krish Naik","Hindi/English explanations and practical playlists covering ML, deep learning, NLP and GenAI. Follow topic-by-topic rather than watching every upload.","https://www.youtube.com/@krishnaik06","Video"],
+["CampusX","Hindi-first machine learning and data science explanations, useful for building foundations.","https://www.youtube.com/@CampusX-official","Video"],
+["3Blue1Brown: Neural Networks","Visual intuition for neural networks and calculus.","https://www.3blue1brown.com/topics/neural-networks","Video"],
+["Dive into Deep Learning","Open interactive book with code and explanations.","https://d2l.ai/","Book + code"],
+["PyTorch Tutorials","Official beginner and intermediate tutorials.","https://pytorch.org/tutorials/","Docs + code"],
+["Hugging Face Course","Free course on Transformers, datasets, tokenizers and fine-tuning.","https://huggingface.co/learn","Course"],
+["The Illustrated Transformer","Visual explanation of the Transformer architecture.","https://jalammar.github.io/illustrated-transformer/","Article"],
+["Hugging Face Transformers docs","Official model, pipeline, training and inference documentation.","https://huggingface.co/docs/transformers/index","Docs"],
+["OpenAI API documentation","Guides for model APIs, tools, structured outputs and application patterns.","https://platform.openai.com/docs/","Docs"],
+["Anthropic prompt engineering","Practical guidance for writing and evaluating prompts.","https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview","Docs"],
+["Full Stack Deep Learning","Lectures and material on building real-world ML products.","https://fullstackdeeplearning.com/","Video + course"],
+["Made With ML","Practical material on ML engineering, testing, deployment and monitoring.","https://madewithml.com/","Handbook"],
+["LlamaIndex documentation","Data ingestion, retrieval and RAG application guides.","https://docs.llamaindex.ai/","Docs"],
+["LangChain tutorials","Guides for retrieval, agents and LLM application development.","https://python.langchain.com/docs/tutorials/","Docs"],
+["Qdrant documentation","Vector search concepts and hands-on guides.","https://qdrant.tech/documentation/","Docs"],
+["MCP documentation","Official introduction and specification for Model Context Protocol.","https://modelcontextprotocol.io/introduction","Docs"],
+["FastAPI tutorial","Official step-by-step backend API guide.","https://fastapi.tiangolo.com/tutorial/","Docs"],
+["PostgreSQL tutorial","Official relational database tutorial.","https://www.postgresql.org/docs/current/tutorial.html","Docs"],
+["Docker getting started","Official containerization learning path.","https://docs.docker.com/get-started/","Docs"],
+["Google Cloud Skills Boost","Cloud learning paths and labs; some content may require payment.","https://www.cloudskillsboost.google/","Labs"],
+["OWASP Top 10 for LLM Applications","Security risks and mitigation guidance for LLM applications.","https://genai.owasp.org/llm-top-10/","Security"]
+];
+const roadmap=document.getElementById("roadmap");
+const key="aiEngineerRoadmapProgress_v1";
+let saved={};try{saved=JSON.parse(localStorage.getItem(key)||"{}")}catch(e){}
+function render(){
+ roadmap.innerHTML="";
+ phases.forEach((phase,pi)=>{
+  const id="p"+pi;const done=phase.items.filter((_,ti)=>saved[id+"_"+ti]).length;
+  const el=document.createElement("section");el.className="phase";el.dataset.phase=pi;
+  el.innerHTML=`<div class="phase-head" role="button" tabindex="0" aria-expanded="true"><div class="num">${String(pi+1).padStart(2,"0")}</div><div class="meta"><h3>${phase.title}</h3><p>${phase.desc}</p></div><div class="phase-progress"><span class="phaseDone">${done}/${phase.items.length}</span><div class="progressbar"><i style="width:${done/phase.items.length*100}%"></i></div></div><span class="muted">⌄</span></div><div class="phase-body"></div>`;
+  const body=el.querySelector(".phase-body");
+  phase.items.forEach((item,ti)=>{
+   const tid=id+"_"+ti;const row=document.createElement("div");row.className="topic";row.dataset.search=(item[0]+" "+item[1]+" "+phase.title).toLowerCase();
+   row.innerHTML=`<input type="checkbox" aria-label="Mark ${item[0]} completed" ${saved[tid]?"checked":""}><div><strong>${item[0]}</strong><p>${item[1]}</p></div><div class="resources"><span class="tag">Study + practice</span><span class="small">Find this topic in the relevant documentation and video resources below.</span></div>`;
+   row.querySelector("input").addEventListener("change",e=>{saved[tid]=e.target.checked;localStorage.setItem(key,JSON.stringify(saved));updateStats();updatePhase(el,pi)});
+   body.appendChild(row);
+  });
+  const head=el.querySelector(".phase-head");head.addEventListener("click",()=>{body.hidden=!body.hidden;head.setAttribute("aria-expanded",String(!body.hidden))});head.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();head.click()}});
+  roadmap.appendChild(el);
+ });
+ updateStats();
+}
+function updatePhase(el,pi){let n=phases[pi].items.filter((_,ti)=>saved["p"+pi+"_"+ti]).length;el.querySelector(".phaseDone").textContent=n+"/"+phases[pi].items.length;el.querySelector(".phase-progress i").style.width=(n/phases[pi].items.length*100)+"%"}
+function updateStats(){let total=0,done=0,started=0;phases.forEach((p,pi)=>{total+=p.items.length;let n=p.items.filter((_,ti)=>saved["p"+pi+"_"+ti]).length;done+=n;if(n)started++});let pct=total?Math.round(done/total*100):0;document.getElementById("doneCount").textContent=done;document.getElementById("totalCount").textContent=total;document.getElementById("percent").textContent=pct+"%";document.getElementById("phaseCount").textContent=started+"/12";document.getElementById("progressLabel").textContent=pct+"%";document.getElementById("overallBar").style.width=pct+"%"}
+function expandAll(open){document.querySelectorAll(".phase-body").forEach(b=>b.hidden=!open);document.querySelectorAll(".phase-head").forEach(h=>h.setAttribute("aria-expanded",String(open)))}
+function filterRows(){let q=document.getElementById("search").value.toLowerCase(),f=document.getElementById("filter").value;document.querySelectorAll(".phase").forEach(p=>{let visible=0;p.querySelectorAll(".topic").forEach(r=>{let checked=r.querySelector("input").checked;let show=r.dataset.search.includes(q)&&(f==="all"||(f==="done"&&checked)||(f==="todo"&&!checked));r.style.display=show?"grid":"none";if(show)visible++});p.style.display=visible?"block":"none";if(q||f!=="all"){p.querySelector(".phase-body").hidden=false}})}
+document.getElementById("search").addEventListener("input",filterRows);document.getElementById("filter").addEventListener("change",filterRows);
+function exportProgress(){const data={exportedAt:new Date().toISOString(),completed:saved,phases:phases.map(p=>p.title)};const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="ai-engineer-progress.json";a.click();URL.revokeObjectURL(a.href)}
+document.getElementById("resourceGrid").innerHTML=resources.map(r=>`<article class="resource-card"><h3>${r[0]}</h3><p>${r[1]}</p><span class="tag">${r[3]}</span><br><a href="${r[2]}" target="_blank" rel="noopener">Open resource ↗</a></article>`).join("");
+render();
+</script>
+</body></html>
